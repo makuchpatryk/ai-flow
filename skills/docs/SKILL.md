@@ -1,0 +1,122 @@
+---
+name: docs
+description: Create project documents by interview - `docs/architecture.md`, `docs/code-quality.md`, `docs/deploy.md` and `CLAUDE.md`. Use when the user says "create architecture doc", "code quality", "deploy doc", "CLAUDE.md rules", "docs", or runs `/ai-workflow:docs`. Modes - architecture, code-quality, deploy, claude-rules, all.
+---
+
+# docs - project documents by interview
+
+Creates the project documents of the user's project from an interview. The skill writes documents only: no code, no other files, no commits, no deploy actions.
+
+## Modes
+
+Invoked as `/ai-workflow:docs <mode>`.
+
+| Mode | Output file |
+| --- | --- |
+| `architecture` | `docs/architecture.md` |
+| `code-quality` | `docs/code-quality.md` |
+| `deploy` | `docs/deploy.md` |
+| `claude-rules` | `CLAUDE.md` |
+| `all` | the four files above, in that order |
+
+### Argument parsing
+
+- Argument is one of the five modes: run that mode.
+- No argument: ask one `AskUserQuestion` with `multiSelect: true` and four options: `architecture`, `code-quality`, `deploy`, `claude-rules`. Run the selected modes in the fixed order architecture → code-quality → deploy → claude-rules. All four selected is the same as `all` (see "Mode: all"). Fewer than four selected run back to back with no continue question between them; only `all` pauses after each document.
+- Any other argument: say which five modes exist and stop. Do not guess the mode.
+
+## Common rules
+
+These apply to every mode. They are stated here once and are not repeated per mode.
+
+### Language
+
+The first question of a run is the language of the generated documents (asked once per run, never per document). Offer 2-4 options with the language the user writes in first, marked `(Recommended)`, and English among them if it is not first, and let the user pick "Other" for any language not listed. File names, section headings of the skeletons and key technical terms (for example `Conventional Commits`, `worktree`, `Closes #<n>`) stay in English. Everything else in the documents is in the chosen language.
+
+### Interview rules
+
+- Ask only with `AskUserQuestion`, **one question per call**, never bundled.
+- 2-4 concrete options per question. The recommended option goes first and its label ends with `(Recommended)`.
+- Never guess. If an answer is missing or vague, ask a follow-up.
+- Never ask what the user already said, in this run or in the invocation. Reuse earlier answers across sections and across documents.
+- Content comes from the interview only. Do not scan the project's code or read its files to fill a document. The only file the skill reads is an existing target file (see "Existing target file"). The one other allowed look at the disk is an existence check of the `docs/` files in `claude-rules`; their content is not read.
+- The interview goes section by section, in the order of the mode's skeleton. After the last section, write the file.
+
+### Existing target file
+
+At the start of a mode, before the first section question, check whether the target file exists. If it does, ask one question: **overwrite**, **merge** or **abort**.
+
+- `overwrite`: replace the file with the new document.
+- `merge`: read the existing file, keep what the user's answers do not contradict, and fill missing skeleton sections from the interview. Never drop existing content silently.
+- `abort`: skip this mode, write nothing, and go on to the next mode if there is one (in `all`, the continue question still follows).
+
+The rule is the same for `CLAUDE.md` and for every file in `docs/`. Nothing is overwritten without that answer.
+
+### Writing
+
+- Create `docs/` if it is missing.
+- Write only the target file of the running mode. No code, no other files, no commits, no pushes.
+- Follow the mode's fixed section skeleton: same headings, same order. Do not add or drop sections.
+- A section the user explicitly has nothing for is kept with one line saying so; it is not invented.
+
+### Closing summary
+
+After the last mode of the run, print a 3-5 line summary: which files were written, merged or skipped, and the language used. Name the next document not yet created (checking the four target paths), or say that none is left.
+
+## Mode: architecture
+
+Output: `docs/architecture.md`. Follows the common rules above. Sections, in this order, each with what the interview must establish before the section is written:
+
+1. **Principles** - the 3-6 architectural principles the project follows (for example separation of concerns, dependency direction, contract first, ports and adapters, KISS). Ask which principles apply, then for each chosen one the one-line rule the team applies in practice.
+2. **Stack** - language(s) and runtime, framework(s), database and storage, external services and APIs, build and test tooling. One question per layer of the stack that is not yet answered. Record each item with its role, not only its name.
+3. **Directory layout** - the top-level structure of the repository (apps, modules, shared code, tests, config) and the rule that decides where new code goes. Ask whether the project is a single app or a monorepo, how code is split (by layer, by feature/module, or both), and where tests live. Render the layout as a tree in a code block.
+4. **Dependency rules** - which layers or modules may import which, and which imports are forbidden. Ask the layers (names and order), the allowed direction, the rule for crossing module boundaries, and how the rules are enforced (lint rule, test, review only).
+5. **Decisions** - the architectural decisions already taken, as a numbered list `AD1`, `AD2`, ... Each has: decision, reason, main alternative rejected. Ask for decisions one at a time until the user says there are no more; zero decisions is valid. Do not invent decisions from the Stack or Principles answers.
+6. **Diagrams** - two mermaid diagrams, generated from the answers above. Do not ask the user to draw or describe them again; ask only about a fact the earlier answers do not contain, and only if a diagram cannot be drawn without it.
+   - **Layers and dependencies** (`flowchart TD`): one node per layer or module named in Dependency rules, one arrow per allowed dependency, pointing from the dependent to the dependency. Forbidden imports are not drawn.
+   - **System context** (`flowchart LR`): the system as one node, the users or roles that use it, and the external services and data stores from Stack, with an arrow per interaction labelled by what flows.
+   Each diagram is a fenced ```` ```mermaid ```` block under its own `###` heading inside the Diagrams section, with one sentence of explanation. Use only names that appear in the earlier answers.
+
+Write the document as `# Architecture` followed by the six `##` sections in the order above.
+
+## Mode: code-quality
+
+Output: `docs/code-quality.md`. Follows the common rules above. Sections, in this order, each with what the interview must establish before the section is written:
+
+1. **Principles** - the 3-6 code quality principles the project follows (for example KISS, YAGNI, DRY with one source of truth, separation of concerns, small functions, explicit over implicit). Ask which principles apply, then for each chosen one the concrete working agreement that makes it checkable (for example "no function over 40 lines", "no abstraction before the second use").
+2. **Naming and style** - the naming conventions per kind of symbol (files, types, functions, variables, constants, tests), the formatter and linter in use and their config location, the comment policy (when a comment is wanted, when it is not), and the error handling style. Ask one question per item not yet answered.
+3. **Tests** - the test levels used (unit, integration, end to end), what each level covers, where tests live and how they are named, the tools and the command that runs them, and the rule for when a change needs a test. Ask for a coverage target only if the user mentions one; do not propose a number.
+4. **Review checklist** - the checks a reviewer applies to every change, as a checkbox list. Ask which checks apply (for example tests added, lint clean, docs updated, no secrets, follows architecture and dependency rules, no dead code), then whether the user has project-specific checks to add, one at a time until none is left. Items reuse the earlier answers (a principle, a naming rule, a test rule) instead of restating them in new words.
+
+Write the document as `# Code quality` followed by the four `##` sections in the order above.
+
+## Mode: deploy
+
+Output: `docs/deploy.md`. Follows the common rules above. The skill only documents how the user deploys. It never runs, plans, schedules or suggests a deploy action itself, and it never touches an environment, a registry, a pipeline or a secret store. Sections, in this order, each with what the interview must establish before the section is written:
+
+1. **Environments** - the environments that exist (for example local, staging, production), and for each: its purpose, where it runs (host or platform), how it is reached (URL or access path), and what deploys to it (branch, tag, manual). Ask for the list of environments first, then one question per environment for the facts not yet given.
+2. **Release steps** - the ordered steps of a release, from a merged change to a running release, and who or what performs each step (person, CI pipeline, script). Ask for the steps one at a time until the user says the list is complete, then which steps are manual and which automated, and the pre-release checks (tests, review, version bump, changelog). Record commands only if the user states them.
+3. **Secrets** - names only, never values. Ask for the name of each secret or environment variable the project needs, which environments use it, and where it is stored (secret manager, CI settings, local env file). If the user types a secret value in an answer, do not write it into the document: record the name and say the value was left out. Do not ask for values, and do not read any env or secret file.
+4. **Rollback** - how a bad release is undone: the trigger (who decides, what signal), the steps in order, what cannot be rolled back (for example a data migration) and the mitigation for it, and how a rollback is verified. Ask each of these once.
+
+Write the document as `# Deploy` followed by the four `##` sections in the order above.
+
+## Mode: claude-rules
+
+Output: `CLAUDE.md` in the project root. Follows the common rules above. The questions cover the same ground as a typical set of project rules for Claude Code, but every answer comes from the user: never prefill a rule, a default or an example from another project's `CLAUDE.md`. Sections, in this order, each with what the interview must establish before the section is written:
+
+1. **Commits** - the commit message convention (Conventional Commits or another), the subject line limit (characters), whether a body is allowed, the mood of the subject (for example imperative), whether a co-author line (`Co-Authored-By`) is allowed or forbidden, and whether Claude must ask where to commit (`main` or a dedicated branch) before every commit. Ask for two or three example messages only if the user wants examples in the document.
+2. **Pull requests** - whether Claude attribution (a "Generated with Claude Code" footer or any credit line) is allowed in a PR description, whether every PR must link its issue with a closing keyword on its own line (`Closes #<n>`), and what Claude does when there is no issue or the right one is unclear (ask the user, never guess the number). Add the PR title convention and any required body parts only if the user names them.
+3. **Git worktrees and branches** - whether Claude must ask where to work (own worktree or current branch) on every implementation run, the worktree path pattern (for example `.claude/worktrees/<task-name>`), the branch naming pattern (for example `feature/<task-name>`, `fix/<task>`), what `<task-name>` is derived from, which ref a new branch or worktree starts from, and whether the main checkout stays untouched. Record the rule for a directory that is not a git repository only if the user states one.
+4. **Docs** - check which of `docs/architecture.md`, `docs/code-quality.md` and `docs/deploy.md` exist (existence only; do not read them) and ask one question whether any other file in `docs/` belongs in the list. Write one line per file with its role (architecture: layers, stack and dependency rules; code-quality: principles, style, tests and review checklist; deploy: environments, release steps, secret names and rollback; roles of any other file come from the user) and the rule "read these before work". If none of the files exist, ask whether to list the three planned paths anyway. This section lists the `docs/` files only: no skills list, no other content.
+
+Write the document as `# Claude Code Guidelines for <project name>` followed by the four `##` sections in the order above, titled `Commits`, `Pull requests`, `Git worktrees and branches` and `Docs`. Ask the project name once, before the Commits questions, unless it was already given in this run or in the invocation. Write each rule as one bullet with the key phrase in bold.
+
+## Mode: all
+
+Runs the four modes in one run, in the fixed order architecture → code-quality → deploy → claude-rules. It is the mode for the argument `all` and for a picker answer with all four options selected.
+
+- The language question is asked once, at the start of the run, and applies to all four documents.
+- Each document runs its own mode exactly as described above, including its existing-file question (overwrite, merge or abort).
+- After each document except the last, print one line naming the file just written, merged or skipped, then ask one `AskUserQuestion`: **Continue with `<next document>` (Recommended)** / **Stop here**. On **Stop here**, skip the remaining documents and go to the closing summary.
+- The closing summary lists every document of the run and names the next document not yet created, or says none is left.
