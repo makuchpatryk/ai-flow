@@ -2,6 +2,8 @@
 
 Nov 28, 2026 · @Patryk Makuch
 
+> **Status: notatka, nie gotowy plan.** To dokument inspiracji dla mnie. Pomysły, kolejność i nazwy są robocze i mogą się zmienić. Zanim coś powstanie, trzeba to przepisać w spec.
+
 Framework AI workflow zapisany w repo, który zbiera całe moje doświadczenie i daje się zainstalować w projekcie.
 
 ## Skille i workflow
@@ -51,7 +53,7 @@ Każdy etap prowadzi do następnego, a wszystko trafia do speca razem z logiem z
 1. Pytanie, czy uruchomić testy, lint i inne sprawdzenia.
 2. Review.
 3. Security w razie potrzeby.
-4. Commity i otwarcie PR zgodnie z `CLAUDE.md`.
+4. Commity i otwarcie PR zgodnie z `../CLAUDE.md`.
 
 ### Log zdarzeń w specu
 
@@ -73,7 +75,7 @@ docs/
     └── tech/
 ```
 
-`CLAUDE.md` zawiera zasady ogólne, np. dotyczące commitów i pull requestów.
+`../CLAUDE.md` zawiera zasady ogólne, np. dotyczące commitów i pull requestów.
 
 ## Instalacja i komendy
 
@@ -104,7 +106,7 @@ MCP nie jest potrzebne na start. Przyda się do łączenia z zewnętrznymi syste
 
 ## Folder libs
 
-`libs/` w root repo zawiera instrukcje, jak podłączyć przydatne narzędzia.
+`../libs` w root repo zawiera instrukcje, jak podłączyć przydatne narzędzia.
 
 | Plik | Do czego służy narzędzie |
 | --- | --- |
