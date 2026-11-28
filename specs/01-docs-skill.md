@@ -23,13 +23,13 @@ Add a plugin skill `skills/docs/SKILL.md` that, inside a user's project, creates
 - `claude-rules` → `CLAUDE.md`: Commits, Pull requests, Git worktrees and branches, Docs. The Docs section only lists the `docs/` files with a one-line role each and the rule "read before work". No skills list.
 
 ## Steps
-1. [ ] Create `skills/docs/SKILL.md` with frontmatter (`name: docs`, a description with triggers: "create architecture doc", "code quality", "deploy doc", "CLAUDE.md rules", "docs") and the common rules: modes and argument parsing, multiSelect picker when no argument, language question, interview rules, overwrite/merge/abort rule, write-only-target-files rule, closing summary.
-2. [ ] In the same file add the `architecture` mode: the skeleton sections above and, per section, what the interview must establish. The two mermaid diagrams are generated from the interview answers.
-3. [ ] Add the `code-quality` mode: its four sections and what to ask per section.
-4. [ ] Add the `deploy` mode: its four sections; state that Secrets holds names only and that the skill never runs or plans any deploy action itself.
-5. [ ] Add the `claude-rules` mode: Commits, Pull requests, Git worktrees and branches, Docs; the questions mirror the rules in `assets/CLAUDE.md` (Conventional Commits, subject length, co-author line, branch question; no Claude attribution and `Closes #<n>` in PRs; worktree path and branch naming) but the answers come from the user, not from that file.
-6. [ ] Add the `all` mode: fixed order architecture → code-quality → deploy → claude-rules, pause after each document with a continue question.
-7. [ ] Check the file reads without ambiguity: every mode lists its output path, its sections and its questions; no mode asks the user anything the skill could already know.
+1. [x] Create `skills/docs/SKILL.md` with frontmatter (`name: docs`, a description with triggers: "create architecture doc", "code quality", "deploy doc", "CLAUDE.md rules", "docs") and the common rules: modes and argument parsing, multiSelect picker when no argument, language question, interview rules, overwrite/merge/abort rule, write-only-target-files rule, closing summary.
+2. [x] In the same file add the `architecture` mode: the skeleton sections above and, per section, what the interview must establish. The two mermaid diagrams are generated from the interview answers.
+3. [x] Add the `code-quality` mode: its four sections and what to ask per section.
+4. [x] Add the `deploy` mode: its four sections; state that Secrets holds names only and that the skill never runs or plans any deploy action itself.
+5. [x] Add the `claude-rules` mode: Commits, Pull requests, Git worktrees and branches, Docs; the questions mirror the rules in `assets/CLAUDE.md` (Conventional Commits, subject length, co-author line, branch question; no Claude attribution and `Closes #<n>` in PRs; worktree path and branch naming) but the answers come from the user, not from that file.
+6. [x] Add the `all` mode: fixed order architecture → code-quality → deploy → claude-rules, pause after each document with a continue question.
+7. [x] Check the file reads without ambiguity: every mode lists its output path, its sections and its questions; no mode asks the user anything the skill could already know.
 
 ## Done when
 - `skills/docs/SKILL.md` exists with valid frontmatter and the five modes.
@@ -52,3 +52,11 @@ Add a plugin skill `skills/docs/SKILL.md` that, inside a user's project, creates
 | 2026-11-28 | spec | Decision: document language: asked at the start of the run | |
 | 2026-11-28 | spec | Decision: `all` mode exists; no-argument picker is a multiSelect over the four documents | |
 | 2026-11-28 | spec | Decision: `init` skill dropped; `docs` creates `docs/` and `CLAUDE.md` itself | IDEA.md still lists `init`: update it separately |
+| 2026-11-28 | implementation | Decision: workspace: feature branch | `feature/01-docs-skill` from `main` |
+| 2026-11-28 | implementation | Step 1 done | skills/docs/SKILL.md |
+| 2026-11-28 | implementation | Step 2 done | skills/docs/SKILL.md |
+| 2026-11-28 | implementation | Step 3 done | skills/docs/SKILL.md |
+| 2026-11-28 | implementation | Step 4 done | skills/docs/SKILL.md |
+| 2026-11-28 | implementation | Step 5 done | skills/docs/SKILL.md |
+| 2026-11-28 | implementation | Step 6 done | skills/docs/SKILL.md |
+| 2026-11-28 | implementation | Step 7 done: ambiguities fixed (picker pause rule, language default, docs existence check, abort in `all`, project name) | skills/docs/SKILL.md |
