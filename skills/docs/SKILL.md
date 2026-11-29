@@ -1,6 +1,6 @@
 ---
 name: docs
-description: Create project documents by interview - `docs/architecture.md`, `docs/code-quality.md`, `docs/deploy.md` and `CLAUDE.md`. Use when the user says "create architecture doc", "code quality", "deploy doc", "CLAUDE.md rules", "docs", or runs `/ai-workflow:docs`. Modes - architecture, code-quality, deploy, claude-rules, all.
+description: Create project documents by interview - `.ai-flow/docs/architecture.md`, `.ai-flow/docs/code-quality.md`, `.ai-flow/docs/deploy.md` and `.ai-flow/docs/git-rules.md`. Use when the user says "create architecture doc", "code quality", "deploy doc", "git rules", "docs", or runs `/ai-workflow:docs`. Modes - architecture, code-quality, deploy, git-rules, all.
 ---
 
 # docs - project documents by interview
@@ -13,25 +13,32 @@ Invoked as `/ai-workflow:docs <mode>`.
 
 | Mode | Output file |
 | --- | --- |
-| `architecture` | `docs/architecture.md` |
-| `code-quality` | `docs/code-quality.md` |
-| `deploy` | `docs/deploy.md` |
-| `claude-rules` | `CLAUDE.md` |
+| `architecture` | `.ai-flow/docs/architecture.md` |
+| `code-quality` | `.ai-flow/docs/code-quality.md` |
+| `deploy` | `.ai-flow/docs/deploy.md` |
+| `git-rules` | `.ai-flow/docs/git-rules.md` |
 | `all` | the four files above, in that order |
 
 ### Argument parsing
 
 - Argument is one of the five modes: run that mode.
-- No argument: ask one `AskUserQuestion` with `multiSelect: true` and four options: `architecture`, `code-quality`, `deploy`, `claude-rules`. Run the selected modes in the fixed order architecture → code-quality → deploy → claude-rules. All four selected is the same as `all` (see "Mode: all"). Fewer than four selected run back to back with no continue question between them; only `all` pauses after each document.
+- No argument: ask one `AskUserQuestion` with `multiSelect: true` and four options: `architecture`, `code-quality`, `deploy`, `git-rules`. Run the selected modes in the fixed order architecture → code-quality → deploy → git-rules. All four selected is the same as `all` (see "Mode: all"). Fewer than four selected run back to back with no continue question between them; only `all` pauses after each document.
 - Any other argument: say which five modes exist and stop. Do not guess the mode.
 
 ## Common rules
 
 These apply to every mode. They are stated here once and are not repeated per mode.
 
+### Init check
+
+Before the first question of a run, check whether `.ai-flow/INDEX.md` exists (existence only; do not read it). If it does, go on silently. If it does not, the project is not initialized: ask one `AskUserQuestion`, once per run, never per document:
+
+- **Stop and run `/ai-workflow:init` first (Recommended)**: write nothing and stop, saying to run `/ai-workflow:init` and then `/ai-workflow:docs` again.
+- **Continue without init**: go on with the run. Do not create `INDEX.md` or touch `CLAUDE.md`; the skill still writes documents only.
+
 ### Language
 
-The first question of a run is the language of the generated documents (asked once per run, never per document). Offer 2-4 options with the language the user writes in first, marked `(Recommended)`, and English among them if it is not first, and let the user pick "Other" for any language not listed. File names, section headings of the skeletons and key technical terms (for example `Conventional Commits`, `worktree`, `Closes #<n>`) stay in English. Everything else in the documents is in the chosen language.
+The first question of a run after the init check is the language of the generated documents (asked once per run, never per document). Offer 2-4 options with the language the user writes in first, marked `(Recommended)`, and English among them if it is not first, and let the user pick "Other" for any language not listed. File names, section headings of the skeletons and key technical terms (for example `Conventional Commits`, `worktree`, `Closes #<n>`) stay in English. Everything else in the documents is in the chosen language.
 
 ### Interview rules
 
@@ -39,7 +46,7 @@ The first question of a run is the language of the generated documents (asked on
 - 2-4 concrete options per question. The recommended option goes first and its label ends with `(Recommended)`.
 - Never guess. If an answer is missing or vague, ask a follow-up.
 - Never ask what the user already said, in this run or in the invocation. Reuse earlier answers across sections and across documents.
-- Content comes from the interview only. Do not scan the project's code or read its files to fill a document. The only file the skill reads is an existing target file (see "Existing target file"). The one other allowed look at the disk is an existence check of the `docs/` files in `claude-rules`; their content is not read.
+- Content comes from the interview only. Do not scan the project's code or read its files to fill a document. The only file the skill reads is an existing target file (see "Existing target file"). The other allowed looks at the disk are existence checks, content not read: `.ai-flow/INDEX.md` in the init check, and the other `.ai-flow/docs/` files in `git-rules`.
 - The interview goes section by section, in the order of the mode's skeleton. After the last section, write the file.
 
 ### Existing target file
@@ -50,11 +57,11 @@ At the start of a mode, before the first section question, check whether the tar
 - `merge`: read the existing file, keep what the user's answers do not contradict, and fill missing skeleton sections from the interview. Never drop existing content silently.
 - `abort`: skip this mode, write nothing, and go on to the next mode if there is one (in `all`, the continue question still follows).
 
-The rule is the same for `CLAUDE.md` and for every file in `docs/`. Nothing is overwritten without that answer.
+The rule is the same for every file in `.ai-flow/docs/`. Nothing is overwritten without that answer.
 
 ### Writing
 
-- Create `docs/` if it is missing.
+- Create `.ai-flow/docs/` if it is missing. All documents live there; the skill never writes `CLAUDE.md` or any file outside `.ai-flow/docs/`.
 - Write only the target file of the running mode. No code, no other files, no commits, no pushes.
 - Follow the mode's fixed section skeleton: same headings, same order. Do not add or drop sections.
 - A section the user explicitly has nothing for is kept with one line saying so; it is not invented.
@@ -65,7 +72,7 @@ After the last mode of the run, print a 3-5 line summary: which files were writt
 
 ## Mode: architecture
 
-Output: `docs/architecture.md`. Follows the common rules above. Sections, in this order, each with what the interview must establish before the section is written:
+Output: `.ai-flow/docs/architecture.md`. Follows the common rules above. Sections, in this order, each with what the interview must establish before the section is written:
 
 1. **Principles** - the 3-6 architectural principles the project follows (for example separation of concerns, dependency direction, contract first, ports and adapters, KISS). Ask which principles apply, then for each chosen one the one-line rule the team applies in practice.
 2. **Stack** - language(s) and runtime, framework(s), database and storage, external services and APIs, build and test tooling. One question per layer of the stack that is not yet answered. Record each item with its role, not only its name.
@@ -81,7 +88,7 @@ Write the document as `# Architecture` followed by the six `##` sections in the 
 
 ## Mode: code-quality
 
-Output: `docs/code-quality.md`. Follows the common rules above. Sections, in this order, each with what the interview must establish before the section is written:
+Output: `.ai-flow/docs/code-quality.md`. Follows the common rules above. Sections, in this order, each with what the interview must establish before the section is written:
 
 1. **Principles** - the 3-6 code quality principles the project follows (for example KISS, YAGNI, DRY with one source of truth, separation of concerns, small functions, explicit over implicit). Ask which principles apply, then for each chosen one the concrete working agreement that makes it checkable (for example "no function over 40 lines", "no abstraction before the second use").
 2. **Naming and style** - the naming conventions per kind of symbol (files, types, functions, variables, constants, tests), the formatter and linter in use and their config location, the comment policy (when a comment is wanted, when it is not), and the error handling style. Ask one question per item not yet answered.
@@ -92,7 +99,7 @@ Write the document as `# Code quality` followed by the four `##` sections in the
 
 ## Mode: deploy
 
-Output: `docs/deploy.md`. Follows the common rules above. The skill only documents how the user deploys. It never runs, plans, schedules or suggests a deploy action itself, and it never touches an environment, a registry, a pipeline or a secret store. Sections, in this order, each with what the interview must establish before the section is written:
+Output: `.ai-flow/docs/deploy.md`. Follows the common rules above. The skill only documents how the user deploys. It never runs, plans, schedules or suggests a deploy action itself, and it never touches an environment, a registry, a pipeline or a secret store. Sections, in this order, each with what the interview must establish before the section is written:
 
 1. **Environments** - the environments that exist (for example local, staging, production), and for each: its purpose, where it runs (host or platform), how it is reached (URL or access path), and what deploys to it (branch, tag, manual). Ask for the list of environments first, then one question per environment for the facts not yet given.
 2. **Release steps** - the ordered steps of a release, from a merged change to a running release, and who or what performs each step (person, CI pipeline, script). Ask for the steps one at a time until the user says the list is complete, then which steps are manual and which automated, and the pre-release checks (tests, review, version bump, changelog). Record commands only if the user states them.
@@ -101,20 +108,20 @@ Output: `docs/deploy.md`. Follows the common rules above. The skill only documen
 
 Write the document as `# Deploy` followed by the four `##` sections in the order above.
 
-## Mode: claude-rules
+## Mode: git-rules
 
-Output: `CLAUDE.md` in the project root. Follows the common rules above. The questions cover the same ground as a typical set of project rules for Claude Code, but every answer comes from the user: never prefill a rule, a default or an example from another project's `CLAUDE.md`. Sections, in this order, each with what the interview must establish before the section is written:
+Output: `.ai-flow/docs/git-rules.md`. Follows the common rules above. The questions cover the git rules of the project (commits, pull requests, worktrees and branches), but every answer comes from the user: never prefill a rule, a default or an example from another project's rules file. Sections, in this order, each with what the interview must establish before the section is written:
 
 1. **Commits** - the commit message convention (Conventional Commits or another), the subject line limit (characters), whether a body is allowed, the mood of the subject (for example imperative), whether a co-author line (`Co-Authored-By`) is allowed or forbidden, and whether Claude must ask where to commit (`main` or a dedicated branch) before every commit. Ask for two or three example messages only if the user wants examples in the document.
 2. **Pull requests** - whether Claude attribution (a "Generated with Claude Code" footer or any credit line) is allowed in a PR description, whether every PR must link its issue with a closing keyword on its own line (`Closes #<n>`), and what Claude does when there is no issue or the right one is unclear (ask the user, never guess the number). Add the PR title convention and any required body parts only if the user names them.
 3. **Git worktrees and branches** - whether Claude must ask where to work (own worktree or current branch) on every implementation run, the worktree path pattern (for example `.claude/worktrees/<task-name>`), the branch naming pattern (for example `feature/<task-name>`, `fix/<task>`), what `<task-name>` is derived from, which ref a new branch or worktree starts from, and whether the main checkout stays untouched. Record the rule for a directory that is not a git repository only if the user states one.
-4. **Docs** - check which of `docs/architecture.md`, `docs/code-quality.md` and `docs/deploy.md` exist (existence only; do not read them) and ask one question whether any other file in `docs/` belongs in the list. Write one line per file with its role (architecture: layers, stack and dependency rules; code-quality: principles, style, tests and review checklist; deploy: environments, release steps, secret names and rollback; roles of any other file come from the user) and the rule "read these before work". If none of the files exist, ask whether to list the three planned paths anyway. This section lists the `docs/` files only: no skills list, no other content.
+4. **Docs** - check which of `.ai-flow/docs/architecture.md`, `.ai-flow/docs/code-quality.md` and `.ai-flow/docs/deploy.md` exist (existence only; do not read them) and ask one question whether any other file in `.ai-flow/docs/` belongs in the list. Write one line per file with its role (architecture: layers, stack and dependency rules; code-quality: principles, style, tests and review checklist; deploy: environments, release steps, secret names and rollback; roles of any other file come from the user) and the rule "read these before work". If none of the files exist, ask whether to list the three planned paths anyway. This section lists the `.ai-flow/docs/` files only: no skills list, no other content.
 
-Write the document as `# Claude Code Guidelines for <project name>` followed by the four `##` sections in the order above, titled `Commits`, `Pull requests`, `Git worktrees and branches` and `Docs`. Ask the project name once, before the Commits questions, unless it was already given in this run or in the invocation. Write each rule as one bullet with the key phrase in bold.
+Write the document as `# Git rules` followed by the four `##` sections in the order above, titled `Commits`, `Pull requests`, `Git worktrees and branches` and `Docs`. Write each rule as one bullet with the key phrase in bold.
 
 ## Mode: all
 
-Runs the four modes in one run, in the fixed order architecture → code-quality → deploy → claude-rules. It is the mode for the argument `all` and for a picker answer with all four options selected.
+Runs the four modes in one run, in the fixed order architecture → code-quality → deploy → git-rules. It is the mode for the argument `all` and for a picker answer with all four options selected.
 
 - The language question is asked once, at the start of the run, and applies to all four documents.
 - Each document runs its own mode exactly as described above, including its existing-file question (overwrite, merge or abort).

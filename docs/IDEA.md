@@ -31,7 +31,7 @@ Każdy etap prowadzi do następnego, a wszystko trafia do speca razem z logiem z
 ### 1. Analiza biznesowa
 
 1. Claude zadaje pytania biznesowe, jedno za drugim.
-2. Zapisuje spec biz w `docs/specs/biz/`.
+2. Zapisuje spec biz w `.ai-flow/docs/specs/biz/`.
 3. Na koniec daje gotowy snippet do uruchomienia planowania technicznego.
 
 ### 2. Planowanie techniczne
@@ -40,7 +40,7 @@ Każdy etap prowadzi do następnego, a wszystko trafia do speca razem z logiem z
 2. Pyta o podejście techniczne, po jednym pytaniu, aż wszystko będzie jasne.
 3. Subagent na innym modelu weryfikuje plan.
 4. W razie potrzeby Claude zadaje dodatkowe pytania.
-5. Zapisuje spec tech w `docs/specs/tech/`.
+5. Zapisuje spec tech w `.ai-flow/docs/specs/tech/`.
 
 ### 3. Implementacja
 
@@ -53,7 +53,7 @@ Każdy etap prowadzi do następnego, a wszystko trafia do speca razem z logiem z
 1. Pytanie, czy uruchomić testy, lint i inne sprawdzenia.
 2. Review.
 3. Security w razie potrzeby.
-4. Commity i otwarcie PR zgodnie z `../CLAUDE.md`.
+4. Commity i otwarcie PR zgodnie z `.ai-flow/docs/git-rules.md` projektu.
 
 ### Log zdarzeń w specu
 
@@ -61,21 +61,28 @@ Każdy etap prowadzi do następnego, a wszystko trafia do speca razem z logiem z
 | --- | --- | --- | --- |
 |  |  |  |  |
 
-## Dokumentacja projektu i CLAUDE.md
+## Dokumentacja projektu
 
-Każdy projekt ma folder `docs/`, a nazwy plików poniżej są propozycją.
+Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs` tworzy ją przez wywiad. Nazwy plików poniżej są propozycją.
 
 ```text
-docs/
-├── architecture.md
-├── code-quality.md
-├── design/
-└── specs/
-    ├── biz/
-    └── tech/
+.ai-flow/
+├── INDEX.md
+├── features/
+└── docs/
+    ├── architecture.md
+    ├── code-quality.md
+    ├── deploy.md
+    ├── git-rules.md
+    ├── design/
+    └── specs/
+        ├── biz/
+        └── tech/
 ```
 
-`../CLAUDE.md` zawiera zasady ogólne, np. dotyczące commitów i pull requestów.
+`INDEX.md` linkuje do wszystkiego pod `.ai-flow/`, a `features/` trzyma wszystkie zadania projektu po kolei. Szkielet tworzy skill `init`.
+
+`git-rules.md` zawiera zasady gita: commity, pull requesty, worktree i branche. Tryb `git-rules` skilla `docs` tworzy go z odpowiedzi użytkownika. `CLAUDE.md` projektu trzyma tylko odnośnik do `.ai-flow/INDEX.md`.
 
 ## Instalacja i komendy
 
@@ -88,19 +95,19 @@ ai-workflow/
 │   └── marketplace.json
 ├── skills/
 │   ├── init/
+│   ├── docs/
 │   ├── biz-analysis/
 │   ├── planning/
 │   ├── implementation/
 │   ├── review/
 │   ├── test/
 │   └── security/
-├── templates/        # CLAUDE.md, docs/
 └── libs/
 ```
 
 1. Dodaj repo przez `/plugin marketplace add`.
 2. Zainstaluj plugin przez `/plugin install`.
-3. Uruchom `/ai-workflow:init`, który utworzy w projekcie `docs/` i `CLAUDE.md` z szablonów.
+3. Uruchom `/ai-workflow:init`, który utworzy w projekcie szkielet `.ai-flow/` z `INDEX.md` i doda odnośnik w `CLAUDE.md`, a potem `/ai-workflow:docs`, który przez wywiad utworzy `.ai-flow/docs/`, w tym `git-rules.md`.
 
 MCP nie jest potrzebne na start. Przyda się do łączenia z zewnętrznymi systemami, np. Jirą. Dokumentacja: [pluginy Claude Code](https://code.claude.com/docs/en/plugins/overview).
 
