@@ -8,19 +8,18 @@ Framework AI workflow zapisany w repo, który zbiera całe moje doświadczenie i
 
 ## Skille i workflow
 
-Każda nowa rzecz zaczyna się od analizy biznesowej. Framework ma pokazywać ten flow jako wykres.
+Każda nowa rzecz zaczyna się od analizy biznesowej. Schematy flow: [cykl pracy](FLOW_CYCLE.md), [przygotowanie projektu](SETUP.md), [gdzie co ląduje](ARTIFACTS.md).
 
-| Skill / etap | Co się dzieje | Wynik |
+| Etap | Co się dzieje | Wynik |
 | --- | --- | --- |
-| 1. Analiza biznesowa | Start każdej nowej rzeczy | Spec biz |
-| 2. Planning | Dopasowanie do istniejącego PRD | Spec tech |
-| 3. Implementation | Realizacja speca krok po kroku | Kod |
-| 4. Test i lint (po potwierdzeniu) | Sprawdzenie działania i jakości | Wyniki |
-| 5. Review | Weryfikacja zmian | Uwagi lub akceptacja |
-| 6. Security (w razie potrzeby) | Sprawdzenie bezpieczeństwa | Raport |
-| 7. Commity i PR | Zapisanie zmian | Otwarty PR |
-
-Schematy workflow: [cykl pracy](FLOW_CYCLE.md), [przygotowanie projektu](SETUP.md), [gdzie co ląduje](ARTIFACTS.md).
+| 1. Analiza biznesowa | Start każdej nowej rzeczy | `biz-analysis/analysis.md` |
+| 2. Mocki (opcjonalnie) | Wizualny projekt, np. w Claude Design | `design/` |
+| 3. Analiza techniczna | Dopasowanie do istniejącego PRD | `tech-analysis/plan.md` |
+| 4. Implementacja | Realizacja planu krok po kroku | Kod, `implementation/log.md` |
+| 5. Review | Weryfikacja zmian | `review/review.md` |
+| 6. Test adv (opcjonalnie) | Dodatkowe testy i lint, po potwierdzeniu | `tests/tests.md` |
+| 7. Security (w razie potrzeby) | Sprawdzenie bezpieczeństwa | Raport |
+| 8. Commity i PR | Zapisanie zmian | Otwarty PR |
 
 ## Jak z tym pracować
 
@@ -31,29 +30,46 @@ Każdy etap prowadzi do następnego. Wszystko trafia do folderu zadania `.ai-flo
 ### 1. Analiza biznesowa
 
 1. Claude zadaje pytania biznesowe, jedno za drugim.
-2. Zapisuje analizę w `.ai-flow/tasks/NN-nazwa-zadania/biz-analysis/analysis.md`, a zdarzenia w `log.md` obok.
+2. Zapisuje analizę w `biz-analysis/analysis.md`, a zdarzenia w `biz-analysis/log.md` obok.
 3. Na koniec daje gotowy snippet do uruchomienia planowania technicznego.
 
-### 2. Planowanie techniczne
+### 2. Mocki (opcjonalnie)
+
+1. Mocki powstają poza frameworkiem, np. w Claude Design.
+2. Trafiają do `design/`, a zdarzenia do `design/log.md`.
+
+### 3. Analiza techniczna
 
 1. Claude czyta analizę biznesową i istniejące PRD.
 2. Pyta o podejście techniczne, po jednym pytaniu, aż wszystko będzie jasne.
 3. Subagent na innym modelu weryfikuje plan.
 4. W razie potrzeby Claude zadaje dodatkowe pytania.
-5. Zapisuje plan w `.ai-flow/tasks/NN-nazwa-zadania/tech-analysis/plan.md`, a zdarzenia w `log.md` obok.
+5. Zapisuje plan w `tech-analysis/plan.md`, a zdarzenia w `tech-analysis/log.md` obok.
 
-### 3. Implementacja
+### 4. Implementacja
 
 1. Na starcie pytanie: worktree, dedykowany branch bez worktree czy bieżący branch?
 2. Po każdym kroku Claude się zatrzymuje, krótko podsumowuje i pyta, czy iść dalej.
-3. Ptaszki kroków zapisuje w `tech-analysis/plan.md`, a postęp i zdarzenia w `implementation/log.md`.
+3. Zaznacza kroki w `tech-analysis/plan.md`, a postęp i zdarzenia zapisuje w `implementation/log.md`.
 
-### 4. Weryfikacja i PR
+### 5. Review
 
-1. Pytanie, czy uruchomić testy, lint i inne sprawdzenia.
-2. Review.
-3. Security w razie potrzeby.
-4. Commity i otwarcie PR zgodnie z `.ai-flow/docs/git-rules.md` projektu.
+1. Claude weryfikuje zmiany.
+2. Uwagi lub akceptację zapisuje w `review/review.md`, a zdarzenia w `review/log.md`.
+3. Uwagi wracają do etapu 4.
+
+### 6. Test adv (opcjonalnie)
+
+1. Pytanie, czy uruchomić dodatkowe testy, lint i inne sprawdzenia.
+2. Wyniki zapisuje w `tests/tests.md`. Błędy wracają do etapu 4.
+
+### 7. Security (w razie potrzeby)
+
+1. Sprawdzenie bezpieczeństwa i raport. Miejsce zapisu i forma nie są jeszcze ustalone.
+
+### 8. Commity i PR
+
+1. Commity i otwarcie PR zgodnie z `.ai-flow/docs/git-rules.md` projektu.
 
 ### Log zdarzeń
 
@@ -91,7 +107,7 @@ Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs` tworzy ją pr
 
 ## Instalacja i komendy
 
-Framework to paczka instalacyjna w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo.
+Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init` i `docs`, reszta drzewa poniżej to plan.
 
 ```text
 ai-workflow/
@@ -118,7 +134,7 @@ MCP nie jest potrzebne na start. Przyda się do łączenia z zewnętrznymi syste
 
 ## Folder libs
 
-`../libs` w root repo zawiera instrukcje, jak podłączyć przydatne narzędzia.
+`libs/` w root repo ma zawierać instrukcje, jak podłączyć przydatne narzędzia. Folder jest jeszcze pusty.
 
 | Plik | Do czego służy narzędzie |
 | --- | --- |
@@ -128,4 +144,4 @@ MCP nie jest potrzebne na start. Przyda się do łączenia z zewnętrznymi syste
 | `caveman.md` | Zwięzłe odpowiedzi, mniej tokenów |
 | `graphify.md` | Mapowanie projektu jako graf wiedzy |
 
-Każda instrukcja ma ten sam układ: przeznaczenie, wymagania, instalacja, podłączenie do Claude, weryfikacja, odinstalowanie i link do źródła.
+Każda instrukcja ma mieć ten sam układ: przeznaczenie, wymagania, instalacja, podłączenie do Claude, weryfikacja, odinstalowanie i link do źródła.

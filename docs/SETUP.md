@@ -1,29 +1,29 @@
-# Workflow: przygotowanie projektu
+# Workflow: project setup
 
-Źródło: [IDEA.md](IDEA.md). Nazwy skilli i etapów są robocze, część skilli jeszcze nie istnieje. Diagramy w mermaid (GitHub renderuje je sam).
+Source: [IDEA.md](IDEA.md) (Polish notes). Skill and stage names are provisional; some skills do not exist yet. Diagrams use mermaid (GitHub renders them).
 
-Jednorazowo na starcie: `init` tworzy szkielet. Dokumenty tworzy skill `docs` przez wywiad, w dwóch turach: zasady pracy przed MVP, decyzje o kształcie systemu po MVP.
+Once, at the start: `init` creates the skeleton. The skill `docs` writes the documents through an interview, in two rounds: work rules before MVP, system-shape decisions after MVP.
 
 ```mermaid
 flowchart LR
-    I["/ai-workflow:init<br/>szkielet .ai-flow/"] --> P
+    I["/ai-workflow:init<br/>.ai-flow/ skeleton"] --> P
 
-    subgraph P["Przed MVP"]
+    subgraph P["Before MVP"]
         direction TB
         P1["/ai-workflow:docs code-quality"]
         P2["/ai-workflow:docs git-rules"]
     end
 
-    P --> M(["MVP<br/>cykl pracy z FLOW_CYCLE.md"])
+    P --> M(["MVP<br/>work cycle from FLOW_CYCLE.md"])
     M --> S
 
-    subgraph S["Po MVP"]
+    subgraph S["After MVP"]
         direction TB
         S1["/ai-workflow:docs architecture"]
         S2["/ai-workflow:docs deploy"]
     end
 ```
 
-Dlaczego tak: code-quality i git-rules kierują każdym krokiem od pierwszego commita. Architektura i deploy mają sens dopiero, gdy jest co opisać.
+Why this order: code-quality and git-rules steer every step from the first commit. Architecture and deploy only make sense once there is something to describe.
 
-Zobacz też: [cykl pracy](FLOW_CYCLE.md), [gdzie co ląduje](ARTIFACTS.md).
+See also: [work cycle](FLOW_CYCLE.md), [artifacts](ARTIFACTS.md).

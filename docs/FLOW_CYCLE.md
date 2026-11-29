@@ -1,32 +1,32 @@
-# Workflow: cykl pracy nad jedną rzeczą
+# Workflow: one task cycle
 
-Źródło: [IDEA.md](IDEA.md). Nazwy skilli i etapów są robocze, część skilli jeszcze nie istnieje. Diagramy w mermaid (GitHub renderuje je sam).
+Source: [IDEA.md](IDEA.md) (Polish notes). Skill and stage names are provisional; some skills do not exist yet. Diagrams use mermaid (GitHub renders them).
 
-Każda nowa rzecz zaczyna się od analizy biznesowej. Mocki i test są opcjonalne. Review może cofnąć do implementacji.
+Every new item starts with business analysis. Mocks and the adv test are optional. Review can send work back to implementation.
 
 ```mermaid
 flowchart TD
-    A["1. Analiza biznesowa<br/>skill: biz-analysis"] -->|spec biz| B{"Potrzebne mocki?"}
-    B -->|tak| C["2. Design / mocki<br/>np. Claude Design"]
-    B -->|nie| D
-    C -->|"mocki w tasks/NN/design/"| D["3. Analiza techniczna<br/>skill: planning"]
-    D -->|spec tech| E["4. Implementacja<br/>skill: implementation"]
-    E -->|kod + log w specu| F["5. Review<br/>skill: review"]
-    F -->|uwagi| E
-    F -->|akceptacja| G{"Potrzebny test adv?"}
-    G -->|tak| H["6. Test adv<br/>skill: test"]
-    G -->|nie| I
-    H -->|błędy| E
-    H -->|ok| I["Commity i PR<br/>wg git-rules.md"]
+    A["1. Business analysis<br/>skill: biz-analysis"] -->|biz spec| B{"Mocks needed?"}
+    B -->|yes| C["2. Design / mocks<br/>e.g. Claude Design"]
+    B -->|no| D
+    C -->|"mocks in tasks/NN/design/"| D["3. Technical analysis<br/>skill: planning"]
+    D -->|tech spec| E["4. Implementation<br/>skill: implementation"]
+    E -->|code + log in spec| F["5. Review<br/>skill: review"]
+    F -->|comments| E
+    F -->|accepted| G{"Adv test needed?"}
+    G -->|yes| H["6. Adv test<br/>skill: test"]
+    G -->|no| I
+    H -->|failures| E
+    H -->|ok| I["Commits and PR<br/>per git-rules.md"]
 
     classDef optional stroke-dasharray: 5 5
     class C,H optional
 ```
 
-Legenda: linia przerywana = etap opcjonalny. Istnieją na razie tylko skille `init`, `docs`, `planning` i `implementation`.
+Legend: dashed line = optional stage. Only the plugin skills `init` and `docs` exist for now.
 
-## Zasada pytań
+## Question rule
 
-Na każdym etapie Claude pyta narzędziem `AskUserQuestion`, po jednym pytaniu na wywołanie, aż nic nie jest niejasne.
+At every stage Claude asks with `AskUserQuestion`, one question per call, until nothing is unclear.
 
-Zobacz też: [przygotowanie projektu](SETUP.md), [gdzie co ląduje](ARTIFACTS.md).
+See also: [setup](SETUP.md), [artifacts](ARTIFACTS.md).
