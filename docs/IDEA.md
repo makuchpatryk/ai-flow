@@ -20,33 +20,33 @@ Każda nowa rzecz zaczyna się od analizy biznesowej. Framework ma pokazywać te
 | 6. Security (w razie potrzeby) | Sprawdzenie bezpieczeństwa | Raport |
 | 7. Commity i PR | Zapisanie zmian | Otwarty PR |
 
-&#91;embedded content: flow pracy w frameworku\]
+Schematy workflow: [cykl pracy](FLOW_CYCLE.md), [przygotowanie projektu](SETUP.md), [gdzie co ląduje](ARTIFACTS.md).
 
 ## Jak z tym pracować
 
-Każdy etap prowadzi do następnego, a wszystko trafia do speca razem z logiem zdarzeń.
+Każdy etap prowadzi do następnego. Wszystko trafia do folderu zadania `.ai-flow/tasks/NN-nazwa-zadania/`, a każdy etap ma w nim własny folder z plikiem głównym i `log.md`. Układ: [ARTIFACTS.md](ARTIFACTS.md).
 
 **Zasada pytań:** Claude pyta narzędziem `AskUserQuestion`, zawsze po jednym pytaniu. Nie łączy kilku pytań w jedno wywołanie.
 
 ### 1. Analiza biznesowa
 
 1. Claude zadaje pytania biznesowe, jedno za drugim.
-2. Zapisuje spec biz w `.ai-flow/docs/specs/biz/`.
+2. Zapisuje analizę w `.ai-flow/tasks/NN-nazwa-zadania/biz-analysis/analysis.md`, a zdarzenia w `log.md` obok.
 3. Na koniec daje gotowy snippet do uruchomienia planowania technicznego.
 
 ### 2. Planowanie techniczne
 
-1. Claude czyta spec biz i istniejące PRD.
+1. Claude czyta analizę biznesową i istniejące PRD.
 2. Pyta o podejście techniczne, po jednym pytaniu, aż wszystko będzie jasne.
 3. Subagent na innym modelu weryfikuje plan.
 4. W razie potrzeby Claude zadaje dodatkowe pytania.
-5. Zapisuje spec tech w `.ai-flow/docs/specs/tech/`.
+5. Zapisuje plan w `.ai-flow/tasks/NN-nazwa-zadania/tech-analysis/plan.md`, a zdarzenia w `log.md` obok.
 
 ### 3. Implementacja
 
 1. Na starcie pytanie: worktree, dedykowany branch bez worktree czy bieżący branch?
 2. Po każdym kroku Claude się zatrzymuje, krótko podsumowuje i pyta, czy iść dalej.
-3. Postęp i zdarzenia zapisuje w specu.
+3. Ptaszki kroków zapisuje w `tech-analysis/plan.md`, a postęp i zdarzenia w `implementation/log.md`.
 
 ### 4. Weryfikacja i PR
 
@@ -55,7 +55,9 @@ Każdy etap prowadzi do następnego, a wszystko trafia do speca razem z logiem z
 3. Security w razie potrzeby.
 4. Commity i otwarcie PR zgodnie z `.ai-flow/docs/git-rules.md` projektu.
 
-### Log zdarzeń w specu
+### Log zdarzeń
+
+Każdy etap ma własny `log.md` w swoim folderze, o tym samym układzie:
 
 | Data i godzina | Etap | Zdarzenie lub decyzja | Wynik |
 | --- | --- | --- | --- |
@@ -68,19 +70,22 @@ Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs` tworzy ją pr
 ```text
 .ai-flow/
 ├── INDEX.md
-├── features/
-└── docs/
-    ├── architecture.md
-    ├── code-quality.md
-    ├── deploy.md
-    ├── git-rules.md
-    ├── design/
-    └── specs/
-        ├── biz/
-        └── tech/
+├── docs/
+│   ├── architecture.md
+│   ├── code-quality.md
+│   ├── deploy.md
+│   └── git-rules.md
+└── tasks/
+    └── 01-nazwa-zadania/
+        ├── biz-analysis/
+        ├── design/
+        ├── tech-analysis/
+        ├── implementation/
+        ├── review/
+        └── tests/
 ```
 
-`INDEX.md` linkuje do wszystkiego pod `.ai-flow/`, a `features/` trzyma wszystkie zadania projektu po kolei. Szkielet tworzy skill `init`.
+`INDEX.md` linkuje do wszystkiego pod `.ai-flow/`, a `tasks/` trzyma wszystkie zadania projektu, każde w ponumerowanym folderze (szczegóły w [ARTIFACTS.md](ARTIFACTS.md)). Szkielet tworzy skill `init`.
 
 `git-rules.md` zawiera zasady gita: commity, pull requesty, worktree i branche. Tryb `git-rules` skilla `docs` tworzy go z odpowiedzi użytkownika. `CLAUDE.md` projektu trzyma tylko odnośnik do `.ai-flow/INDEX.md`.
 

@@ -1,11 +1,11 @@
 ---
 name: init
-description: Create the `.ai-flow/` skeleton in a project - `docs/`, `features/` and `INDEX.md` - and add one pointer to `INDEX.md` in the project's `CLAUDE.md`. Use when the user says "init", "initialize ai-flow", "create .ai-flow", "start framework in project", or runs `/ai-workflow:init`.
+description: Create the `.ai-flow/` skeleton in a project - `docs/`, `tasks/` and `INDEX.md` - and add one pointer to `INDEX.md` in the project's `CLAUDE.md`. Use when the user says "init", "initialize ai-flow", "create .ai-flow", "start framework in project", or runs `/ai-workflow:init`.
 ---
 
 # init - `.ai-flow/` skeleton
 
-Creates the skeleton of the framework in the user's project: the `.ai-flow/` folder with `docs/`, `features/` and `INDEX.md`, and one pointer to `INDEX.md` in `CLAUDE.md`. The skill creates the skeleton only. It does not write the project documents (`/ai-workflow:docs` does that), no code, no commits.
+Creates the skeleton of the framework in the user's project: the `.ai-flow/` folder with `docs/`, `tasks/` and `INDEX.md`, and one pointer to `INDEX.md` in `CLAUDE.md`. The skill creates the skeleton only. It does not write the project documents (`/ai-workflow:docs` does that), no code, no commits.
 
 Invoked as `/ai-workflow:init`, no arguments. Meant to be run once per project.
 
@@ -29,9 +29,9 @@ No other interview. The skill does not scan the project's code and does not ask 
 Create two folders in the project root, each with an empty `.gitkeep` so git tracks it:
 
 - `.ai-flow/docs/.gitkeep`
-- `.ai-flow/features/.gitkeep`
+- `.ai-flow/tasks/.gitkeep`
 
-`docs/` is filled later by `/ai-workflow:docs`. `features/` stays empty: no README, no task list.
+`docs/` is filled later by `/ai-workflow:docs`. `tasks/` stays empty: no README, no task list.
 
 ## INDEX.md
 
@@ -51,9 +51,9 @@ This folder holds the AI Flow data of the project: its documents and its tasks. 
 - [docs/deploy.md](docs/deploy.md) - environments, release steps, secret names, rollback
 - [docs/git-rules.md](docs/git-rules.md) - commits, pull requests, worktrees and branches
 
-## Features
+## Tasks
 
-`features/` holds all tasks of the project, written out in order. See [features/](features/).
+`tasks/` holds all tasks of the project, one numbered folder per task. See [tasks/](tasks/).
 ````
 
 Rules for the skeleton:
@@ -78,14 +78,14 @@ The section, with the descriptive text in the chosen language (English wording s
 - [.ai-flow/INDEX.md](.ai-flow/INDEX.md) - read it before work
 ````
 
-`CLAUDE.md` links only to `INDEX.md`. `INDEX.md` links to everything below `.ai-flow/`. Do not add links to the docs or to `features/` in `CLAUDE.md`.
+`CLAUDE.md` links only to `INDEX.md`. `INDEX.md` links to everything below `.ai-flow/`. Do not add links to the docs or to `tasks/` in `CLAUDE.md`.
 
 ## Writing rules
 
 The skill writes only these files:
 
 - `.ai-flow/docs/.gitkeep`
-- `.ai-flow/features/.gitkeep`
+- `.ai-flow/tasks/.gitkeep`
 - `.ai-flow/INDEX.md`
 - `CLAUDE.md`
 
