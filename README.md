@@ -1,0 +1,73 @@
+# AI Flow
+
+A workflow framework for AI coding agents. It gives a project a repeatable cycle: business analysis, optional mocks, technical analysis, implementation, review and optional advanced tests. The agent asks questions one at a time, and every result is written to the repo next to a log.
+
+Today it ships as a Claude Code plugin. The workflow and the files it creates do not depend on the agent.
+
+> **Status: early.** Only the `init` and `docs` skills exist. The rest of the flow is planned. See [docs/IDEA.md](docs/IDEA.md) (notes in Polish).
+
+## Work cycle
+
+Each new task starts with business analysis. Dashed stages are optional. Review and tests can send work back to implementation.
+
+```mermaid
+flowchart TD
+    A["1. Business analysis"] --> B{"Mocks needed?"}
+    B -->|yes| C["2. Design / mocks"]
+    B -->|no| D
+    C --> D["3. Technical analysis"]
+    D --> E["4. Implementation"]
+    E --> F["5. Review"]
+    F -->|comments| E
+    F -->|accepted| G{"Adv test needed?"}
+    G -->|yes| H["6. Adv test"]
+    G -->|no| I
+    H -->|failures| E
+    H -->|ok| I["Commits and PR"]
+
+    classDef optional stroke-dasharray: 5 5
+    class C,H optional
+```
+
+More diagrams: [work cycle](docs/FLOW_CYCLE.md), [project setup](docs/SETUP.md), [where files go](docs/ARTIFACTS.md).
+
+## What it creates in your project
+
+```text
+.ai-flow/
+├── INDEX.md          # index of everything under .ai-flow/
+├── docs/             # architecture, code-quality, deploy, git-rules
+└── tasks/
+    └── 01-<task-name>/   # one numbered folder per task: biz-analysis, design,
+                          # tech-analysis, implementation, review, tests, each with a log.md
+```
+
+The agent's instruction file (`CLAUDE.md` in Claude Code) only points to `.ai-flow/INDEX.md`.
+
+## Skills
+
+Commands below are the Claude Code plugin form.
+
+| Skill | Command | What it does | State |
+| --- | --- | --- | --- |
+| `init` | `/ai-workflow:init` | Creates the `.ai-flow/` skeleton and the pointer in the instruction file | exists |
+| `docs` | `/ai-workflow:docs <mode>` | Writes project documents by interview. Modes: `architecture`, `code-quality`, `deploy`, `git-rules`, `all` | exists |
+| `biz-analysis`, `planning`, `implementation`, `review`, `test`, `security` | | The work cycle stages | planned |
+
+Suggested setup: run `init`, then `docs code-quality` and `docs git-rules` before the MVP, and `docs architecture` and `docs deploy` after it.
+
+## Rules of work
+
+- The agent asks one question per call, until nothing is unclear.
+- Every stage writes its result and a `log.md` into the task folder.
+- Commits and PRs follow the project's `.ai-flow/docs/git-rules.md`.
+
+## Repo layout
+
+| Path | Content |
+| --- | --- |
+| `skills/` | Plugin skills (`init`, `docs`) |
+| `docs/` | Notes and workflow diagrams |
+| `specs/` | Specs for building the framework itself |
+| `assets/` | Reference material: example `CLAUDE.md` and earlier lean skills |
+| `libs/` | Instructions for connecting helper tools (planned) |
