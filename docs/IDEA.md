@@ -8,7 +8,7 @@ Framework AI workflow zapisany w repo, który zbiera całe moje doświadczenie i
 
 ## Skille i workflow
 
-Każda nowa rzecz zaczyna się od analizy biznesowej. Schematy flow: [cykl pracy](FLOW_CYCLE.md), [przygotowanie projektu](SETUP.md), [gdzie co ląduje](ARTIFACTS.md).
+Każda nowa rzecz zaczyna się od analizy biznesowej. Schematy flow: [cykl pracy](workflow/cycle.md), [przygotowanie projektu](workflow/setup.md), [gdzie co ląduje](workflow/files.md), [skille i pliki](workflow/skills.md).
 
 | Etap | Co się dzieje | Wynik |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ Każda nowa rzecz zaczyna się od analizy biznesowej. Schematy flow: [cykl pracy
 
 ## Jak z tym pracować
 
-Każdy etap prowadzi do następnego. Wszystko trafia do folderu zadania `.ai-flow/tasks/NN-nazwa-zadania/`, a każdy etap ma w nim własny folder z plikiem głównym i `log.md`. Układ: [ARTIFACTS.md](ARTIFACTS.md).
+Każdy etap prowadzi do następnego. Wszystko trafia do folderu zadania `.ai-flow/tasks/NN-nazwa-zadania/`, a każdy etap ma w nim własny folder z plikiem głównym i `log.md`. Układ: [workflow/files.md](workflow/files.md).
 
 **Zasada pytań:** Claude pyta narzędziem `AskUserQuestion`, zawsze po jednym pytaniu. Nie łączy kilku pytań w jedno wywołanie.
 
@@ -101,7 +101,7 @@ Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs` tworzy ją pr
         └── tests/
 ```
 
-`INDEX.md` linkuje do wszystkiego pod `.ai-flow/`, a `tasks/` trzyma wszystkie zadania projektu, każde w ponumerowanym folderze (szczegóły w [ARTIFACTS.md](ARTIFACTS.md)). Szkielet tworzy skill `init`.
+`INDEX.md` linkuje do wszystkiego pod `.ai-flow/`, a `tasks/` trzyma wszystkie zadania projektu, każde w ponumerowanym folderze (szczegóły w [workflow/files.md](workflow/files.md)). Szkielet tworzy skill `init`.
 
 `git-rules.md` zawiera zasady gita: commity, pull requesty, worktree i branche. Tryb `git-rules` skilla `docs` tworzy go z odpowiedzi użytkownika. `CLAUDE.md` projektu trzyma tylko odnośnik do `.ai-flow/INDEX.md`.
 

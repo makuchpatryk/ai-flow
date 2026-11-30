@@ -1,0 +1,50 @@
+# Skills and files
+
+Which skill reads and writes which file. The diagram shows the main flow only: each stage and the file it produces, with the work loop back to implementation. Full stage order: [cycle.md](cycle.md). Folder layout: [files.md](files.md).
+
+Solid arrow = produces. Dotted arrow = reads or is used by. Dashed return arrow = sends work back to implementation. Dashed border = optional. `init` and `docs` are not drawn; the table has their reads and writes.
+
+```mermaid
+flowchart TD
+    biz["biz-analysis"] --> analysis[/"biz-analysis/<br/>analysis.md"/]
+    analysis -.-> plan
+    design[/"design/<br/>mocks"/] -.-> plan
+    plan["planning"] --> planMd[/"tech-analysis/<br/>plan.md"/]
+    planMd -.-> impl
+
+    impl["implementation"] --> code[/"code"/]
+    impl --> implLog[/"implementation/<br/>log.md"/]
+
+    code -.-> rev["review"]
+    code -.-> test["test"]
+    code -.-> sec["security"]
+
+    rev --> revMd[/"review/<br/>review.md"/]
+    test --> testMd[/"tests/<br/>tests.md"/]
+    sec --> secMd[/"security/<br/>security.md"/]
+
+    revMd -. "comments" .-> impl
+    testMd -. "failures" .-> impl
+    secMd -. "findings" .-> impl
+
+    docs[/"docs/<br/>architecture, code-quality, git-rules"/] -.-> plan & impl & rev & test
+
+    classDef optional stroke-dasharray: 5 5
+    class design,test,sec optional
+```
+
+| Skill | State | Reads | Writes |
+| --- | --- | --- | --- |
+| `init` | exists | `.ai-flow/INDEX.md` (existence only), `CLAUDE.md` if present | `.ai-flow/INDEX.md`, `.ai-flow/docs/.gitkeep`, `.ai-flow/tasks/.gitkeep`, `CLAUDE.md` |
+| `docs` | exists | `.ai-flow/INDEX.md` (existence only), the target file if it exists, other `docs/` files (existence only) | `.ai-flow/docs/architecture.md`, `code-quality.md`, `deploy.md`, `git-rules.md` |
+| `biz-analysis` | planned | the user's answers | `biz-analysis/analysis.md`, `log.md` |
+| `planning` | planned | `biz-analysis/analysis.md`, `design/`, existing PRD in `.ai-flow/docs/` | `tech-analysis/plan.md`, `log.md` |
+| `implementation` | planned | `tech-analysis/plan.md`, `git-rules.md`, and on a return loop `review/review.md`, `tests/tests.md`, `security/security.md` | code, ticked steps in `tech-analysis/plan.md`, `implementation/log.md` |
+| `review` | planned | code changes, `tech-analysis/plan.md`, `code-quality.md`, `architecture.md` | `review/review.md`, `log.md` |
+| `test` | planned | code changes, `code-quality.md` | `tests/tests.md`, `log.md` |
+| `security` | planned | code changes | `security/security.md`, `log.md` (path provisional) |
+| commits and PR | planned | `git-rules.md` | commits, open PR |
+
+Every stage skill also appends to the `log.md` in its own stage folder.
+
+`design/` has no skill: mocks come from outside, for example Claude Design.
