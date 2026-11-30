@@ -1,8 +1,8 @@
-# Workflow: where things go
-
-Source: [IDEA.md](IDEA.md) (Polish notes). Skill and stage names are provisional; some skills do not exist yet. Diagrams use mermaid (GitHub renders them).
+# Files of a task
 
 Everything produced while working on a task goes to `.ai-flow/tasks/`. Each task has its own numbered folder. Inside it, each stage has its own folder with a main file and a `log.md`, where that stage's logs are kept.
+
+Which skill writes which file: [skills.md](skills.md).
 
 ## Structure
 
@@ -26,8 +26,11 @@ Everything produced while working on a task goes to `.ai-flow/tasks/`. Each task
     │   ├── review/
     │   │   ├── review.md    # comments or approval
     │   │   └── log.md
-    │   └── tests/           # optional
-    │       ├── tests.md     # test and lint results
+    │   ├── tests/           # optional
+    │   │   ├── tests.md     # test and lint results
+    │   │   └── log.md
+    │   └── security/        # optional; path provisional
+    │       ├── security.md  # security report
     │       └── log.md
     ├── 02-<task-name>/
     │   └── ...              # same structure
@@ -35,35 +38,9 @@ Everything produced while working on a task goes to `.ai-flow/tasks/`. Each task
         └── ...
 ```
 
-A stage folder is created when the stage starts. A skipped optional stage leaves no folder.
+A stage folder is created when the stage starts. A skipped optional stage leaves no folder. `INDEX.md` indexes all of `.ai-flow/`, including all tasks. A new task gets the next number and the same structure.
 
-## Stage, folder and files
-
-```mermaid
-flowchart TB
-    ROOT[".ai-flow/"] --> IDX["INDEX.md<br/>links to everything under .ai-flow/"]
-    ROOT --> DOCS["docs/<br/>code-quality.md, architecture.md,<br/>deploy.md, git-rules.md"]
-    ROOT --> TASKS["tasks/<br/>one folder per task"]
-
-    TASKS --> T1
-    TASKS --> T2["02-task-name/<br/>same structure as 01"]
-    TASKS --> T3["03-task-name/<br/>...and so on"]
-
-    subgraph T1["01-task-name/"]
-        A["biz-analysis/<br/>analysis.md, log.md"]
-        C["design/<br/>mocks, log.md"]
-        D["tech-analysis/<br/>plan.md, log.md"]
-        E["implementation/<br/>log.md"]
-        F["review/<br/>review.md, log.md"]
-        G["tests/<br/>tests.md, log.md"]
-        A --> C --> D --> E --> F --> G
-    end
-
-    classDef optional stroke-dasharray: 5 5
-    class C,G optional
-```
-
-Dashed border on a node = optional stage. `INDEX.md` is the index of all of `.ai-flow/`, including all tasks. A new task gets the next number and the same structure.
+The place and form of the `security` report are not decided yet (see [IDEA.md](../IDEA.md)); `security/security.md` is a placeholder.
 
 ## Log
 
@@ -72,5 +49,3 @@ Every `log.md` uses the same table layout:
 | Date and time | Stage | Event or decision | Result |
 | --- | --- | --- | --- |
 |  |  |  |  |
-
-See also: [work cycle](FLOW_CYCLE.md), [setup](SETUP.md).

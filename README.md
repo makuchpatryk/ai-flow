@@ -29,7 +29,7 @@ flowchart TD
     class C,H optional
 ```
 
-More diagrams: [work cycle](docs/FLOW_CYCLE.md), [project setup](docs/SETUP.md), [where files go](docs/ARTIFACTS.md).
+More diagrams: [work cycle](docs/workflow/cycle.md), [project setup](docs/workflow/setup.md), [where files go](docs/workflow/files.md), [skills and files](docs/workflow/skills.md).
 
 ## What it creates in your project
 
@@ -67,7 +67,7 @@ Suggested setup: run `init`, then `docs code-quality` and `docs git-rules` befor
 | Path | Content |
 | --- | --- |
 | `skills/` | Plugin skills (`init`, `docs`) |
-| `docs/` | Notes and workflow diagrams |
+| `docs/` | Notes (`IDEA.md`) and workflow docs (`workflow/`) |
 | `specs/` | Specs for building the framework itself |
 | `assets/` | Reference material: example `CLAUDE.md` and earlier lean skills |
 | `libs/` | Instructions for connecting helper tools (planned) |
