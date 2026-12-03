@@ -102,3 +102,5 @@ Add a plugin skill `skills/biz-analysis/SKILL.md`, the first stage of every new 
 | 2026-12-03 | implementation | Step 11 done | docs/workflow/skills.md, docs/IDEA.md, README.md |
 | 2026-12-03 | implementation | Decision: log row `task description` (plain, no Q) written at task folder creation; resume reads the description from it | found at step 12 (resume had no description for the app scan and second model); user chose "Wiersz `task description` w logu" |
 | 2026-12-03 | implementation | Step 12 done: read for ambiguity, fixed the missing-description gap, every written file named, every control question listed | skills/biz-analysis/SKILL.md |
+| 2026-12-03 | implementation | Pushed `feature/03-biz-analysis-skill` to origin | origin |
+| 2026-12-03 | implementation | PR opened, base `docs/workflow-split` (user chose), closes #8 | PR #9 https://github.com/makuchpatryk/ai-flow/pull/9 |
