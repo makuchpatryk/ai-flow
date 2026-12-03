@@ -27,7 +27,11 @@ flowchart TD
     testMd -. "failures" .-> impl
     secMd -. "findings" .-> impl
 
-    docs[/"docs/<br/>architecture, code-quality, git-rules"/] -.-> plan & impl & rev & test
+    code -.-> cp["commit-pr"]
+    cp --> prOut[/"commits + PR"/]
+    cp --> cpLog[/"commit-pr/<br/>log.md"/]
+
+    docs[/"docs/<br/>architecture, code-quality, git-rules"/] -.-> plan & impl & rev & test & cp
 
     classDef optional stroke-dasharray: 5 5
     class design,test,sec optional
@@ -43,8 +47,10 @@ flowchart TD
 | `review` | planned | code changes, `tech-analysis/plan.md`, `code-quality.md`, `architecture.md` | `review/review.md`, `log.md` |
 | `test` | planned | code changes, `code-quality.md` | `tests/tests.md`, `log.md` |
 | `security` | planned | code changes | `security/security.md`, `log.md` (path provisional) |
-| commits and PR | planned | `git-rules.md` | commits, open PR |
+| `commit-pr` | exists | `git-rules.md`, `tech-analysis/plan.md` (task and issue number), code changes | commits, open PR, a GitHub issue if none exists, issue number in `tech-analysis/plan.md`, `commit-pr/log.md` |
 
 Every stage skill also appends to the `log.md` in its own stage folder.
+
+`commit-pr` stops if `git-rules.md` is missing and proposes `/ai-workflow:docs git-rules`. It takes the issue number from `tech-analysis/plan.md` and checks it with `gh issue view`, or searches with `gh issue list --search`. If no issue exists, it creates one with `gh issue create` from the task. Then it commits per `git-rules.md`, pushes and opens the PR with `Closes #<n>`. It never merges.
 
 `design/` has no skill: mocks come from outside, for example Claude Design.

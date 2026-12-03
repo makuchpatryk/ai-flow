@@ -19,7 +19,7 @@ Każda nowa rzecz zaczyna się od analizy biznesowej. Schematy flow: [cykl pracy
 | 5. Review | Weryfikacja zmian | `review/review.md` |
 | 6. Test adv (opcjonalnie) | Dodatkowe testy i lint, po potwierdzeniu | `tests/tests.md` |
 | 7. Security (w razie potrzeby) | Sprawdzenie bezpieczeństwa | Raport |
-| 8. Commity i PR | Zapisanie zmian | Otwarty PR |
+| 8. Commity i PR | Zapisanie zmian, skill `commit-pr` | Otwarty PR, `commit-pr/log.md` |
 
 ## Jak z tym pracować
 
@@ -71,7 +71,14 @@ Każdy etap prowadzi do następnego. Wszystko trafia do folderu zadania `.ai-flo
 
 ### 8. Commity i PR
 
-1. Commity i otwarcie PR zgodnie z `.ai-flow/docs/git-rules.md` projektu.
+Etap realizuje skill `commit-pr` (`/ai-workflow:commit-pr`).
+
+1. Czyta `.ai-flow/docs/git-rules.md`. Gdy pliku brak, zatrzymuje się i proponuje `/ai-workflow:docs git-rules`.
+2. Sprawdza `gh`. Gdy brakuje go lub nie jest zalogowany, mówi o tym i zatrzymuje się przed commitem.
+3. Szuka issue zadania: numer z `tech-analysis/plan.md`, weryfikacja przez `gh issue view`, a bez numeru `gh issue list --search` po tytule zadania.
+4. Gdy issue nie ma, sam tworzy je przez `gh issue create` na podstawie zadania (tytuł i treść z `tech-analysis/plan.md`) i zapisuje numer w `tech-analysis/plan.md`. Nie woła `planning`.
+5. Commituje zgodnie z `git-rules.md`, robi push i otwiera PR z `Closes #<n>` w opisie. Nigdy nie merguje.
+6. Zapisuje w `commit-pr/log.md`: znalezione lub utworzone issue, commity, URL PR.
 
 ### Log zdarzeń
 
@@ -100,7 +107,8 @@ Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs` tworzy ją pr
         ├── tech-analysis/
         ├── implementation/
         ├── review/
-        └── tests/
+        ├── tests/
+        └── commit-pr/
 ```
 
 `INDEX.md` linkuje do wszystkiego pod `.ai-flow/`, a `tasks/` trzyma wszystkie zadania projektu, każde w ponumerowanym folderze (szczegóły w [workflow/files.md](workflow/files.md)). Szkielet tworzy skill `init`.
@@ -109,7 +117,7 @@ Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs` tworzy ją pr
 
 ## Instalacja i komendy
 
-Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs` i `biz-analysis`, reszta drzewa poniżej to plan.
+Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs`, `biz-analysis` i `commit-pr`, reszta drzewa poniżej to plan.
 
 ```text
 ai-workflow/
@@ -124,7 +132,8 @@ ai-workflow/
 │   ├── implementation/
 │   ├── review/
 │   ├── test/
-│   └── security/
+│   ├── security/
+│   └── commit-pr/
 └── libs/
 ```
 
