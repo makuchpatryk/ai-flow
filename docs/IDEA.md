@@ -29,9 +29,11 @@ Każdy etap prowadzi do następnego. Wszystko trafia do folderu zadania `.ai-flo
 
 ### 1. Analiza biznesowa
 
-1. Claude zadaje pytania biznesowe, jedno za drugim.
-2. Zapisuje analizę w `biz-analysis/analysis.md`, a zdarzenia w `biz-analysis/log.md` obok.
-3. Na koniec daje gotowy snippet do uruchomienia planowania technicznego.
+1. Skan aplikacji: Claude czyta projekt i streszcza biznesowo, jak aplikacja działa dziś. Użytkownik potwierdza lub poprawia.
+2. Claude zadaje pytania biznesowe, jedno za drugim. Każde pytanie ma numer `Q<n>` w `biz-analysis/log.md`. Cofnięcie do `Q<n>` oznacza to pytanie i późniejsze jako wycofane, a pytanie wraca pod nowym numerem.
+3. Subagent na wybranym modelu (domyślnie haiku) pisze niezależną analizę z tych samych odpowiedzi. Użytkownik wybiera wersję w każdym spornym punkcie.
+4. Zapisuje analizę w `biz-analysis/analysis.md` (Problem, Decisions, Edge cases), a zdarzenia w `biz-analysis/log.md` obok.
+5. Na koniec daje gotowy snippet do uruchomienia planowania technicznego.
 
 ### 2. Mocki (opcjonalnie)
 
@@ -107,7 +109,7 @@ Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs` tworzy ją pr
 
 ## Instalacja i komendy
 
-Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init` i `docs`, reszta drzewa poniżej to plan.
+Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs` i `biz-analysis`, reszta drzewa poniżej to plan.
 
 ```text
 ai-workflow/

@@ -37,7 +37,7 @@ flowchart TD
 | --- | --- | --- | --- |
 | `init` | exists | `.ai-flow/INDEX.md` (existence only), `CLAUDE.md` if present | `.ai-flow/INDEX.md`, `.ai-flow/docs/.gitkeep`, `.ai-flow/tasks/.gitkeep`, `CLAUDE.md` |
 | `docs` | exists | `.ai-flow/INDEX.md` (existence only), the target file if it exists, other `docs/` files (existence only) | `.ai-flow/docs/architecture.md`, `code-quality.md`, `deploy.md`, `git-rules.md` |
-| `biz-analysis` | planned | the user's answers | `biz-analysis/analysis.md`, `log.md` |
+| `biz-analysis` | exists | the user's answers, the project for the app scan (`README`, `CLAUDE.md`, `.ai-flow/docs/`, `specs/`, `docs/`, code) | `biz-analysis/analysis.md`, `log.md` |
 | `planning` | planned | `biz-analysis/analysis.md`, `design/`, existing PRD in `.ai-flow/docs/` | `tech-analysis/plan.md`, `log.md` |
 | `implementation` | planned | `tech-analysis/plan.md`, `git-rules.md`, and on a return loop `review/review.md`, `tests/tests.md`, `security/security.md` | code, ticked steps in `tech-analysis/plan.md`, `implementation/log.md` |
 | `review` | planned | code changes, `tech-analysis/plan.md`, `code-quality.md`, `architecture.md` | `review/review.md`, `log.md` |
