@@ -1,0 +1,215 @@
+---
+name: implementation
+description: Implement checkbox steps one at a time - from a technical plan, a test plan, review comments, a security report, a task folder or a plain description. Asks where to work, which checks to run and how often to stop, logs every step with a rollback point in `implementation/log.md`, follows `.ai-flow/docs/`, ends with a summary, a Headroom savings report and snippets for the next stages. Use when the user says "implement", "implementation", "implementacja", "start coding", "zaimplementuj", or runs `/ai-workflow:implementation`. Never commits, merges or pushes.
+---
+
+# implementation - steps to code, with a rollback log
+
+Stage 4 of the work cycle. The skill turns a list of `[ ]` steps into code, one step at a time. The list comes from `tech-analysis/plan.md`, a test plan, review comments, a security report, any markdown file with checkbox items, or a plain description. The skill follows the project's `.ai-flow/docs/`, asks where to work, which checks to run and how often to stop, ticks each step in its source, writes a numbered row per step to `implementation/log.md` so the user can roll back to any step, and ends with a summary, a Headroom savings report and snippets for the next stages.
+
+It asks only with `AskUserQuestion`, **one question per call**, never bundled, with 2-4 concrete options and the recommended one first, marked `(Recommended)`. It never guesses and never asks what the source file, the docs or the repo already answer.
+
+It writes only: the code and tests the steps name, the ticks in the source file, `implementation/log.md`, docs that the change makes stale, and the task folder (when created for a description). It never commits, merges, pushes, switches or removes branches or worktrees, and never runs anything that deploys. Commits belong to `commit-pr`.
+
+Invoked as `/ai-workflow:implementation <path to a file with checkboxes, task folder path or description>`.
+
+## Parameter and task folder
+
+### Parameter
+
+- **Path to a markdown file with `[ ]` items** inside `.ai-flow/tasks/NN-name/` (`tech-analysis/plan.md`, `tests/tests.md`, `review/review.md`, `security/security.md`, or any other file with checkbox items) = implement the unticked items of that file. It is the **source**. Items are numbered or bulleted `[ ]` lines.
+- **Path to a task folder** = list the source files above that exist and have unticked items, and ask one control question (not numbered) which one to implement. A file from a later stage (`review.md`, `tests.md`, `security.md`) with unticked items goes first and is marked `(Recommended)`, because it is the return loop; otherwise `tech-analysis/plan.md` is first. "Other" for a path.
+- **Plain description** = ad hoc work. Create the task folder as below and plan the steps as in "Steps from a description".
+- **No parameter**: list task folders that have a source file with unticked items, highest number first, the first marked `(Recommended)`, up to three more, "Other" for a path or a description. If none qualifies, ask one `AskUserQuestion` what to build and treat the answer as a description.
+- **A source file with no unticked items**: say so and stop.
+- **A path that does not exist**: say so and stop. Never fall back to a guess.
+
+### Language
+
+The language of the source file (or of the description) is the language of every question, summary and log row. Do not ask which language to use. File names and `S<n>` stay in English.
+
+### New task folder
+
+Only for a description. If the repo has no `.ai-flow/`, say so and point to `/ai-workflow:init`, then stop. Otherwise ask one control question (not numbered):
+
+- First option, marked `(Recommended)`: `.ai-flow/tasks/<next free NN>-<slug>/`. `<next free NN>` is the highest existing two-digit prefix in `.ai-flow/tasks/` plus one (`01` if empty). `<slug>` is a short lowercase hyphenated name from the description.
+- Other options: a different slug, if the description allows an obvious second name.
+- "Other" is always available for the user's own name.
+
+Create `.ai-flow/tasks/<NN-name>/implementation/`. Do not touch `INDEX.md`. The first plain row of `implementation/log.md` is `task folder created` (Result = the path), then `task description` (Result = the description, verbatim). The log is the only place the description is kept, so a resume can read it.
+
+### Steps from a description
+
+Propose 2-8 atomic steps (files and what goes in them), ordered so dependencies come first. Show them and ask one control question: **Use these steps (Recommended)** / **Change** (a correction typed in "Other"; show the list again and ask again). Write the accepted list as plain rows `step list: <n>. <step>` (one per step). For a description, steps are ticked in the log only (there is no source file). Do not start before the list is confirmed.
+
+## Inputs and docs
+
+### Inputs
+
+Read, before the first edit:
+
+- the source file (or the confirmed description),
+- the rest of the task folder as context: `biz-analysis/analysis.md` and `tech-analysis/plan.md` when they exist,
+- **every file in `.ai-flow/docs/` that exists**, in full: `architecture.md`, `code-quality.md`, `deploy.md`, `git-rules.md` and any other,
+- the code the steps touch.
+
+Do not read the plans or analyses of other tasks.
+
+### Missing docs
+
+If `architecture.md`, `code-quality.md` or `deploy.md` is missing, name the missing files in one line, add the plain row `docs missing: <list>` and go on. Do not ask. What the docs say is never asked of the user.
+
+### Docs are binding
+
+- Each change goes where `architecture.md` says it belongs and follows `code-quality.md` (style, tests, single sources of truth) and `deploy.md` (config, migrations, rollout: what Claude may run and what is a user action).
+- A step that contradicts a docs rule: stop and ask (see "Stop and ask"), log `S<n> blocked: <rule>`. A deviation the user keeps is logged as a plain row `deviation: <rule> - <reason>` and named in the summary.
+- A docs section that the change makes stale is updated in the same run and listed in the final summary.
+
+## Start questions
+
+Before any edit, in this order, one `AskUserQuestion` each. Each answer is logged right away as a plain row.
+
+### 1. Workspace
+
+Options: **Feature branch (Recommended)**, **Worktree**, **Current branch `<real name>`**. Log `Decision: workspace: <answer>`.
+
+- **Names.** Branch name and worktree path come from `.ai-flow/docs/git-rules.md`. If the file is missing, use `feature/<NN-name>` and `.claude/worktrees/<NN-name>` (`<NN-name>` = the task folder name), add the plain row `git-rules missing, defaults used` and point to `/ai-workflow:docs git-rules`.
+- **Feature branch.** Create it from the current `HEAD` and switch to it. If it already exists, ask whether to use it (control question).
+- **Worktree.** Create it from the current `HEAD` on the branch above (`git worktree add -b <branch> <path> HEAD`), or reuse an existing one on that branch. Work only inside it: every path and command starts there. Copy the source file and `implementation/log.md` (with the rows written so far) into the worktree and keep them current there; the copies in the main checkout stay stale until the branch is merged.
+- **Current branch.** Do not create, switch or reset anything. If it is `main` or the default branch, say so in one line.
+- **Pre-existing work.** Before the first edit run `git status --short` and keep that list. The source file and the log are exempt. The listed files are not yours: do not edit them, never revert them in a rollback and leave them out of the changed-files list, unless a step names them (then say so).
+- **Not a git repository.** Say so, work in place, no snapshots (see "Log and rollback"), suggest `git init`.
+- **Resume.** If the log already has `Decision: workspace`, do not ask. Continue in that workspace and say so.
+
+### 2. Stops
+
+Options: **Only when something comes up (Recommended)** / **After every step**. Log `Decision: stops: <answer>`. Asked on every run; on resume the earlier answer is marked `(Recommended)`.
+
+### 3. Checks
+
+Ask with `multiSelect`: `Tests`, `Lint`, `Types`. Choosing none is valid. If at least one is chosen, ask one more question: **After every step, scoped to the step (Recommended)** / **Only once at the end**. Log `Decision: checks: <list or none>, <when>`. Asked on every run; on resume the earlier answer is `(Recommended)`.
+
+**Check commands**, per chosen check, in this order:
+
+1. `.ai-flow/docs/code-quality.md`.
+2. The repo: `Makefile`, `package.json`, `composer.json`, `go.mod`, `pyproject.toml`, CI config and similar.
+3. Neither names one: ask one question for the command ("Other"), or skip that check and log `check skipped: <name>, no command`.
+
+Never invent a command and never install a tool. A missing tool is reported and the check is skipped with a log row.
+
+## Headroom baseline
+
+Right after the start questions, before the first edit:
+
+1. Load the tool with `ToolSearch`, query `select:mcp__headroom__headroom_stats`, and call `mcp__headroom__headroom_stats`.
+2. Keep these numbers in your notes: API requests, lifetime tokens saved, compression savings, cache savings.
+3. If the tool is missing or errors, note `headroom: unavailable (<reason>)` and go on. Never block the work on it.
+
+A fresh baseline is taken on every run, resume included: the report covers this run only.
+
+## Step loop
+
+The source file is the truth. Do exactly what a step says, with full content and no stubs, and touch only the files the step names (plus docs the change makes stale). Write the tests the step names together with the code. Match the existing code style. Steps already `[x]` are done; start at the first `[ ]`.
+
+For each step, numbered `S<n>` with the next free number across the whole log:
+
+1. **Started.** Write the row `S<n> started: <step text>` before touching anything, so a stopped run leaves a trace.
+2. **Snapshot.** Run `git stash create` before the first edit. It changes neither the tree nor the branch and returns a commit SHA; keep it. If the tree is clean it returns nothing: use `git rev-parse HEAD` instead. Not a git repo: no snapshot.
+3. **Implement** the step, following "Docs are binding".
+4. **Checks.** In "after every step" mode run the chosen checks scoped to what the step touched, in the foreground, from the workspace. A failure in code this step wrote: fix it and run again. Do not tick a step whose chosen checks fail; if it cannot be fixed, stop and ask. "Only once at the end" mode runs nothing here.
+5. **Tick and log.** Tick the item in its source file (`[ ]` -> `[x]`; for a description, in the log). Write the row `S<n> done: <step text>` with Result = files created and changed, snapshot SHA, check results, and any deviation or follow-up. Tick and row come before the next step, never batched.
+6. **Summary.** 1-2 lines: what was done, files, check result.
+   - **After every step** mode: ask one question: **Continue with step N+1 (Recommended)** / **Stop here**. "Other" takes a question, a change or `cofnij do S<m>`. A question is answered in chat and the same question is asked again. When there are no steps left, skip the question.
+   - **Only when something comes up** mode: go straight to the next step.
+
+If the user stops the run mid-step, leave the item unticked and write `S<n> stopped: done <...>, left <...>`.
+
+### Stop and ask
+
+In both modes, stop and ask when:
+
+- a step is unclear or the source and the repo or docs disagree,
+- a decision is needed that the source does not settle (options in `AskUserQuestion`, one decision per call),
+- a chosen check fails and cannot be fixed,
+- the step needs something outside its listed files.
+
+Write `S<n> blocked: <why>` and resume after the answer, with the answer in the Result of that row. Never guess on public contracts, data and schemas, permissions, new dependencies, or anything that changes who can do what.
+
+### Production actions
+
+A step that is a production action (hosted deploy, secrets, migration on a live database) is not run. Log `S<n> skipped: user action` and put it in the user actions of the final summary. Leave its item unticked.
+
+## Log and rollback
+
+### Log file
+
+`implementation/log.md` in the task folder, the standard table used by every stage:
+
+```markdown
+| Date and time | Stage | Event or decision | Result |
+| --- | --- | --- | --- |
+| 2026-12-03 10:15 | implementation | Decision: workspace: feature branch | feature/01-name |
+| 2026-12-03 10:20 | implementation | S1 started: <step text> | |
+| 2026-12-03 10:24 | implementation | S1 done: <step text> | files: a.py, tests/test_a.py; snapshot: 3f9c1ab; tests ok |
+```
+
+- Date and time as `YYYY-MM-DD HH:MM`. Stage is always `implementation`.
+- Create the file with the header and separator when the first row is written. Write each row right after the event, so an interrupted run can resume.
+- The log is cumulative across sessions and rounds. A review, tests or security round continues the numbering after the highest `S<n>` used.
+- **Numbered `S<n>` rows:** `started`, `done`, `blocked`, `stopped`, `skipped`.
+- **Plain rows, outside rollback:** the task folder and parameter choices, `task description`, `step list`, `Decision: ...`, `docs missing`, `git-rules missing, defaults used`, `deviation`, `check skipped`, `resumed`, `headroom`, `finished`.
+- In worktree mode the log lives in the worktree copy of the task folder.
+
+### Rollback
+
+The user goes back to a step by writing `cofnij do S<n>` or `zmień S<n>` (also `wróć do`, `back to` plus `S<n>`) in "Other" of any question, or at any time. If the wording is unclear, ask one control question what was meant. Both phrases mean one mode, with no dependency analysis.
+
+1. List the steps after `S<n>` with their files and ask one confirmation question: **Roll back (Recommended)** / **Cancel**.
+2. Restore the tracked files of those steps from the snapshot recorded in the row of step `S<n+1>`: `git restore --source=<sha> -- <files>`. Delete the files those steps created. Files outside those steps, pre-existing uncommitted work and the log are never touched.
+3. Untick their items in the source file (or in the log for a description).
+4. Mark each of their rows with `superseded by rollback to S<n>` in the Result column. Keep the rows; do not delete or rewrite them. Add the plain row `rolled back to S<n>`.
+5. Redo the work from there under the next free `S` numbers.
+
+No snapshot (not a git repo, or the object is gone): say so, list the files and leave the revert to the user. Do not guess.
+
+### Resume
+
+A log that already exists means resume; add the plain row `resumed`.
+
+- **Workspace** comes from `Decision: workspace`. Stops and checks are asked again (see "Start questions"). The Headroom baseline is taken again.
+- **Mid-step stop.** An `S<n> started` row with no `done` for it: read the files the log names (and `git status`), finish the step from what is already there. Never rewrite it from scratch.
+- **Verify.** For the last one or two ticked steps confirm that the named files exist and contain the change. A ticked step that is not in the tree is unticked and redone.
+- Rows marked `superseded` are ignored.
+- Tell the user in 2-3 lines where the run continues, for example "Resuming `plan.md`: steps S1-S4 done, continuing at S5".
+
+## Finish
+
+After the last step, or when the run stopped:
+
+1. **Final checks.** Run the chosen checks that are set for "once at the end", and, if any checks were chosen, one full run of them. Report failures plainly with `file:line`; fix only code written in this run.
+2. **Summary**, 3-5 lines:
+   - steps done and left, workspace and branch (and the worktree path),
+   - files changed, without the pre-existing ones,
+   - docs edited because the change made them stale,
+   - check results, and checks skipped,
+   - user actions (production actions skipped, new secrets and the like),
+   - which `Done when` items of the source are met and which are not.
+3. **Headroom.** Call `mcp__headroom__headroom_stats` again and diff against the baseline. Print:
+
+   ```text
+   Headroom (this run): <n> requests, <n> tokens saved
+   Estimated savings: $<x> compression + $<y> cache = $<x+y>
+   ```
+
+   Use the tool's numbers as printed, never estimates. The sum is the only number the skill computes. If the baseline or the tool is missing: `Headroom: unavailable (<reason>)`. This is a report only: never call `headroom_compress` or `headroom_retrieve` for it. Add the plain row `headroom` to the log with the same numbers.
+4. **Log.** Add the plain row `finished` with steps done and left.
+5. **Next steps**, as ready-to-paste snippets in one code block, with the task folder as the argument. Skills that are not built yet are marked `planned`:
+
+   ```text
+   /ai-workflow:review <task folder>
+   /ai-workflow:test <task folder>          # optional (planned)
+   /ai-workflow:security <task folder>      # when needed (planned)
+   /ai-workflow:commit-pr <task folder>
+   ```
+
+   If steps are left or the run stopped, print only the resume snippet `/ai-workflow:implementation <source file>`. In worktree mode say that the ticked files are the worktree copies and that merging the branch is the user's job.
