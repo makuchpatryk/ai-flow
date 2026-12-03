@@ -23,7 +23,7 @@ flowchart TD
     G -->|yes| H["6. Adv test"]
     G -->|no| I
     H -->|failures| E
-    H -->|ok| I["Commits and PR"]
+    H -->|ok| I["Commits and PR<br/>skill: commit-pr"]
 
     classDef optional stroke-dasharray: 5 5
     class C,H optional
@@ -53,6 +53,7 @@ Commands below are the Claude Code plugin form.
 | `init` | `/ai-workflow:init` | Creates the `.ai-flow/` skeleton and the pointer in the instruction file | exists |
 | `docs` | `/ai-workflow:docs <mode>` | Writes project documents by interview. Modes: `architecture`, `code-quality`, `deploy`, `git-rules`, `all` | exists |
 | `biz-analysis` | `/ai-workflow:biz-analysis <description>` | Business analysis by interview: scans the app, asks numbered questions with rollback, checks the result with a second model, writes `analysis.md` | exists |
+| `commit-pr` | `/ai-workflow:commit-pr` | Last stage: follows `git-rules.md`, checks the task's GitHub issue (creates it if missing), commits, pushes and opens a PR with `Closes #<n>`. Never merges | planned |
 | `planning`, `implementation`, `review`, `test`, `security` | | The work cycle stages | planned |
 
 Suggested setup: run `init`, then `docs code-quality` and `docs git-rules` before the MVP, and `docs architecture` and `docs deploy` after it.
@@ -61,7 +62,7 @@ Suggested setup: run `init`, then `docs code-quality` and `docs git-rules` befor
 
 - The agent asks one question per call, until nothing is unclear.
 - Every stage writes its result and a `log.md` into the task folder.
-- Commits and PRs follow the project's `.ai-flow/docs/git-rules.md`.
+- Commits and PRs go through the `commit-pr` skill, which follows the project's `.ai-flow/docs/git-rules.md`.
 
 ## Repo layout
 

@@ -29,9 +29,11 @@ Which skill writes which file: [skills.md](skills.md).
     │   ├── tests/           # optional
     │   │   ├── tests.md     # test and lint results
     │   │   └── log.md
-    │   └── security/        # optional; path provisional
-    │       ├── security.md  # security report
-    │       └── log.md
+    │   ├── security/        # optional; path provisional
+    │   │   ├── security.md  # security report
+    │   │   └── log.md
+    │   └── commit-pr/
+    │       └── log.md       # issue found or created, commits, PR URL
     ├── 02-<task-name>/
     │   └── ...              # same structure
     └── 03-<task-name>/

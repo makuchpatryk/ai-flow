@@ -19,7 +19,7 @@ flowchart TD
     S -->|yes| SE["7. Security<br/>skill: security"]
     S -->|no| I
     SE -->|findings| E
-    SE -->|ok| I["8. Commits and PR<br/>per git-rules.md"]
+    SE -->|ok| I["8. Commits and PR<br/>skill: commit-pr"]
 
     classDef optional stroke-dasharray: 5 5
     class C,H,SE optional
