@@ -25,7 +25,7 @@ flowchart TD
     class C,H,SE optional
 ```
 
-Legend: dashed border = optional stage. Only the plugin skills `init` and `docs` exist for now.
+Legend: dashed border = optional stage. Plugin skills that exist for now: `init`, `docs`, `biz-analysis`, `planning`, `commit-pr`.
 
 ## Question rule
 
