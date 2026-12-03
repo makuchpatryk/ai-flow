@@ -1,0 +1,96 @@
+---
+name: commit-pr
+description: Last stage of a task - follow the project's `.ai-flow/docs/git-rules.md`, find or create the task's GitHub issue, commit, push and open a pull request with `Closes #<n>`. Never merges. Use when the user says "commit and PR", "commit-pr", "open a PR", "zrób commit i PR", or runs `/ai-workflow:commit-pr`.
+---
+
+# commit-pr - commits and pull request
+
+Stage 8 of the work cycle. Takes the changes of one task and turns them into commits and an open pull request that closes the task's GitHub issue. Every rule about commits, branches and PRs comes from the project's `.ai-flow/docs/git-rules.md`; the skill has no rules of its own beyond the ones below.
+
+Invoked as `/ai-workflow:commit-pr <task folder path>`, the argument is optional.
+
+The skill never merges, never force-pushes, never amends or rewrites existing commits and never deletes branches.
+
+## Writes
+
+Only these, and only as described below:
+
+- commits and a push of the current work branch,
+- a GitHub issue, only if the task has none,
+- one line with the issue number in `tech-analysis/plan.md` of the task, only if it is not there yet,
+- `commit-pr/log.md` in the task folder.
+
+No code edits, no other files.
+
+## Interview rules
+
+- Ask only with `AskUserQuestion`, **one question per call**, never bundled.
+- 2-4 concrete options. The recommended option goes first and its label ends with `(Recommended)`.
+- Never guess. Never ask what `git-rules.md`, the task folder or the repo already answer.
+- Chat text and `log.md` are in the language the user writes in. Commit messages, the issue and the PR text follow `git-rules.md`; if it names no language, use English.
+
+## Task folder
+
+- Argument is a path to `.ai-flow/tasks/NN-name`: use it.
+- No argument: list the folders in `.ai-flow/tasks/` and ask one `AskUserQuestion`: the highest-numbered folder first and marked `(Recommended)`, up to three more, "Other" for a path. If `.ai-flow/tasks/` is empty or missing, say so and stop.
+- The folder has no `tech-analysis/plan.md`: say the task has no plan, point to `/ai-workflow:planning`, write nothing and stop.
+
+## Preconditions
+
+Check in this order. Any failure: say what is wrong, write nothing, stop. Nothing is committed before all of them pass.
+
+1. The directory is a git repository with a GitHub remote. If not, say so and stop.
+2. `gh` is installed and authenticated (`gh auth status`). If not, say so and stop before any commit.
+3. `.ai-flow/docs/git-rules.md` exists. If it does not, propose `/ai-workflow:docs git-rules` and stop. Do not fall back to default rules.
+4. There is something to ship: uncommitted changes, or local commits not on the remote. If neither, say so and stop.
+
+Then read `.ai-flow/docs/git-rules.md` in full. From here on it is the source of truth for commit format, branch naming, whether to ask where to commit, PR title and body, and whether attribution lines are allowed or forbidden. When it conflicts with this skill's wording on any of those points, `git-rules.md` wins, except for the "never merge" rule above.
+
+## Issue
+
+The task's issue is resolved before any commit, so the PR can close it.
+
+1. Read `tech-analysis/plan.md` for a line `issue: #<n>`. If found, verify it with `gh issue view <n>`. Verified and open: use it. Missing, closed or not found: treat the saved number as stale and go on to step 2.
+2. No usable number: search with `gh issue list --search "<task title>" --state open`. The task title is the first heading of `tech-analysis/plan.md`. Exactly one clear match: ask one `AskUserQuestion`, use it (Recommended) or create a new one. Several or unclear matches: ask which one, with a "create a new issue" option. Never pick on your own.
+3. No issue: create it with `gh issue create --title "<task title>" --body-file <tmp file>`. Title and body come from `tech-analysis/plan.md`: goal, behavior and steps as a checklist. Write the body file to the scratchpad or the system temp dir, not the repo. Follow `git-rules.md` for any rule about the issue text, including attribution. Do not call `planning`.
+4. Save the number: if `tech-analysis/plan.md` has no `issue:` line, add `issue: #<n> <url>` as the line right under the title. If it has a stale one, replace that line.
+
+The outcome (found, chosen or created, with the number) is logged.
+
+## Branch
+
+Follow `git-rules.md`:
+
+- If it requires asking where to commit, ask one `AskUserQuestion` before the first commit: the current branch, `main` (name the real default branch) and a new branch named by the pattern from `git-rules.md`, recommended option first.
+- If it names a branch pattern and the user chose a new branch, create it from the current `HEAD`.
+- If it does not require asking, use the current branch.
+- A PR needs a work branch. If the chosen branch is the default branch, say that no PR can be opened from it, commit and push only if `git-rules.md` allows it, and stop before the PR.
+
+## Commits
+
+1. Show `git status` and list the changed files. Never stage files that likely hold secrets (`.env`, credentials, keys); if one is changed, warn and leave it out. Stage the rest by name, not with `git add -A`.
+2. Propose the commit plan: one commit or several, split by concern, each with a message in the format from `git-rules.md` (subject length, mood, body rule, co-author rule). Ask one `AskUserQuestion`: commit as proposed (Recommended), or "Other" for the user's changes.
+3. Commit. If a hook fails, fix the cause and make a new commit. Never use `--no-verify`.
+
+## Push and PR
+
+1. Push the work branch with upstream (`git push -u origin <branch>`). No force.
+2. Open the PR with `gh pr create --base <default branch>`.
+   - Title per `git-rules.md`; if it names no PR title rule, use the subject of the single commit, or a short summary when there are several.
+   - Body is the content only: what changed and why, short. No test plan boilerplate unless `git-rules.md` requires it.
+   - The body has `Closes #<n>` on its own line, with the issue from the step above.
+   - Attribution lines (a "Generated with Claude Code" footer or any credit line) follow `git-rules.md`; if it says nothing, add none.
+3. If a PR for this branch already exists, say so, show its URL and do not open a second one. The push already updated it.
+
+## Log
+
+Create `commit-pr/` in the task folder when the stage starts (after the preconditions pass) and write `commit-pr/log.md` with the standard table:
+
+| Date and time | Stage | Event or decision | Result |
+| --- | --- | --- | --- |
+
+Stage = `commit-pr`. One row per event, written right after it happens: issue found or created (with number and URL), branch chosen, each commit (hash and subject), push, PR opened (URL). If the run stops early, the rows written so far stay. An existing `log.md` is appended to, never overwritten.
+
+## Closing summary
+
+Print a 3-5 line summary: the issue (number, found or created), the branch, the commits (count and subjects), the PR URL, and a reminder that the skill does not merge: the user does that.

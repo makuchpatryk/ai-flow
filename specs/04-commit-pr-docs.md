@@ -53,3 +53,4 @@ Docs touched:
 | 2026-12-03 | implementation | Step 4 done | README.md |
 | 2026-12-03 | implementation | Step 5 done | docs/IDEA.md |
 | 2026-12-03 | implementation | Step 6 done: name `commit-pr` and state `planned` consistent in all 5 files, no `planning` creating issue, no `skills/commit-pr/` | README.md, docs/ |
+| 2026-12-03 | implementation | Extra, asked by user outside the spec steps: wrote `skills/commit-pr/SKILL.md` and switched `commit-pr` from `planned` to `exists` in README.md, docs/workflow/skills.md, docs/IDEA.md | the "no `skills/commit-pr/`" item of Done when no longer holds |

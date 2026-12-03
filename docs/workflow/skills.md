@@ -47,7 +47,7 @@ flowchart TD
 | `review` | planned | code changes, `tech-analysis/plan.md`, `code-quality.md`, `architecture.md` | `review/review.md`, `log.md` |
 | `test` | planned | code changes, `code-quality.md` | `tests/tests.md`, `log.md` |
 | `security` | planned | code changes | `security/security.md`, `log.md` (path provisional) |
-| `commit-pr` | planned | `git-rules.md`, `tech-analysis/plan.md` (task and issue number), code changes | commits, open PR, a GitHub issue if none exists, issue number in `tech-analysis/plan.md`, `commit-pr/log.md` |
+| `commit-pr` | exists | `git-rules.md`, `tech-analysis/plan.md` (task and issue number), code changes | commits, open PR, a GitHub issue if none exists, issue number in `tech-analysis/plan.md`, `commit-pr/log.md` |
 
 Every stage skill also appends to the `log.md` in its own stage folder.
 

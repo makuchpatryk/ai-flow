@@ -71,7 +71,7 @@ Każdy etap prowadzi do następnego. Wszystko trafia do folderu zadania `.ai-flo
 
 ### 8. Commity i PR
 
-Etap realizuje skill `commit-pr` (`/ai-workflow:commit-pr`, planowany).
+Etap realizuje skill `commit-pr` (`/ai-workflow:commit-pr`).
 
 1. Czyta `.ai-flow/docs/git-rules.md`. Gdy pliku brak, zatrzymuje się i proponuje `/ai-workflow:docs git-rules`.
 2. Sprawdza `gh`. Gdy brakuje go lub nie jest zalogowany, mówi o tym i zatrzymuje się przed commitem.
@@ -117,7 +117,7 @@ Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs` tworzy ją pr
 
 ## Instalacja i komendy
 
-Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs` i `biz-analysis`, reszta drzewa poniżej to plan.
+Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs`, `biz-analysis` i `commit-pr`, reszta drzewa poniżej to plan.
 
 ```text
 ai-workflow/
