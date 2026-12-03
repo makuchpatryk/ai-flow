@@ -22,7 +22,7 @@ Which skill writes which file: [skills.md](skills.md).
     │   │   ├── plan.md      # technical analysis and steps
     │   │   └── log.md
     │   ├── implementation/
-    │   │   └── log.md       # progress and events; step checkboxes live in tech-analysis/plan.md
+    │   │   └── log.md       # numbered steps S<n> with files and snapshot (rollback), events; checkboxes live in the source file, e.g. tech-analysis/plan.md
     │   ├── review/
     │   │   ├── review.md    # comments or approval
     │   │   └── log.md

@@ -43,7 +43,7 @@ flowchart TD
 | `docs` | exists | `.ai-flow/INDEX.md` (existence only), the target file if it exists, other `docs/` files (existence only) | `.ai-flow/docs/architecture.md`, `code-quality.md`, `deploy.md`, `git-rules.md` |
 | `biz-analysis` | exists | the user's answers, the project for the app scan (`README`, `CLAUDE.md`, `.ai-flow/docs/`, `specs/`, `docs/`, code) | `biz-analysis/analysis.md`, `log.md` |
 | `planning` | exists | `biz-analysis/analysis.md`, `design/`, `.ai-flow/docs/` (architecture, code-quality, deploy), the repo (repo scan), the user's answers | `tech-analysis/plan.md`, `log.md` |
-| `implementation` | planned | `tech-analysis/plan.md`, `git-rules.md`, and on a return loop `review/review.md`, `tests/tests.md`, `security/security.md` | code, ticked steps in `tech-analysis/plan.md`, `implementation/log.md` |
+| `implementation` | exists | any file with `[ ]` steps (`tech-analysis/plan.md`, and on a return loop `review/review.md`, `tests/tests.md`, `security/security.md`) or a description, `.ai-flow/docs/` (all files), the code the steps touch | code and tests, ticked steps in the source file, `implementation/log.md` |
 | `review` | planned | code changes, `tech-analysis/plan.md`, `code-quality.md`, `architecture.md` | `review/review.md`, `log.md` |
 | `test` | planned | code changes, `code-quality.md` | `tests/tests.md`, `log.md` |
 | `security` | planned | code changes | `security/security.md`, `log.md` (path provisional) |
@@ -52,5 +52,7 @@ flowchart TD
 Every stage skill also appends to the `log.md` in its own stage folder.
 
 `commit-pr` stops if `git-rules.md` is missing and proposes `/ai-workflow:docs git-rules`. It takes the issue number from `tech-analysis/plan.md` and checks it with `gh issue view`, or searches with `gh issue list --search`. If no issue exists, it creates one with `gh issue create` from the task. Then it commits per `git-rules.md`, pushes and opens the PR with `Closes #<n>`. It never merges.
+
+`implementation` asks where to work (feature branch, worktree or current branch), which checks to run (tests, lint, types) and how often to stop. It numbers every step `S<n>` in `implementation/log.md` with its files and a snapshot, so `cofnij do S<n>` restores the files of later steps. It never commits. It ends with a summary, a Headroom savings report and snippets for review, test, security and `commit-pr`.
 
 `design/` has no skill: mocks come from outside, for example Claude Design.

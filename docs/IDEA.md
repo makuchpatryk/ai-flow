@@ -55,9 +55,14 @@ Etap realizuje skill `planning` (`/ai-workflow:planning`). Zajmuje się tylko st
 
 ### 4. Implementacja
 
-1. Na starcie pytanie: worktree, dedykowany branch bez worktree czy bieżący branch?
-2. Po każdym kroku Claude się zatrzymuje, krótko podsumowuje i pyta, czy iść dalej.
-3. Zaznacza kroki w `tech-analysis/plan.md`, a postęp i zdarzenia zapisuje w `implementation/log.md`.
+Etap realizuje skill `implementation` (`/ai-workflow:implementation`).
+
+1. Parametr: plik z krokami `[ ]` (`tech-analysis/plan.md`, a w pętli zwrotnej `review/review.md`, `tests/tests.md`, `security/security.md`), folder zadania albo sam opis (wtedy skill proponuje listę kroków do potwierdzenia).
+2. Claude czyta cały folder `.ai-flow/docs/` (architecture, code-quality, deploy, git-rules) i traktuje go jako wiążący. Krok sprzeczny z regułą docs: stop i pytanie.
+3. Pytania na starcie, po jednym: gdzie pracować (feature branch, worktree, bieżący branch; nazwy z `git-rules.md`), jak często się zatrzymywać (tylko gdy coś wypłynie albo po każdym kroku), które checki uruchamiać (testy, lint, typy) i kiedy (po każdym kroku w zakresie kroku albo raz na końcu).
+4. Krok po kroku: każdy krok to `S<n>` w `implementation/log.md` z plikami i snapshotem (`git stash create`). Po kroku Claude odznacza go w pliku źródłowym, krótko podsumowuje i w trybie "po każdym kroku" pyta, czy iść dalej.
+5. Cofanie: `cofnij do S<n>` przywraca pliki późniejszych kroków ze snapshotu, odznacza je i oznacza ich wpisy jako `superseded by rollback to S<n>`. Skill nie commituje.
+6. Na końcu: podsumowanie, raport Headroom (tokeny i szacowane oszczędności, jeśli narzędzie jest dostępne) i snippety do `review`, `test`, `security` i `commit-pr`.
 
 ### 5. Review
 
@@ -122,7 +127,7 @@ Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs` tworzy ją pr
 
 ## Instalacja i komendy
 
-Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs`, `biz-analysis`, `planning` i `commit-pr`, reszta drzewa poniżej to plan.
+Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs`, `biz-analysis`, `planning`, `implementation` i `commit-pr`, reszta drzewa poniżej to plan.
 
 ```text
 ai-workflow/
