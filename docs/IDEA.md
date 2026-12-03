@@ -42,11 +42,16 @@ Każdy etap prowadzi do następnego. Wszystko trafia do folderu zadania `.ai-flo
 
 ### 3. Analiza techniczna
 
-1. Claude czyta analizę biznesową i istniejące PRD.
-2. Pyta o podejście techniczne, po jednym pytaniu, aż wszystko będzie jasne.
-3. Subagent na innym modelu weryfikuje plan.
-4. W razie potrzeby Claude zadaje dodatkowe pytania.
-5. Zapisuje plan w `tech-analysis/plan.md`, a zdarzenia w `tech-analysis/log.md` obok.
+Etap realizuje skill `planning` (`/ai-workflow:planning`). Zajmuje się tylko stroną techniczną i nie otwiera od nowa decyzji biznesowych z analizy.
+
+1. Parametr: ścieżka do `analysis.md`, folder zadania albo sam opis (zadanie bez analizy biznesowej).
+2. Claude czyta analizę biznesową, `design/` i dokumenty z `.ai-flow/docs/` (architecture, code-quality, deploy). Brak dokumentów: ostrzeżenie i jedno pytanie, czy iść dalej.
+3. Skan repo: Claude czyta kod i streszcza technicznie, jak repo działa dziś i czego dotyka zadanie. Użytkownik potwierdza lub poprawia.
+4. Claude zadaje pytania techniczne, jedno za drugim, każde z numerem `Q<n>` w `tech-analysis/log.md` i z cofaniem jak w analizie biznesowej. Obszary: podejście i dopasowanie do repo i docs, zmiany (moduły, dane, kontrakty, deploy), edge cases i problemy, ryzyka i trade-offy, testy.
+5. Decyzja z analizy biznesowej technicznie niewykonalna: stop i powrót do `biz-analysis`.
+6. Subagent na wybranym modelu (domyślnie sonnet) sam czyta repo i docs i pisze niezależny plan z tych samych odpowiedzi. Użytkownik wybiera wersję w każdym spornym punkcie.
+7. Zapisuje plan w `tech-analysis/plan.md` (Goal, Approach, Steps, Edge cases and risks, Tests, Done when), a zdarzenia w `tech-analysis/log.md` obok.
+8. Na koniec daje gotowy snippet do uruchomienia implementacji.
 
 ### 4. Implementacja
 
@@ -117,7 +122,7 @@ Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs` tworzy ją pr
 
 ## Instalacja i komendy
 
-Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs`, `biz-analysis` i `commit-pr`, reszta drzewa poniżej to plan.
+Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs`, `biz-analysis`, `planning` i `commit-pr`, reszta drzewa poniżej to plan.
 
 ```text
 ai-workflow/

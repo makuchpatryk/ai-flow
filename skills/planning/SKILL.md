@@ -1,0 +1,271 @@
+---
+name: planning
+description: Technical analysis of a task by interview - takes the business analysis, scans the repo, follows `.ai-flow/docs/`, asks technical questions one at a time with a numbered log and rollback, has a second model write an independent plan, compares the two and writes `plan.md`. Use when the user says "plan", "planning", "technical analysis", "analiza techniczna", "plan the task", or runs `/ai-workflow:planning`.
+---
+
+# planning - technical analysis by interview
+
+Stage 3 of the work cycle. The skill works on the technical side only: how the repo works today, what has to be added or changed, edge cases and problems, risks, tests. It never reopens the business decisions of `analysis.md`. It follows the project's `.ai-flow/docs/` (architecture, code quality, deploy). It asks one question at a time, logs every question and answer with a number so the user can roll back, has a second model write an independent plan, compares the two with the user and saves one compact `plan.md` that `implementation` and `commit-pr` read later.
+
+The skill writes only the task folder under `.ai-flow/tasks/` (when it creates it for a description), `tech-analysis/log.md` and `tech-analysis/plan.md`. No code, no other files (never `analysis.md`), no commits, no pushes, no GitHub issue (`commit-pr` creates it).
+
+Invoked as `/ai-workflow:planning <path to analysis.md, task folder path or description>`.
+
+## Parameter and task folder
+
+### Parameter
+
+- **Path to `biz-analysis/analysis.md`** or **path to an existing `.ai-flow/tasks/NN-name` folder** = plan that task. From a folder the skill takes `biz-analysis/analysis.md`.
+- **Plain description text** = a new task without business analysis. Create the task folder as below and plan from the description.
+- **No parameter**: list the tasks that have `biz-analysis/analysis.md`, highest number first, and ask one `AskUserQuestion`: the highest-numbered first and marked `(Recommended)`, up to three more, "Other" for a path or a description. If no task qualifies, ask one `AskUserQuestion` what the task is about and treat the answer as a description (options only if the conversation gives concrete candidates; otherwise the user answers in "Other").
+- **A task folder with no `analysis.md`**: if `tech-analysis/log.md` in it has a `task description` row, plan from that description. Otherwise say the task has no business analysis, point to `/ai-workflow:biz-analysis`, or ask for a description. Never guess.
+
+### Language
+
+The language of `analysis.md` (or of the description) is the language of every question, of `log.md` and of `plan.md`. Do not ask which language to use. Section headings, file names and `Q<n>` stay in English.
+
+### New task folder
+
+Only for a description. Ask one `AskUserQuestion` (a control question, not numbered):
+
+- First option, marked `(Recommended)`: `.ai-flow/tasks/<next free NN>-<slug>/`. `<next free NN>` is the highest existing two-digit prefix in `.ai-flow/tasks/` plus one (`01` if the folder is empty or missing). `<slug>` is a short lowercase hyphenated name taken from the description.
+- Other options: a different slug, if the description allows an obvious second name.
+- "Other" is always available for the user's own name.
+
+Then create `.ai-flow/tasks/<NN-name>/tech-analysis/` (and `.ai-flow/tasks/` if missing). Do not touch `INDEX.md`. Write the first two plain rows to `tech-analysis/log.md`: `task folder created` (Result = the path) and `task description` (Result = the description, verbatim). The log is the only place the description is kept, so a resume can read it.
+
+For a task that has `analysis.md`, `tech-analysis/` is created when the first row is written.
+
+## Existing log
+
+Right after the task folder is known, check whether `tech-analysis/log.md` exists in it. If it does not, go on silently.
+
+If it exists, ask one control question (not numbered):
+
+- **Resume (Recommended)**: read the log, take the active Q&A (every `Q<n>` row that is not `superseded`), continue numbering from the highest `Q` number used so far plus one. Do not ask again anything already answered. Add a log row `resumed`.
+- **Restart**: mark every existing `Q<n>` row `superseded by restart` in its Result column, keep the old rows, and start a new session in the same log with numbering continuing after the highest used number. Add a log row `restarted`.
+- **Abort**: write nothing and stop.
+
+A path parameter whose folder has no `tech-analysis/log.md` is a new run in that folder: skip the folder question, create `tech-analysis/`. A run that stopped on a conflict with the analysis (see "Conflict with the business analysis") is resumed the same way.
+
+## Inputs and docs check
+
+### Inputs
+
+Read:
+
+- `analysis.md` of the task (or the description),
+- `design/` of the task, if it exists (mocks, as input only),
+- every file in `.ai-flow/docs/` that exists.
+
+Do not read the plans or analyses of other tasks.
+
+### Docs check
+
+If `architecture.md`, `code-quality.md` or `deploy.md` is missing in `.ai-flow/docs/`, name the missing files and ask one control question, once per run (not numbered):
+
+- **Continue without them (Recommended)**: log the plain row `docs missing: <list>` and go on.
+- **Stop**: write nothing more and point to `/ai-workflow:docs <mode>` for the missing modes.
+
+A project with no code and no docs is not blocked (see "Repo scan", greenfield). What the docs say is never asked of the user again. A plan that bends a docs rule must say so explicitly (see "Challenge" and "Output").
+
+## Repo scan
+
+After the task folder, the existing-log check and the docs check, before any question about the task. The skill learns how the repo works from the technical side, so its questions fit the code and do not ask what the repo already shows.
+
+### What it reads
+
+`README`, `CLAUDE.md`, `.ai-flow/docs/`, `docs/`, `specs/` and the code, focused on what the task touches: structure and modules, patterns to follow, entry points, data and contracts, tests, configuration. It may use an `Explore` agent for the code. It does not read other tasks under `.ai-flow/tasks/`.
+
+### Summary
+
+Write a short summary, about 5-10 lines:
+
+- how the repo is built today (modules, layers, main patterns),
+- what the task touches,
+- what already exists that can be reused,
+- which docs rules apply.
+
+### Confirmation
+
+Show the summary and ask one control question (not numbered): **Confirm (Recommended)** / **Correct**. On "Correct" (or a correction typed in "Other"), fix the summary, show it again and ask again. Repeat until the user confirms.
+
+### Rules
+
+- **Greenfield.** If there is no code to scan, skip the scan, add the log row `no repo to scan` and go to the interview.
+- **Resume.** The scan runs again on resume, so the picture matches the repo today.
+- **Not a deliverable.** The summary is not saved to a file. What matters goes into `## Approach` and into the questions asked.
+- **Log.** One plain row after confirmation: `repo scan done, summary confirmed`. No summary text, no `Q` number, outside rollback.
+- **Second model.** The confirmed summary is passed to the second model (see "Close gate and second model"). Keep it in the conversation until then.
+
+## Interview
+
+### Interview rules
+
+- Ask only with `AskUserQuestion`, **one question per call**, never bundled.
+- 2-4 concrete options per question. The recommended option goes first and its label ends with `(Recommended)`.
+- Never guess. If an answer is missing or vague, ask a follow-up.
+- Never ask what `analysis.md`, the docs, the repo scan or the user's earlier answers already settle.
+- Technical content only: do not reopen the business decisions of `analysis.md`.
+
+### Mandatory areas
+
+Each area is closed before the plan is written. Go through them in this order, deepening each until nothing in it is vague:
+
+1. **Approach and fit**: how the task is solved in this repo and how it fits `architecture.md`, `code-quality.md` and existing patterns; alternatives considered; docs that the change makes stale (listed as docs to update).
+2. **Changes**: modules and files to add or change, data, contracts, dependencies, configuration, migrations, deploy and rollout (per `deploy.md`).
+3. **Edge cases and problems**: technical failure modes, concurrency, backward compatibility, performance, security, anything that can go wrong in this repo.
+4. **Risks and trade-offs.**
+5. **Tests**: which tests are written together with the code (unit, contract and similar) and where they live. Heavy checks (e2e, full builds, timing) are left to the `test` stage and only noted.
+
+An area with nothing to say is written down as `n/a` (one log row), never skipped.
+
+### Challenge
+
+Only when the skill sees a real problem (a simpler or better technical way, answers that contradict each other, a conflict with a docs rule), ask a pointed question: state the concern, give the concrete alternative as an option and always include a `keep as is` option. A deviation from a docs rule that the user keeps is recorded in the plan as `deviation`. There is no fixed challenge step.
+
+### Conflict with the business analysis
+
+If a decision in `analysis.md` turns out to be technically impossible or disproportionately costly, do not ask for a workaround. State which point of `analysis.md` is the problem and why, add the plain log row `stopped: conflict with analysis (<point>)`, write no plan and point to `/ai-workflow:biz-analysis` with the task folder. A later run resumes from the log (see "Existing log"). `analysis.md` is never edited.
+
+### Clarification
+
+The user may write a question or `explain` in "Other". Answer in chat, then ask the same question again under the same Q number. Add a short `Clarification: <what was asked>` note to the Result column of that Q's log row. A clarification never gets a new number.
+
+## Log and numbering
+
+### Log file
+
+`tech-analysis/log.md`, the standard table used by every stage:
+
+```markdown
+| Date and time | Stage | Event or decision | Result |
+| --- | --- | --- | --- |
+| 2026-12-03 10:15 | tech-analysis | Q1: <question> | <answer> |
+| 2026-12-03 10:16 | tech-analysis | repo scan done, summary confirmed | |
+```
+
+- Date and time as `YYYY-MM-DD HH:MM`. Stage is always `tech-analysis`.
+- A numbered row: Event = `Q<n>: <question>`, Result = the user's answer (the option label, or the user's own text). A clarification adds `Clarification: <what was asked>` to Result.
+- Create the file with the header and separator when the first row is written.
+- Write each row **right after the answer is given**, so an interrupted run can resume.
+
+### Which questions get a number
+
+- **Numbered `Q1`, `Q2`, ... in the order asked:** the technical interview questions (every question in "Interview", challenge questions included) and the version choices after the second-model comparison.
+- **Plain rows without `Q`, outside rollback:** control questions and events: task folder, parameter choice, resume/restart/abort, docs check, repo scan confirmation, second-model choice, "write the plan?", `task folder created`, `task description`, `docs missing`, `no repo to scan`, `repo scan done, summary confirmed`, `stopped: conflict with analysis`, `resumed`, `restarted`, `second model run`, `plan saved`.
+- A re-asked question after a rollback or a clarification follows the numbering rules in "Rollback" and "Clarification".
+
+## Rollback
+
+The user can go back at any question by writing in "Other", for example `cofnij do Q5` or `zmień Q5`. Both mean the same single mode: no separate "keep Q5" variant and no dependency analysis.
+
+When the user rolls back to `Q<n>`:
+
+1. Mark `Q<n>` and every later numbered row in the Result column with `superseded by rollback to Q<n>`. Keep the rows in the log; do not delete or rewrite them.
+2. Superseded rows no longer count as answers or assumptions. Use only the active rows from then on.
+3. Ask the question of `Q<n>` again under the **next free number** (if the highest used was `Q9`, the re-asked question is `Q10`). The interview then goes on with new numbers.
+4. If the drafts of the second model or `plan.md` already exist, they are invalid. Discard the drafts; leave an existing `plan.md` on disk until the final version replaces it. Redo the drafts after the interview closes again (see "Close gate and second model").
+
+Plain control rows are outside rollback and stay as they are.
+
+Recognise a rollback only when the wording is clearly one (`cofnij`, `zmień`, `wróć do`, `back to` plus a `Q` number). If the wording is unclear, ask one control question about what the user meant (roll back to which Q, or answer the current question with this text).
+
+## Close gate and second model
+
+### Close gate
+
+When every mandatory area is closed, ask one control question (not numbered): **Write the plan (Recommended)** / **Keep asking**. Rollback via "Other" still works. Nothing is drafted or written before the user confirms. On "Keep asking", go back to the interview.
+
+### Model choice
+
+After the gate, ask one control question (not numbered) for the model of the second plan: **sonnet (Recommended)**, **opus**, **haiku**. Log it as a plain row `second model run` with the chosen model.
+
+### Two drafts, in parallel
+
+Run both in the same step, without either seeing the other's output.
+
+**Second model.** Spawn a fresh agent with the Agent tool: `subagent_type: "general-purpose"` (never a fork) and `model` set to the chosen model. Give it, verbatim in the prompt:
+
+- the task description, or the content of `analysis.md`,
+- the confirmed repo summary (omit the line if the scan was skipped),
+- the active Q&A, every `Q<n>` row that is not superseded, as question and answer,
+- the paths of the files in `.ai-flow/docs/` that exist, and of `design/` if it exists,
+- the target format: the exact `plan.md` skeleton from "Output",
+- the instructions: read the docs and explore the repo yourself; write a full independent plan in that format from this material; add a list of critical remarks (what makes no sense, a better approach, edge cases and risks the Q&A missed, docs rules the plan would break); do not talk to the user and do not ask questions; do not write or change any file.
+
+It must not receive superseded rows, the skill's own draft or the other task folders.
+
+**Main agent.** Writes its own draft in the same format from the same material.
+
+Wait for both. A rollback after this point discards both drafts (see "Rollback").
+
+## Comparison
+
+Compare the skill's draft with the second model's draft and its critical remarks.
+
+- **Identical points** (same decision, step, edge case, risk or test) are merged without asking.
+- **Checkable facts.** A difference that is a verifiable fact about the repo or the docs (a file that exists or not, what a docs rule says) is checked by the skill in the files first. If that settles it, take the correct side without asking and log nothing extra.
+- **Every other difference** (a decision, step, edge case, risk or test present in one draft and missing or different in the other, and every critical remark not already covered by the Q&A) gets one numbered `Q<n>` question, continuing the numbering. Show both versions side by side in the question text. Options: **the skill's version**, **the second model's version**, and "Other" for the user's own wording. Recommended first, marked `(Recommended)`, only when one version is clearly closer to the user's earlier answers.
+- Ask the difference questions one per call, never bundled. Rollback and clarification work as in the interview.
+- Nothing the user did not choose or answer goes into the final text. A remark the user dismisses ("Other": ignore) is logged and left out.
+- If there are no differences, say so in one line and go to "Output".
+
+The version choices are logged like interview questions (`Q<n>: <difference>` → chosen version).
+
+## Output
+
+Write `tech-analysis/plan.md` from the final merged version. It is compact and concrete, in this order and with these headings:
+
+````markdown
+# <task title>
+
+## Goal
+1-3 sentences: what the technical work achieves.
+
+## Approach
+- **[decision]** <decision> - <reason>. Rejected: <alternative, if any>. (Q<n>)
+- **[fit]** <how it fits architecture.md, code-quality.md or an existing pattern> (Q<n>)
+- **[deviation]** <docs rule bent> - <reason>. (Q<n>)
+- **[trade-off]** <what was chosen over what> - <reason>. (Q<n>)
+- **[docs to update]** <file and section the change makes stale> (Q<n>)
+
+## Steps
+1. [ ] Atomic, specific step: files and what goes in them
+2. [ ] ...
+
+## Edge cases and risks
+- <situation> -> <handling> (Q<n>)
+- **[risk]** <risk> - <mitigation>. (Q<n>)
+
+## Tests
+- <test> in <file or folder> - covers step <N> (Q<n>)
+- For the `test` stage: <heavy check>
+
+## Done when
+- <checkable outcome>
+- User action: <production action that is not a step for Claude, if any>
+````
+
+Rules:
+
+- The H1 is the task title. `commit-pr` writes the `issue: #<n> <url>` line right under it, so nothing goes between the H1 and the first `##`.
+- Tags in Approach are exactly `decision`, `fit`, `deviation`, `trade-off`, `docs to update`. Every item names its source `(Q<n>)`, an active `Q` from the log (never a superseded one), or a point of `analysis.md`.
+- Steps are numbered `N. [ ]`, atomic, ordered so dependencies come first. Tests are steps next to the code they test. All boxes stay unchecked: `implementation` ticks them. Production actions (hosted deploys, secrets, migrations on a live database) are not steps: they go to `Done when` as user actions.
+- No open questions and no timeline. An area answered `n/a` produces no item.
+- If `plan.md` already exists, overwrite it only after the final version is ready, never earlier.
+- After writing, add the log row `plan saved` with the path.
+
+### Closing
+
+End with a 3-5 line summary (the task folder, how many steps, edge cases and risks, which differences from the second model were taken) and a ready-to-paste snippet in a code block:
+
+```text
+/ai-workflow:implementation .ai-flow/tasks/<NN-name>/tech-analysis/plan.md
+```
+
+Do not start implementing.
+
+### Writes
+
+The skill writes only the task folder under `.ai-flow/tasks/` (when created for a description), `tech-analysis/log.md` and `tech-analysis/plan.md`. No code, no other files, no commits, no pushes, no issue.
