@@ -52,7 +52,8 @@ Commands below are the Claude Code plugin form.
 | --- | --- | --- | --- |
 | `init` | `/ai-workflow:init` | Creates the `.ai-flow/` skeleton and the pointer in the instruction file | exists |
 | `docs` | `/ai-workflow:docs <mode>` | Writes project documents by interview. Modes: `architecture`, `code-quality`, `deploy`, `git-rules`, `all` | exists |
-| `biz-analysis`, `planning`, `implementation`, `review`, `test`, `security` | | The work cycle stages | planned |
+| `biz-analysis` | `/ai-workflow:biz-analysis <description>` | Business analysis by interview: scans the app, asks numbered questions with rollback, checks the result with a second model, writes `analysis.md` | exists |
+| `planning`, `implementation`, `review`, `test`, `security` | | The work cycle stages | planned |
 
 Suggested setup: run `init`, then `docs code-quality` and `docs git-rules` before the MVP, and `docs architecture` and `docs deploy` after it.
 
@@ -66,7 +67,7 @@ Suggested setup: run `init`, then `docs code-quality` and `docs git-rules` befor
 
 | Path | Content |
 | --- | --- |
-| `skills/` | Plugin skills (`init`, `docs`) |
+| `skills/` | Plugin skills (`init`, `docs`, `biz-analysis`) |
 | `docs/` | Notes (`IDEA.md`) and workflow docs (`workflow/`) |
 | `specs/` | Specs for building the framework itself |
 | `assets/` | Reference material: example `CLAUDE.md` and earlier lean skills |
