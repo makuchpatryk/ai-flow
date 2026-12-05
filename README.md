@@ -6,6 +6,14 @@ Today it ships as a Claude Code plugin. The workflow and the files it creates do
 
 > **Status: early.** The `init`, `docs`, `biz-analysis`, `planning`, `implementation`, `review`, `test`, `security` and `commit-pr` skills exist. The rest of the flow is planned. See [docs/IDEA.md](docs/IDEA.md) (notes in Polish).
 
+## Demo
+
+<p align="center">
+  <img src="docs/assets/ai-flow-demo.gif" alt="AI Flow demo: init, business analysis, planning, implementation, review, test, security and commit-pr" width="800">
+</p>
+
+Walkthrough of the full flow on a sample project (about 2 minutes, scripted). [Download the full-quality MP4](docs/assets/ai-flow-demo.mp4).
+
 ## Work cycle
 
 Each new task starts with business analysis. Dashed stages are optional. Review, tests and security say what must be fixed and send it back to technical analysis (`planning`), which writes a fix plan that `implementation` executes.
