@@ -17,7 +17,7 @@ Każda nowa rzecz zaczyna się od analizy biznesowej. Schematy flow: [cykl pracy
 | 3. Analiza techniczna | Dopasowanie do istniejącego PRD | `tech-analysis/plan.md` |
 | 4. Implementacja | Realizacja planu krok po kroku | Kod, `implementation/log.md` |
 | 5. Review | Weryfikacja zmian | `review/review.md` |
-| 6. Test adv (opcjonalnie) | Dodatkowe testy i lint, po potwierdzeniu | `tests/tests.md` |
+| 6. Test (opcjonalnie) | Audyt testów: braki, słabe testy, miejsca na integration i e2e | `tests/tests.md` |
 | 7. Security (w razie potrzeby) | Sprawdzenie bezpieczeństwa | `security/security.md` |
 | 8. Commity i PR | Zapisanie zmian, skill `commit-pr` | Otwarty PR, `commit-pr/log.md` |
 
@@ -68,17 +68,23 @@ Etap realizuje skill `implementation` (`/ai-workflow:implementation`).
 
 Etap realizuje skill `review` (`/ai-workflow:review`).
 
-1. Parametr: folder zadania i/lub ścieżki (plik lub folder czytany w całości). Domyślnie zakres to niezacommitowane zmiany. Bez folderu zadania jedno pytanie, do którego zadania należy review (lub nowe zadanie). Workspace bierze z `Decision: workspace` w `implementation/log.md`, bez pytania.
+1. Parametr: folder zadania, ścieżki (plik lub folder czytany w całości) i/lub słowo `repo`. Domyślnie zakres to niezacommitowane zmiany, ścieżki go zawężają, `repo` obejmuje całe repo. Bez folderu zadania jedno pytanie, do którego zadania należy review (lub nowe zadanie). Workspace bierze z `Decision: workspace` w `implementation/log.md`, bez pytania.
 2. Claude czyta zadanie (`plan.md`, `analysis.md`, `implementation/log.md`) i cały `.ai-flow/docs/`, potem pyta, które checki uruchomić (testy, lint, typy). Błąd checka jest uwagą.
 3. Sprawdza zgodność z zadaniem, architekturę, jakość kodu, deploy i inne reguły docs. Gdy nie jest pewny, pyta narzędziem `AskUserQuestion`, po jednym pytaniu na wątpliwość.
 4. Uwagi w `review/review.md` dzielą się na ważne, mniej ważne i kosmetyczne. Każda to `R<n>` ze źródłem, problemem, dowodem (kod), poprawką i ryzykiem. Na końcu pytanie, które uwagi trafiają na listę poprawek (`[ ]`).
 5. Kolejny przebieg dopisuje `## Round <n>` do tego samego pliku i sprawdza odhaczone uwagi (`verified` / `not fixed`). Zdarzenia trafiają do `review/log.md`.
 6. Uwagi wracają do etapu 4: snippet `/ai-workflow:implementation <task>/review/review.md`. Review nie zmienia kodu.
 
-### 6. Test adv (opcjonalnie)
+### 6. Test (opcjonalnie)
 
-1. Pytanie, czy uruchomić dodatkowe testy, lint i inne sprawdzenia.
-2. Wyniki zapisuje w `tests/tests.md`. Błędy wracają do etapu 4.
+Etap realizuje skill `test` (`/ai-workflow:test`) i zastępuje dawny "Test adv".
+
+1. Parametr: folder zadania, ścieżki i/lub słowo `repo`, tak samo jak w `review` i `security`. Domyślnie zakres to niezacommitowane zmiany plus kod, który o ich pokryciu decyduje, i istniejące testy zmienianych modułów. Bez folderu zadania jedno pytanie, do którego zadania należy audyt (lub nowe zadanie). Workspace bierze z `Decision: workspace` w `implementation/log.md`, bez pytania.
+2. Claude czyta zadanie, cały `.ai-flow/docs/`, manifesty, konfigurację testów, CI oraz pliki w zakresie z testami, które je dotyczą. Opisuje blok `Test setup` (frameworki, gdzie leżą testy, jak je uruchomić, jakie typy testów już są). Typ testów zabroniony lub odroczony w docs nie jest proponowany. Brak frameworka testów: jedno pytanie, jaki założyć, nic nie jest instalowane.
+3. Jedno pytanie o checki (multiSelect): uruchomienie istniejących testów (tylko komenda z docs lub repo) i pokrycie (tylko gdy narzędzie jest już zainstalowane). Pokrycie jest dowodem, nie celem. Testy integracyjne i e2e wymagające urządzenia, przeglądarki lub sieci nie są uruchamiane.
+4. Obszary: logika biznesowa, ścieżki błędów i skrajne, kontrakty i API, dane i persystencja, integracje, przepływy użytkownika, regresje, jakość istniejących testów. Każda uwaga ma rodzaj (`missing` lub `weak`) i typ (unit, integration, e2e, zawsze najtańszy, który może zawieść z prawdziwego powodu).
+5. Uwagi w `tests/tests.md` dzielą się na High, Medium i Nice to have. Każda to `TST<n>` z obszarem, rodzajem, typem, źródłem, luką, dowodem (kod) i ryzykiem oraz kontraktem testu: plik docelowy, setup, kroki i dokładne oczekiwane wartości z kodu (czego nie widać, o to pyta). Raport ma tabelę `Type map` pokazującą, gdzie dodać testy integracyjne i e2e. Na końcu pytanie, które uwagi trafiają na listę poprawek (`[ ]`).
+6. Kolejny przebieg dopisuje `## Round <n>` i sprawdza odhaczone uwagi. Zdarzenia trafiają do `tests/log.md`. Uwagi wracają do etapu 4: snippet `/ai-workflow:implementation <task>/tests/tests.md`; `implementation` pisze same testy, a gdy test wymaga zmiany kodu produktu, zatrzymuje się i pyta. Test nie zmienia kodu ani testów.
 
 ### 7. Security (w razie potrzeby)
 
@@ -139,7 +145,7 @@ Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs` tworzy ją pr
 
 ## Instalacja i komendy
 
-Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs`, `biz-analysis`, `planning`, `implementation`, `review`, `security` i `commit-pr`, reszta drzewa poniżej to plan.
+Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs`, `biz-analysis`, `planning`, `implementation`, `review`, `test`, `security` i `commit-pr`, reszta drzewa poniżej to plan.
 
 ```text
 ai-workflow/

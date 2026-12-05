@@ -27,7 +27,7 @@ Which skill writes which file: [skills.md](skills.md).
     │   │   ├── review.md    # rounds with R<n> findings (important, minor, cosmetic), fix list as [ ] items, verdict
     │   │   └── log.md
     │   ├── tests/           # optional
-    │   │   ├── tests.md     # test and lint results
+    │   │   ├── tests.md     # rounds with TST<n> gaps (High, Medium, Nice to have) and test contracts, fix list as [ ] items, verdict
     │   │   └── log.md
     │   ├── security/        # optional
     │   │   ├── security.md  # rounds with SEC<n> findings (High, Medium, Nice to have), fix list as [ ] items, verdict
