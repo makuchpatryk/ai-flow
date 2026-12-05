@@ -9,7 +9,7 @@ Creates the project documents of the user's project from an interview. The skill
 
 ## Modes
 
-Invoked as `/ai-workflow:docs <mode>`.
+Invoked as `/ai-workflow:docs <mode>`, optionally with a language word after the mode (`/ai-workflow:docs architecture polish`). Mode and language may come in either order; the language word is optional.
 
 | Mode | Output file |
 | --- | --- |
@@ -23,6 +23,7 @@ Invoked as `/ai-workflow:docs <mode>`.
 
 - Argument is one of the five modes: run that mode.
 - No argument: ask one `AskUserQuestion` with `multiSelect: true` and four options: `architecture`, `code-quality`, `deploy`, `git-rules`. Run the selected modes in the fixed order architecture → code-quality → deploy → git-rules. All four selected is the same as `all` (see "Mode: all"). Fewer than four selected run back to back with no continue question between them; only `all` pauses after each document.
+- A language word (see "Language") is taken as the language; it does not pick a mode.
 - Any other argument: say which five modes exist and stop. Do not guess the mode.
 
 ## Common rules
@@ -38,7 +39,9 @@ Before the first question of a run, check whether `.ai-flow/INDEX.md` exists (ex
 
 ### Language
 
-The first question of a run after the init check is the language of the generated documents (asked once per run, never per document). Offer 2-4 options with the language the user writes in first, marked `(Recommended)`, and English among them if it is not first, and let the user pick "Other" for any language not listed. File names, section headings of the skeletons and key technical terms (for example `Conventional Commits`, `worktree`, `Closes #<n>`) stay in English. Everything else in the documents is in the chosen language.
+The language of the generated documents is English by default. Do not ask which language to use; the skill asks no language question.
+
+Use another language only when the user asks for it: a language word in the invocation (`/ai-workflow:docs architecture polish`) or a request in the same message ("docs in Polish"). The language the user writes in is not such a request. The language is set once per run and applies to all documents of the run. File names, section headings of the skeletons and key technical terms (for example `Conventional Commits`, `worktree`, `Closes #<n>`) stay in English. Everything else in the documents is in that language.
 
 ### Interview rules
 
@@ -123,7 +126,7 @@ Write the document as `# Git rules` followed by the four `##` sections in the or
 
 Runs the four modes in one run, in the fixed order architecture → code-quality → deploy → git-rules. It is the mode for the argument `all` and for a picker answer with all four options selected.
 
-- The language question is asked once, at the start of the run, and applies to all four documents.
+- The language is set once for the run (English by default, see "Language") and applies to all four documents. No language question is asked.
 - Each document runs its own mode exactly as described above, including its existing-file question (overwrite, merge or abort).
 - After each document except the last, print one line naming the file just written, merged or skipped, then ask one `AskUserQuestion`: **Continue with `<next document>` (Recommended)** / **Stop here**. On **Stop here**, skip the remaining documents and go to the closing summary.
 - The closing summary lists every document of the run and names the next document not yet created, or says none is left.
