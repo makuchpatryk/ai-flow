@@ -66,9 +66,14 @@ Etap realizuje skill `implementation` (`/ai-workflow:implementation`).
 
 ### 5. Review
 
-1. Claude weryfikuje zmiany.
-2. Uwagi lub akceptację zapisuje w `review/review.md`, a zdarzenia w `review/log.md`.
-3. Uwagi wracają do etapu 4.
+Etap realizuje skill `review` (`/ai-workflow:review`).
+
+1. Parametr: folder zadania i/lub ścieżki (plik lub folder czytany w całości). Domyślnie zakres to niezacommitowane zmiany. Bez folderu zadania jedno pytanie, do którego zadania należy review (lub nowe zadanie). Workspace bierze z `Decision: workspace` w `implementation/log.md`, bez pytania.
+2. Claude czyta zadanie (`plan.md`, `analysis.md`, `implementation/log.md`) i cały `.ai-flow/docs/`, potem pyta, które checki uruchomić (testy, lint, typy). Błąd checka jest uwagą.
+3. Sprawdza zgodność z zadaniem, architekturę, jakość kodu, deploy i inne reguły docs. Gdy nie jest pewny, pyta narzędziem `AskUserQuestion`, po jednym pytaniu na wątpliwość.
+4. Uwagi w `review/review.md` dzielą się na ważne, mniej ważne i kosmetyczne. Każda to `R<n>` ze źródłem, problemem, dowodem (kod), poprawką i ryzykiem. Na końcu pytanie, które uwagi trafiają na listę poprawek (`[ ]`).
+5. Kolejny przebieg dopisuje `## Round <n>` do tego samego pliku i sprawdza odhaczone uwagi (`verified` / `not fixed`). Zdarzenia trafiają do `review/log.md`.
+6. Uwagi wracają do etapu 4: snippet `/ai-workflow:implementation <task>/review/review.md`. Review nie zmienia kodu.
 
 ### 6. Test adv (opcjonalnie)
 
@@ -127,7 +132,7 @@ Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs` tworzy ją pr
 
 ## Instalacja i komendy
 
-Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs`, `biz-analysis`, `planning`, `implementation` i `commit-pr`, reszta drzewa poniżej to plan.
+Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs`, `biz-analysis`, `planning`, `implementation`, `review` i `commit-pr`, reszta drzewa poniżej to plan.
 
 ```text
 ai-workflow/
