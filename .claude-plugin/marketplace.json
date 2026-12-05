@@ -1,0 +1,13 @@
+{
+  "name": "ai-flow",
+  "owner": {
+    "name": "Patryk Makuch"
+  },
+  "plugins": [
+    {
+      "name": "ai-workflow",
+      "source": "./",
+      "description": "Workflow framework for AI coding agents: business analysis, technical planning, implementation, review, test and security audits, commit and PR."
+    }
+  ]
+}
