@@ -24,7 +24,7 @@ Which skill writes which file: [skills.md](skills.md).
     │   ├── implementation/
     │   │   └── log.md       # numbered steps S<n> with files and snapshot (rollback), events; checkboxes live in the source file, e.g. tech-analysis/plan.md
     │   ├── review/
-    │   │   ├── review.md    # comments or approval
+    │   │   ├── review.md    # rounds with R<n> findings (important, minor, cosmetic), fix list as [ ] items, verdict
     │   │   └── log.md
     │   ├── tests/           # optional
     │   │   ├── tests.md     # test and lint results

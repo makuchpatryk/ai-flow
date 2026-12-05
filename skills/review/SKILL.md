@@ -1,0 +1,182 @@
+---
+name: review
+description: Review code changes against the task and the project's `.ai-flow/docs/` - takes the uncommitted changes (or the files and folders the user names), checks task fit, architecture, code quality and deploy rules, asks when unsure, and writes `review/review.md` with findings split into important, minor and cosmetic plus a fix list that `implementation` can tick off. Use when the user says "review", "code review", "przejrzyj kod", "sprawdź zmiany", or runs `/ai-workflow:review`. Never edits code.
+---
+
+# review - code review against the task and the docs
+
+Stage 5 of the work cycle. The skill reviews code changes against what the task was supposed to do (`tech-analysis/plan.md`, `biz-analysis/analysis.md`) and against the project's `.ai-flow/docs/` (architecture, code quality, deploy and the rest). It writes a precise report to `review/review.md`, with findings split into important, minor and cosmetic, and a fix list of `[ ]` items that `implementation` fixes in the return loop.
+
+It asks only with `AskUserQuestion`, **one question per call**, never bundled, with 2-4 concrete options and the recommended one first, marked `(Recommended)`. It never guesses and never asks what the task files, the docs or the code already answer. One pass, no second-model reviewer.
+
+It writes only: `review/review.md`, `review/log.md` and the task folder (when created as `New task`). It never edits code, tests or docs, never commits, pushes, switches or creates branches or worktrees, and never runs anything that deploys.
+
+Invoked as `/ai-workflow:review [task folder] [paths...]`.
+
+## Parameter and task folder
+
+### Parameter
+
+- **Task folder** `.ai-flow/tasks/NN-name/` = review that task. Scope: the uncommitted changes in its workspace (see "Where the code is").
+- **Paths** (files or folders, with or without a task folder) = the scope is exactly those paths, read in full, not only their diff.
+- **No task folder in the parameter**: ask one control question (not numbered) which task the review belongs to. Options: task folders that have `implementation/log.md`, highest number first, the first marked `(Recommended)`, up to two more, plus **New task**.
+- **No `.ai-flow/`**: say so, point to `/ai-workflow:init` and stop.
+- **Nothing in scope** (clean tree and no paths): say so and stop.
+- **A path that does not exist**: say so and stop.
+
+### Language
+
+The language of `plan.md` (or of `analysis.md`, or of the task description) is the language of every question, finding and log row. Do not ask which language to use. File names, headings, `R<n>` and the severity labels stay in English.
+
+### New task
+
+Chosen with **New task**. Ask one control question (not numbered):
+
+- First option, marked `(Recommended)`: `.ai-flow/tasks/<next free NN>-<slug>/`. `<next free NN>` is the highest existing two-digit prefix in `.ai-flow/tasks/` plus one (`01` if empty). `<slug>` is a short lowercase hyphenated name from the paths or the changed files.
+- "Other" for the user's own name.
+
+Create `.ai-flow/tasks/<NN-name>/review/`. Do not touch `INDEX.md`. Write the plain row `task folder created` (Result = the path) to `review/log.md`. Then ask one control question what the change was meant to do: **Skip: review against docs only** / "Other" for a one-line description. A description is logged as the plain row `task description` (Result = verbatim) and is the task's assumption for the review.
+
+## Where the code is
+
+No question. Read `Decision: workspace` from the task's `implementation/log.md`:
+
+- **Worktree**: read code and run git in that worktree (`git -C <path>`). `review/review.md` and `review/log.md` are written in the worktree copy of the task folder, next to the `implementation/log.md` that `implementation` keeps there.
+- **Feature branch or current branch**: the current checkout.
+- **No log or no row** (including `New task`): the current directory.
+
+If the recorded branch is not the one checked out where the skill reads, say so in one line before reviewing. Files that `implementation/log.md` lists as pre-existing uncommitted work are left out of the scope unless a path names them.
+
+The scope without paths is `git status --short` plus `git diff` of the workspace: staged, modified and untracked files. Not reviewed: lockfiles, build output, generated files and vendored code.
+
+## Existing review
+
+If `review/review.md` exists, ask one control question (not numbered): **New round (Recommended)** / **Stop**.
+
+A new round is appended to the end of the same file as `## Round <n>`. Earlier rounds are never edited. `R<n>` numbering continues across rounds.
+
+Before new findings, verify the items that `implementation` ticked (`[x]`) in earlier rounds: read the code they point to and decide `verified` or `not fixed`. Log each as `verified R<n>` or `not fixed R<n>`. A `not fixed` item comes back as a new finding with a new number, citing the old one in `Source`.
+
+## Inputs and docs
+
+Read, in full, before the first finding:
+
+- the task folder: `tech-analysis/plan.md` (Goal, Approach, Steps, Done when), `biz-analysis/analysis.md`, `implementation/log.md` (steps, deviations, changed files), earlier rounds of `review/review.md`, whichever exist;
+- **every file in `.ai-flow/docs/` that exists**: `architecture.md`, `code-quality.md`, `deploy.md`, `git-rules.md` and any other;
+- the files in scope and the neighbouring code they use (callers, siblings, tests).
+
+Do not read other tasks.
+
+If `architecture.md`, `code-quality.md` or `deploy.md` is missing, name the missing files in one line, add the plain row `docs missing: <list>` and go on. Do not ask. What the docs say is never asked of the user.
+
+## Checks
+
+After the inputs, before the first finding, ask one `AskUserQuestion` with `multiSelect`: `Tests`, `Lint`, `Types`. Choosing none is valid. Log `Decision: checks: <list or none>`.
+
+**Check commands**, per chosen check, in this order:
+
+1. `.ai-flow/docs/code-quality.md`.
+2. The repo: `Makefile`, `package.json`, `composer.json`, `go.mod`, `pyproject.toml`, CI config and similar.
+3. Neither names one: ask one question for the command ("Other"), or skip that check and log `check skipped: <name>, no command`.
+
+Run each chosen check once, in the foreground, from the workspace. Never invent a command, never install a tool; a missing tool is reported and the check is skipped with a log row. A failing check is a finding (**important**), with the tool's exact error and `file:line`. Log the results as a plain row `checks: <name> pass/fail`.
+
+## What is checked
+
+Every finding cites its source.
+
+- **Task fit**: every step of `plan.md` is done as written; `Approach` decisions are followed; each `Done when` item is met; nothing outside the plan was added; `deviation` rows in the logs are justified; decisions of `analysis.md` hold.
+- **Architecture** (`architecture.md`): placement of code, layers, dependency rules, module boundaries, decisions.
+- **Code quality** (`code-quality.md`): correctness and bugs, edge cases, error handling, single sources of truth, duplication, naming, tests written with the code, cleanup.
+- **Deploy** (`deploy.md`): config, env and secrets, migrations, rollout, backward compatibility.
+- **Other docs rules** (`git-rules.md` and any other file) and docs that the change made stale.
+- **Security basics** as part of correctness: secrets in code, unvalidated input, missing permission checks. The deep check belongs to the `security` stage.
+
+### Severity
+
+- **Important**: a bug or crash, data loss, a broken docs rule, a plan step not done or done differently, a `Done when` item not met, a failing check, a security hole.
+- **Minor**: maintainability, a missing test, an unhandled edge case, a stale doc, a small deviation from existing patterns.
+- **Cosmetic**: naming, formatting, comments, ordering.
+
+Report only real findings: no style preferences that no doc or lint rule states, no theoretical cases that are unlikely in practice.
+
+## When unsure
+
+If the skill cannot tell whether something is a finding (the intent is unclear, plan and code disagree and either may be right, a docs rule is ambiguous), ask one `AskUserQuestion` per doubt, with concrete options (`It is a bug` / `Intended` / "Other"). Never guess. Log the plain row `clarified: <doubt>: <answer>`.
+
+An intended deviation from a docs rule is logged as `deviation: <rule> - <reason>` and is not a finding.
+
+## Report
+
+`review/review.md` has one section per round. The first round creates the file with `# Review: <task title>` as H1 (the title of `plan.md`, or the task name) and then the round. A round, in this order:
+
+````markdown
+## Round <n>
+
+Reviewed <YYYY-MM-DD HH:MM> — scope: <task / paths> — workspace: <branch or worktree> — checks: <list or none>
+
+### Important
+- [ ] R1 <title> — <file:line>
+  - Source: <plan step, Done when item, docs file and section, or check>
+  - Issue: <what is wrong>
+  - Evidence: `<the exact code>`
+  - Fix: <what to change, a short snippet when useful>
+  - Why: <risk if ignored>
+
+### Minor
+- [ ] R2 ...
+
+### Cosmetic
+- R3 ... (not selected)
+
+Verdict: changes requested (<n> items)
+````
+
+- Items are numbered `R<n>` across all rounds. An empty group is left out. No findings: write `No findings.` instead of the groups and `Verdict: approved`.
+- Each item must be enough for `implementation` to act on without the chat: file, line, what and how.
+- Verification results of earlier rounds go in a line `Verified: R1, R2. Not fixed: R3 (now R7).` under the header line.
+
+### Fix list
+
+After all findings are known, ask one control question (not numbered) which go to the fix list: **Important + minor (Recommended)** / **Important only** / **All** / "Other" (own list, e.g. `R1 R4`). Selected findings get `[ ]`. The others are written without a box and end with `(not selected)`, so `implementation` skips them. Log `Decision: fix list: <answer>`.
+
+The verdict is `approved` when there are no findings or none selected, otherwise `changes requested (<n> items)`, `n` = selected findings.
+
+## Log
+
+`review/log.md` in the task folder, the standard table used by every stage:
+
+```markdown
+| Date and time | Stage | Event or decision | Result |
+| --- | --- | --- | --- |
+| 2026-12-05 10:15 | review | round 1 started | scope: uncommitted, workspace: feature/01-name |
+```
+
+- Date and time as `YYYY-MM-DD HH:MM`. Stage is always `review`.
+- Create the file with the header and separator when the first row is written. Write each row right after the event.
+- Only key events, as plain rows: `task folder created`, `task description`, `round <n> started`, `docs missing`, `Decision: checks`, `check skipped`, `checks`, `clarified`, `deviation`, `verified R<n>`, `not fixed R<n>`, `findings: <n> important, <n> minor, <n> cosmetic`, `Decision: fix list`, `verdict`.
+
+## Finish
+
+End with a 3-5 line summary: scope, counts per severity, selected items, check results, verdict. Then a ready-to-paste snippet in one code block, with the task folder as the argument. Skills that are not built yet are marked `planned`.
+
+Changes requested:
+
+```text
+/ai-workflow:implementation .ai-flow/tasks/<NN-name>/review/review.md
+/ai-workflow:review .ai-flow/tasks/<NN-name>      # after the fixes, a new round
+```
+
+Approved:
+
+```text
+/ai-workflow:test <task folder>          # optional (planned)
+/ai-workflow:security <task folder>      # when needed (planned)
+/ai-workflow:commit-pr <task folder>
+```
+
+Do not start `implementation`. In worktree mode say that the review files are the worktree copies and that merging the branch is the user's job.
+
+## Never
+
+Edit code, tests or docs. Commit, merge, push, switch or create branches or worktrees. Run anything that deploys. Install tools. Write any file other than `review/review.md`, `review/log.md` and the task folder.

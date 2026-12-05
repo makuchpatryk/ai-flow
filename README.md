@@ -4,7 +4,7 @@ A workflow framework for AI coding agents. It gives a project a repeatable cycle
 
 Today it ships as a Claude Code plugin. The workflow and the files it creates do not depend on the agent.
 
-> **Status: early.** The `init`, `docs`, `biz-analysis`, `planning`, `implementation` and `commit-pr` skills exist. The rest of the flow is planned. See [docs/IDEA.md](docs/IDEA.md) (notes in Polish).
+> **Status: early.** The `init`, `docs`, `biz-analysis`, `planning`, `implementation`, `review` and `commit-pr` skills exist. The rest of the flow is planned. See [docs/IDEA.md](docs/IDEA.md) (notes in Polish).
 
 ## Work cycle
 
@@ -56,7 +56,8 @@ Commands below are the Claude Code plugin form.
 | `commit-pr` | `/ai-workflow:commit-pr` | Last stage: follows `git-rules.md`, checks the task's GitHub issue (creates it if missing), commits, pushes and opens a PR with `Closes #<n>`. Never merges | exists |
 | `planning` | `/ai-workflow:planning <analysis.md path, task folder or description>` | Technical analysis by interview: scans the repo, follows `.ai-flow/docs/`, asks numbered questions with rollback, compares an independent plan from a second model, writes `plan.md` | exists |
 | `implementation` | `/ai-workflow:implementation <file with steps, task folder or description>` | Implements `[ ]` steps one at a time from a plan, test plan, review or security report: asks workspace, checks and stop mode, logs numbered steps with rollback, follows `.ai-flow/docs/`, reports Headroom savings, never commits | exists |
-| `review`, `test`, `security` | | The work cycle stages | planned |
+| `review` | `/ai-workflow:review [task folder] [paths]` | Reviews uncommitted changes or given paths against the task and `.ai-flow/docs/`, asks when unsure, writes `review.md` with important / minor / cosmetic findings and a fix list for `implementation`. Never edits code | exists |
+| `test`, `security` | | The work cycle stages | planned |
 
 Suggested setup: run `init`, then `docs code-quality` and `docs git-rules` before the MVP, and `docs architecture` and `docs deploy` after it.
 
@@ -70,7 +71,7 @@ Suggested setup: run `init`, then `docs code-quality` and `docs git-rules` befor
 
 | Path | Content |
 | --- | --- |
-| `skills/` | Plugin skills (`init`, `docs`, `biz-analysis`, `planning`, `commit-pr`) |
+| `skills/` | Plugin skills (`init`, `docs`, `biz-analysis`, `planning`, `implementation`, `review`, `commit-pr`) |
 | `docs/` | Notes (`IDEA.md`) and workflow docs (`workflow/`) |
 | `specs/` | Specs for building the framework itself |
 | `assets/` | Reference material: example `CLAUDE.md` and earlier lean skills |
