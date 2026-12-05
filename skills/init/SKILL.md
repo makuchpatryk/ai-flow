@@ -7,22 +7,22 @@ description: Create the `.ai-flow/` skeleton in a project - `docs/`, `tasks/` an
 
 Creates the skeleton of the framework in the user's project: the `.ai-flow/` folder with `docs/`, `tasks/` and `INDEX.md`, and one pointer to `INDEX.md` in `CLAUDE.md`. The skill creates the skeleton only. It does not write the project documents (`/ai-workflow:docs` does that), no code, no commits.
 
-Invoked as `/ai-workflow:init`, no arguments. Meant to be run once per project.
+Invoked as `/ai-workflow:init`, with an optional language argument, e.g. `/ai-workflow:init polish`. Meant to be run once per project.
 
 ## Guard
 
 Before anything else, check whether `.ai-flow/INDEX.md` exists in the project root.
 
 - It exists: say the project is already initialized, write nothing and stop. Do not ask an overwrite or merge question.
-- It does not exist: go on with the language question.
+- It does not exist: go on with the language.
 
 ## Language
 
-The only question of a run is the language of the descriptive text. Ask it with one `AskUserQuestion`: 2-4 options, the language the user writes in first and marked `(Recommended)`, English among them if it is not first, and "Other" allowed for any language not listed.
+The language of the descriptive text is English by default. Do not ask which language to use.
 
-The answer applies to the descriptive text of `.ai-flow/INDEX.md` and of the `CLAUDE.md` section. File names, folder names and section headings stay in English.
+Use another language only when the user asks for it: an argument (`/ai-workflow:init polish`) or a request in the same message ("init in Polish"). The language the user writes in is not such a request.
 
-No other interview. The skill does not scan the project's code and does not ask what it could know.
+No interview at all: the skill asks no question. It does not scan the project's code and does not ask what it could know.
 
 ## Folders
 
@@ -35,7 +35,7 @@ Create two folders in the project root, each with an empty `.gitkeep` so git tra
 
 ## INDEX.md
 
-Write `.ai-flow/INDEX.md` from the fixed skeleton below. Headings, file names and link targets stay as written; the descriptive sentences and role lines are written in the language chosen in the language question (the text below is the English wording).
+Write `.ai-flow/INDEX.md` from the fixed skeleton below. Headings, file names and link targets stay as written; the descriptive sentences and role lines are written in the language from the language section (the text below is the English wording).
 
 ````markdown
 # AI Flow
@@ -70,7 +70,7 @@ Add the pointer to `CLAUDE.md` in the project root.
 - `CLAUDE.md` exists: append the section at the end. Never touch, reorder or reformat existing content.
 - `CLAUDE.md` already links `.ai-flow/INDEX.md`: add nothing.
 
-The section, with the descriptive text in the chosen language (English wording shown):
+The section, with the descriptive text in that language (English wording shown):
 
 ````markdown
 ## AI Flow
@@ -93,4 +93,4 @@ No code, no commits, no pushes, no other files.
 
 ## Closing summary
 
-After writing, print a 3-5 line summary in the chosen language: what was created, what was appended to `CLAUDE.md` (or that it was created, or that the link was already there), the language used, and the next move: `/ai-workflow:docs`.
+After writing, print a 3-5 line summary in that language: what was created, what was appended to `CLAUDE.md` (or that it was created, or that the link was already there), the language used, and the next move: `/ai-workflow:docs`.
