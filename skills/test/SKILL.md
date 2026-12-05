@@ -1,11 +1,11 @@
 ---
 name: test
-description: Test audit of code - takes the uncommitted changes, named paths or the whole repo (`repo`), checks whether the code is tested well, finds missing and weak tests, says where unit, integration and e2e tests fit, asks when unsure, and writes `tests/tests.md` with gaps ranked High, Medium and Nice to have, each with a test contract, plus a fix list that `implementation` turns into tests. Use when the user says "test", "tests", "test audit", "sprawdź testy", "braki w testach", "dodaj testy e2e", "pokrycie testami", or runs `/ai-workflow:test`. Never edits code or tests.
+description: Test audit of code - takes the uncommitted changes, named paths or the whole repo (`repo`), checks whether the code is tested well, finds missing and weak tests, says where unit, integration and e2e tests fit, asks when unsure, and writes `tests/tests.md` with gaps ranked High, Medium and Nice to have, each with a test contract, plus a fix list that `planning` turns into a fix plan. Use when the user says "test", "tests", "test audit", "sprawdź testy", "braki w testach", "dodaj testy e2e", "pokrycie testami", or runs `/ai-workflow:test`. Never edits code or tests.
 ---
 
 # test - test audit: gaps, weak tests and where integration and e2e tests fit
 
-Stage 6 of the work cycle (it replaces the old "Test adv"). The skill checks whether the code in scope is tested well. It finds code with no test (`missing`) and tests that prove little (`weak`), and says where unit, integration and e2e tests should be added. It works like `review` and `security`: it binds to a task folder, takes the workspace from the log, writes rounds, and ends with a fix list of `[ ]` items. Every item carries a test contract, so `implementation` can write the test in the return loop. The report ranks gaps High, Medium, Nice to have.
+Stage 6 of the work cycle (it replaces the old "Test adv"). The skill checks whether the code in scope is tested well. It finds code with no test (`missing`) and tests that prove little (`weak`), and says where unit, integration and e2e tests should be added. It works like `review` and `security`: it binds to a task folder, takes the workspace from the log, writes rounds, and ends with a fix list of `[ ]` items. Every item carries a test contract (the expected behavior), so `planning` can plan the test from it without the chat; `implementation` then writes it. The report ranks gaps High, Medium, Nice to have.
 
 It asks only with `AskUserQuestion`, **one question per call**, never bundled, with 2-4 concrete options and the recommended one first, marked `(Recommended)`. It never guesses and never asks what the task files, the docs or the code already answer. One pass, no second-model reviewer.
 
@@ -59,7 +59,7 @@ If `tests/tests.md` exists, ask one control question (not numbered): **New round
 
 A new round is appended to the end of the same file as `## Round <n>`. Earlier rounds are never edited. `TST<n>` numbering continues across rounds.
 
-Before new findings, verify the items that `implementation` ticked (`[x]`) in earlier rounds: read the test it wrote and decide `verified` (the test exists, follows the contract, and passes when tests were chosen to run) or `not fixed`. Log each as `verified TST<n>` or `not fixed TST<n>`. A `not fixed` item comes back as a new finding with a new number, citing the old one in `Source`.
+Before new findings, verify the items that `planning` ticked (`[x]` with `→ <fix file>`) in earlier rounds, but only when every step of that fix file that cites the item is ticked: read the test that was written and decide `verified` (the test exists, follows the contract, and passes when tests were chosen to run) or `not fixed`. Log each as `verified TST<n>` or `not fixed TST<n>`. A `not fixed` item comes back as a new finding with a new number, citing the old one in `Source`. An item whose fix steps are not all ticked is `pending`: log `pending TST<n>` and list it in the `Verified:` line, nothing else. An item marked `rejected in <fix file>` is not verified. Items still `[ ]` are open and stay as they are.
 
 ## Ground rules
 
@@ -73,7 +73,7 @@ Before new findings, verify the items that `implementation` ticked (`[x]`) in ea
 
 Read, in full, before the first finding:
 
-- the task folder files that exist: `tech-analysis/plan.md`, `biz-analysis/analysis.md`, `implementation/log.md`, earlier rounds of `tests/tests.md`;
+- the task folder files that exist: `tech-analysis/plan.md`, `tech-analysis/fix-*.md`, `biz-analysis/analysis.md`, `implementation/log.md`, earlier rounds of `tests/tests.md`;
 - **every file in `.ai-flow/docs/` that exists**: `architecture.md`, `code-quality.md`, `deploy.md`, `git-rules.md` and any other;
 - project files: `CLAUDE.md`, `README`, manifests, test config, CI workflows;
 - the files in scope and every test file that targets them (by name, by import, by directory).
@@ -206,15 +206,15 @@ Verdict: changes requested (<n> items)
 ````
 
 - Items are numbered `TST<n>` across all rounds. An empty severity group is left out. What is already well tested is credited in one short line in the area table `Result` cell (`OK, <what is right>`).
-- Each item must be enough for `implementation` to act on without the chat: file, line, what and how.
-- **Not verifiable**, **Accepted gaps** and **Not covered** are plain bullets, never `[ ]`, so `implementation` never picks them. Empty sections are left out.
-- Verification results of earlier rounds go in a line `Verified: TST1, TST2. Not fixed: TST3 (now TST7).` under the header line.
+- Each item must be enough for `planning` to plan from without the chat: file, line, what is missing and the expected behavior in the contract. How to build the test is `planning`'s decision.
+- **Not verifiable**, **Accepted gaps** and **Not covered** are plain bullets, never `[ ]`, so `planning` never picks them. Empty sections are left out.
+- Verification results of earlier rounds go in a line `Verified: TST1, TST2. Not fixed: TST3 (now TST7). Pending: TST4 (fix-tests-1.md not done).` under the header line.
 - No findings: write `No findings.` instead of `Close first` and the groups (keep `Test setup`, the tables and the other sections) and `Verdict: approved`.
 - No secret value anywhere in the file.
 
 ### The `Test:` contract
 
-The contract is what `implementation` writes the test from. Fields, as indented lines under `Test:`:
+The contract is what `planning` plans the test from. It says what must be proven, not how the test is built. Fields, as indented lines under `Test:`:
 
 - `File:` the target path and test name, in the repo's existing style.
 - `Setup:` fixtures, fakes, state.
@@ -276,7 +276,7 @@ Examples (placeholder values only):
 
 ### Fix list
 
-After all findings are known, ask one control question (not numbered) which go to the fix list: **High + Medium (Recommended)** / **High only** / **All** / "Other" (own list, e.g. `TST1 TST4`). Selected findings get `[ ]`. The others are written without a box and end with `(not selected)`, so `implementation` skips them. Log `Decision: fix list: <answer>`.
+After all findings are known, ask one control question (not numbered) which go to the fix list: **High + Medium (Recommended)** / **High only** / **All** / "Other" (own list, e.g. `TST1 TST4`). Selected findings get `[ ]`. The others are written without a box and end with `(not selected)`, so `planning` skips them. Log `Decision: fix list: <answer>`.
 
 The verdict is `approved` when there are no findings or none selected, otherwise `changes requested (<n> items)`, `n` = selected findings.
 
@@ -292,7 +292,7 @@ The verdict is `approved` when there are no findings or none selected, otherwise
 
 - Date and time as `YYYY-MM-DD HH:MM`. Stage is always `test`.
 - Create the file with the header and separator when the first row is written. Write each row right after the event.
-- Only key events, as plain rows: `task folder created`, `task description`, `round <n> started`, `docs missing`, `Decision: test framework`, `Decision: checks`, `check skipped`, `checks`, `clarified`, `deviation`, `verified TST<n>`, `not fixed TST<n>`, `findings: <n> high, <n> medium, <n> nice to have`, `Decision: fix list`, `verdict`.
+- Only key events, as plain rows: `task folder created`, `task description`, `round <n> started`, `docs missing`, `Decision: test framework`, `Decision: checks`, `check skipped`, `checks`, `clarified`, `deviation`, `verified TST<n>`, `not fixed TST<n>`, `pending TST<n>`, `findings: <n> high, <n> medium, <n> nice to have`, `Decision: fix list`, `verdict`.
 
 ## Finish
 
@@ -301,8 +301,8 @@ End with a 3-5 line summary: scope, counts per severity, where integration and e
 Changes requested:
 
 ```text
-/ai-workflow:implementation .ai-flow/tasks/<NN-name>/tests/tests.md
-/ai-workflow:test .ai-flow/tasks/<NN-name>      # after the fixes, a new round
+/ai-workflow:planning .ai-flow/tasks/<NN-name>/tests/tests.md
+/ai-workflow:test .ai-flow/tasks/<NN-name>      # after the fix plan is implemented, a new round
 ```
 
 Approved:
@@ -312,8 +312,8 @@ Approved:
 /ai-workflow:commit-pr <task folder>
 ```
 
-`implementation` writes the tests: a `TST` item is test code only. If a test needs a change in product code to pass, `implementation` stops and asks. Do not start `implementation`. In worktree mode say that the report files are the worktree copies and that merging the branch is the user's job.
+`planning` decides whether a `TST` item needs a change in product code and asks the user when it does. Do not start `planning` or `implementation`. In worktree mode say that the report files are the worktree copies and that merging the branch is the user's job.
 
 ## Never
 
-Edit code, tests, configs or docs. Write a test. Commit, merge, push, switch or create branches or worktrees. Install tools. Run device, browser or network tests. Contact hosted or live systems. Print or copy a secret. Write any file other than `tests/tests.md`, `tests/log.md` and the task folder.
+Edit code, tests, configs or docs. Write a test. Commit, merge, push, switch or create branches or worktrees. Install tools. Run device, browser or network tests. Contact hosted or live systems. Print or copy a secret. Write any file other than `tests/tests.md`, `tests/log.md` and the task folder. The only edit of a report by another skill is `planning` ticking a finding and appending its pointer.

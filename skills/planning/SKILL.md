@@ -1,23 +1,27 @@
 ---
 name: planning
-description: Technical analysis of a task by interview - takes the business analysis, scans the repo, follows `.ai-flow/docs/`, asks technical questions one at a time with a numbered log and rollback, has a second model write an independent plan, compares the two and writes `plan.md`. Use when the user says "plan", "planning", "technical analysis", "analiza techniczna", "plan the task", or runs `/ai-workflow:planning`.
+description: Technical analysis of a task by interview - takes the business analysis, scans the repo, follows `.ai-flow/docs/`, asks technical questions one at a time with a numbered log and rollback, has a second model write an independent plan, compares the two and writes `plan.md`. Also plans the fixes of `review`, `test` and `security` reports: takes their open findings (`[ ]`), asks how to fix them and writes `fix-<sources>-<n>.md`. Use when the user says "plan", "planning", "technical analysis", "analiza techniczna", "plan the task", or runs `/ai-workflow:planning`.
 ---
 
 # planning - technical analysis by interview
 
 Stage 3 of the work cycle. The skill works on the technical side only: how the repo works today, what has to be added or changed, edge cases and problems, risks, tests. It never reopens the business decisions of `analysis.md`. It follows the project's `.ai-flow/docs/` (architecture, code quality, deploy). It asks one question at a time, logs every question and answer with a number so the user can roll back, has a second model write an independent plan, compares the two with the user and saves one compact `plan.md` that `implementation` and `commit-pr` read later.
 
-The skill writes only the task folder under `.ai-flow/tasks/` (when it creates it for a description), `tech-analysis/log.md` and `tech-analysis/plan.md`. No code, no other files (never `analysis.md`), no commits, no pushes, no GitHub issue (`commit-pr` creates it).
+The skill writes only the task folder under `.ai-flow/tasks/` (when it creates it for a description), `tech-analysis/log.md`, `tech-analysis/plan.md`, `tech-analysis/fix-*.md` and, in fix mode, the tick and pointer on planned findings in the included reports. No code, no other files (never `analysis.md`), no commits, no pushes, no GitHub issue (`commit-pr` creates it).
 
-Invoked as `/ai-workflow:planning <path to analysis.md, task folder path or description>`.
+Invoked as `/ai-workflow:planning <path to analysis.md, task folder path, description, or path(s) to review/test/security reports>`.
+
+Two modes. **Plan** (default): `analysis.md` or a description in, `tech-analysis/plan.md` out. **Fix plan**: reports in, `tech-analysis/fix-<sources>-<n>.md` out (see "Fix plan from reports"). The audit skills `review`, `test` and `security` say **what** must be true after a fix; this skill is the only one that decides **how**, and `implementation` only executes the result.
 
 ## Parameter and task folder
 
 ### Parameter
 
 - **Path to `biz-analysis/analysis.md`** or **path to an existing `.ai-flow/tasks/NN-name` folder** = plan that task. From a folder the skill takes `biz-analysis/analysis.md`.
+- **Path to a report** (`review/review.md`, `tests/tests.md`, `security/security.md`), or several paths = fix plan from those reports, see "Fix plan from reports".
+- **A task folder with open findings** (a `[ ]` item in any report under it): ask one control question (not numbered) before anything else: **Fix plan from open findings (Recommended)** / **Re-plan `plan.md`**. A folder without open findings goes on as above.
 - **Plain description text** = a new task without business analysis. Create the task folder as below and plan from the description.
-- **No parameter**: list the tasks that have `biz-analysis/analysis.md`, highest number first, and ask one `AskUserQuestion`: the highest-numbered first and marked `(Recommended)`, up to three more, "Other" for a path or a description. If no task qualifies, ask one `AskUserQuestion` what the task is about and treat the answer as a description (options only if the conversation gives concrete candidates; otherwise the user answers in "Other").
+- **No parameter**: list the tasks that have `biz-analysis/analysis.md` or open findings (marked `fix plan`), highest number first, and ask one `AskUserQuestion`: the highest-numbered first and marked `(Recommended)`, up to three more, "Other" for a path or a description. If no task qualifies, ask one `AskUserQuestion` what the task is about and treat the answer as a description (options only if the conversation gives concrete candidates; otherwise the user answers in "Other").
 - **A task folder with no `analysis.md`**: if `tech-analysis/log.md` in it has a `task description` row, plan from that description. Otherwise say the task has no business analysis, point to `/ai-workflow:biz-analysis`, or ask for a description. Never guess.
 
 ### Language
@@ -40,7 +44,7 @@ For a task that has `analysis.md`, `tech-analysis/` is created when the first ro
 
 Right after the task folder is known, check whether `tech-analysis/log.md` exists in it. If it does not, go on silently.
 
-If it exists, ask one control question (not numbered):
+If it exists and the last session in it has no `plan saved` row, ask one control question (not numbered). If the last session ended with `plan saved` (a finished plan or fix plan), start a new session silently: continue the `Q` numbering after the highest number used and add the plain row `new session`. The question:
 
 - **Resume (Recommended)**: read the log, take the active Q&A (every `Q<n>` row that is not `superseded`), continue numbering from the highest `Q` number used so far plus one. Do not ask again anything already answered. Add a log row `resumed`.
 - **Restart**: mark every existing `Q<n>` row `superseded by restart` in its Result column, keep the old rows, and start a new session in the same log with numbering continuing after the highest used number. Add a log row `restarted`.
@@ -152,8 +156,8 @@ The user may write a question or `explain` in "Other". Answer in chat, then ask 
 
 ### Which questions get a number
 
-- **Numbered `Q1`, `Q2`, ... in the order asked:** the technical interview questions (every question in "Interview", challenge questions included) and the version choices after the second-model comparison.
-- **Plain rows without `Q`, outside rollback:** control questions and events: task folder, parameter choice, resume/restart/abort, docs check, repo scan confirmation, second-model choice, "write the plan?", `task folder created`, `task description`, `docs missing`, `no repo to scan`, `repo scan done, summary confirmed`, `stopped: conflict with analysis`, `resumed`, `restarted`, `second model run`, `plan saved`.
+- **Numbered `Q1`, `Q2`, ... in the order asked:** the technical interview questions (every question in "Interview", challenge questions included), the fix-or-reject question per finding in a fix plan, and the version choices after the second-model comparison.
+- **Plain rows without `Q`, outside rollback:** control questions and events: task folder, parameter choice, resume/restart/abort, docs check, repo scan confirmation, second-model choice, "write the plan?", `task folder created`, `task description`, `docs missing`, `no repo to scan`, `repo scan done, summary confirmed`, `stopped: conflict with analysis`, `resumed`, `restarted`, `new session`, `second model run`, `fix plan started`, `report ticked`, `plan saved`.
 - A re-asked question after a rollback or a clarification follows the numbering rules in "Rollback" and "Clarification".
 
 ## Rollback
@@ -167,7 +171,7 @@ When the user rolls back to `Q<n>`:
 3. Ask the question of `Q<n>` again under the **next free number** (if the highest used was `Q9`, the re-asked question is `Q10`). The interview then goes on with new numbers.
 4. If the drafts of the second model or `plan.md` already exist, they are invalid. Discard the drafts; leave an existing `plan.md` on disk until the final version replaces it. Redo the drafts after the interview closes again (see "Close gate and second model").
 
-Plain control rows are outside rollback and stay as they are.
+Plain control rows are outside rollback and stay as they are. A rollback reaches only `Q` rows of the current session (after the last `plan saved` or `new session` row).
 
 Recognise a rollback only when the wording is clearly one (`cofnij`, `zmień`, `wróć do`, `back to` plus a `Q` number). If the wording is unclear, ask one control question about what the user meant (roll back to which Q, or answer the current question with this text).
 
@@ -213,9 +217,66 @@ Compare the skill's draft with the second model's draft and its critical remarks
 
 The version choices are logged like interview questions (`Q<n>: <difference>` → chosen version).
 
+## Fix plan from reports
+
+The mode for `review/review.md`, `tests/tests.md` and `security/security.md`. The reports say **what** must be true after a fix; this skill decides **how**. Everything not named here works as for `plan.md`: docs check, repo scan with confirmation, interview with `Q<n>`, rollback, clarification, close gate, comparison, the `plan.md` skeleton. The business-analysis conflict rule applies unchanged.
+
+### Which findings
+
+- **Open findings** = every `[ ]` item in every round of the included reports. Never planned: `(not selected)` items, plain bullets (`Not verifiable`, `Accepted ...`, `Not covered`) and `[x]` items.
+- **Included reports.** Report paths in the parameter are included as given. From a task folder, ask one `multiSelect` control question (not numbered) which reports to include: only the reports that have open findings, each listed with its count of open findings; the user may pick any subset.
+- No open finding in the included reports: say so and stop.
+
+### Inputs and workspace
+
+- Read `Decision: workspace` in the task's `implementation/log.md`, no question. In worktree mode read the reports and write the fix file, the ticks and the log in the worktree copy of the task folder. No log or row: the current directory.
+- Read the included reports in full, `tech-analysis/plan.md`, earlier `tech-analysis/fix-*.md`, `biz-analysis/analysis.md`, `implementation/log.md`, `design/` and every file in `.ai-flow/docs/` that exists.
+- Language: the language of the first included report. File names, headings, `Q<n>` and finding ids stay in English.
+- Add the plain row `fix plan started: <fix file name>, sources: <report> <ids>`.
+
+### Repo scan
+
+Same as "Repo scan", narrowed to the files the findings name and their neighbours (callers, siblings, tests).
+
+### Interview
+
+- The findings are the input, not a topic to re-audit. Ask only how to fix, never whether the audit was right, except in the reject question below.
+- Mandatory areas as in "Interview", for the whole set of findings. One fix that solves several findings is one decision. An area with nothing to say is `n/a`.
+- A `TST` item: decide whether making the test pass needs a change in product code. If it does, ask one `Q<n>` before it goes into the plan.
+- **Fix or reject.** When a finding looks wrong or not worth fixing (the code is right, the cost is out of proportion), ask one numbered question: **Fix it** / **Reject** with the reason as option text or in "Other". Never reject on your own. A rejected finding is recorded, not planned.
+
+### Second model
+
+The model question gets a fourth option, **Skip**. Recommended: `Skip (Recommended)` when the plan covers 3 findings or fewer, otherwise `sonnet (Recommended)`. Skip means no second draft and no comparison: log the plain row `second model run: skipped` and write the final text from the main draft. Otherwise the drafts and the comparison work as for `plan.md`; the second model also gets the included reports and the target format below.
+
+### Fix file
+
+`tech-analysis/fix-<sources>-<n>.md`:
+
+- `<sources>` = the skill names of the included reports, in the fixed order `review`, `test`, `security`, joined with `-` (`fix-review-1.md`, `fix-review-security-2.md`).
+- `<n>` = the next free number across all `fix-*.md` of the task (one shared counter).
+- The `plan.md` skeleton (Goal, Approach, Steps, Edge cases and risks, Tests, Done when), plus:
+  - a line `Source: <report> <ids>, <report> <ids>` directly under the H1, nothing between them. The H1 is `Fix: <task title>`.
+  - every step cites the findings it fixes: `3. [ ] <step> (R3, SEC1)`. Every planned finding is cited by at least one step.
+  - a `## Rejected` section after `Done when`, only when something was rejected: `- R4 - <reason> (Q<n>)`.
+- Steps fix only what the findings name. Tests that the fix needs are steps next to the code.
+
+### Ticking the reports
+
+After the fix file is saved, edit each included report, nothing else in it:
+
+- a planned finding: `[ ]` -> `[x]` and ` -> <fix file name>` appended to its first line,
+- a rejected finding: `[ ]` -> `[x]` and ` -> rejected in <fix file name>: <reason>` appended to its first line.
+
+Add one plain row per report: `report ticked: <report> <ids>`. The audit skills verify `[x]` items in their next round once the fix steps are ticked.
+
+### Closing
+
+End as in "Closing", with the snippet `/ai-workflow:implementation .ai-flow/tasks/<NN-name>/tech-analysis/fix-<sources>-<n>.md`, and the audit skills of the sources for a new round after it.
+
 ## Output
 
-Write `tech-analysis/plan.md` from the final merged version. It is compact and concrete, in this order and with these headings:
+Write `tech-analysis/plan.md` (in a fix plan the fix file, see "Fix plan from reports") from the final merged version. It is compact and concrete, in this order and with these headings:
 
 ````markdown
 # <task title>
@@ -268,4 +329,4 @@ Do not start implementing.
 
 ### Writes
 
-The skill writes only the task folder under `.ai-flow/tasks/` (when created for a description), `tech-analysis/log.md` and `tech-analysis/plan.md`. No code, no other files, no commits, no pushes, no issue.
+The skill writes only the task folder under `.ai-flow/tasks/` (when created for a description), `tech-analysis/log.md`, `tech-analysis/plan.md`, `tech-analysis/fix-*.md` and the tick and pointer on planned findings in the included reports. No code, no other files, no commits, no pushes, no issue.

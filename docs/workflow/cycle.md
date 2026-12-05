@@ -1,6 +1,6 @@
 # Work cycle
 
-Every new item starts with business analysis. Mocks, tests and security are optional. Review, tests and security can send work back to implementation.
+Every new item starts with business analysis. Mocks, tests and security are optional. Review, tests and security send findings back to technical analysis (`planning`), which writes a fix plan that `implementation` executes.
 
 ```mermaid
 flowchart TD
@@ -10,15 +10,15 @@ flowchart TD
     C -->|"mocks in tasks/NN/design/"| D["3. Technical analysis<br/>skill: planning"]
     D -->|tech spec| E["4. Implementation<br/>skill: implementation"]
     E -->|code + implementation/log.md| F["5. Review<br/>skill: review"]
-    F -->|comments| E
+    F -->|"findings"| D
     F -->|accepted| G{"Tests needed?"}
     G -->|yes| H["6. Tests<br/>skill: test"]
     G -->|no| S{"Security needed?"}
-    H -->|failures| E
+    H -->|"gaps"| D
     H -->|ok| S
     S -->|yes| SE["7. Security<br/>skill: security"]
     S -->|no| I
-    SE -->|findings| E
+    SE -->|"findings"| D
     SE -->|ok| I["8. Commits and PR<br/>skill: commit-pr"]
 
     classDef optional stroke-dasharray: 5 5

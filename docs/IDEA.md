@@ -14,7 +14,7 @@ Każda nowa rzecz zaczyna się od analizy biznesowej. Schematy flow: [cykl pracy
 | --- | --- | --- |
 | 1. Analiza biznesowa | Start każdej nowej rzeczy | `biz-analysis/analysis.md` |
 | 2. Mocki (opcjonalnie) | Wizualny projekt, np. w Claude Design | `design/` |
-| 3. Analiza techniczna | Dopasowanie do istniejącego PRD | `tech-analysis/plan.md` |
+| 3. Analiza techniczna | Dopasowanie do istniejącego PRD; plan poprawek z raportów review/test/security | `tech-analysis/plan.md`, `tech-analysis/fix-*.md` |
 | 4. Implementacja | Realizacja planu krok po kroku | Kod, `implementation/log.md` |
 | 5. Review | Weryfikacja zmian | `review/review.md` |
 | 6. Test (opcjonalnie) | Audyt testów: braki, słabe testy, miejsca na integration i e2e | `tests/tests.md` |
@@ -23,7 +23,7 @@ Każda nowa rzecz zaczyna się od analizy biznesowej. Schematy flow: [cykl pracy
 
 ## Jak z tym pracować
 
-Każdy etap prowadzi do następnego. Wszystko trafia do folderu zadania `.ai-flow/tasks/NN-nazwa-zadania/`, a każdy etap ma w nim własny folder z plikiem głównym i `log.md`. Układ: [workflow/files.md](workflow/files.md).
+Każdy etap prowadzi do następnego. Pętla zwrotna idzie przez planowanie: review, test i security mówią, **co** ma być prawdą po poprawce, `planning` ustala, **jak** to zrobić, a `implementation` tylko wykonuje plan. Wszystko trafia do folderu zadania `.ai-flow/tasks/NN-nazwa-zadania/`, a każdy etap ma w nim własny folder z plikiem głównym i `log.md`. Układ: [workflow/files.md](workflow/files.md).
 
 **Zasada pytań:** Claude pyta narzędziem `AskUserQuestion`, zawsze po jednym pytaniu. Nie łączy kilku pytań w jedno wywołanie.
 
@@ -44,7 +44,7 @@ Każdy etap prowadzi do następnego. Wszystko trafia do folderu zadania `.ai-flo
 
 Etap realizuje skill `planning` (`/ai-workflow:planning`). Zajmuje się tylko stroną techniczną i nie otwiera od nowa decyzji biznesowych z analizy.
 
-1. Parametr: ścieżka do `analysis.md`, folder zadania albo sam opis (zadanie bez analizy biznesowej).
+1. Parametr: ścieżka do `analysis.md`, folder zadania albo sam opis (zadanie bez analizy biznesowej). Tryb poprawek: ścieżka (lub kilka) do raportu `review/review.md`, `tests/tests.md`, `security/security.md` albo folder zadania z otwartymi uwagami (`[ ]`); wtedy pierwsze pytanie to plan poprawek czy ponowny plan, a potem które raporty włączyć.
 2. Claude czyta analizę biznesową, `design/` i dokumenty z `.ai-flow/docs/` (architecture, code-quality, deploy). Brak dokumentów: ostrzeżenie i jedno pytanie, czy iść dalej.
 3. Skan repo: Claude czyta kod i streszcza technicznie, jak repo działa dziś i czego dotyka zadanie. Użytkownik potwierdza lub poprawia.
 4. Claude zadaje pytania techniczne, jedno za drugim, każde z numerem `Q<n>` w `tech-analysis/log.md` i z cofaniem jak w analizie biznesowej. Obszary: podejście i dopasowanie do repo i docs, zmiany (moduły, dane, kontrakty, deploy), edge cases i problemy, ryzyka i trade-offy, testy.
@@ -53,16 +53,25 @@ Etap realizuje skill `planning` (`/ai-workflow:planning`). Zajmuje się tylko st
 7. Zapisuje plan w `tech-analysis/plan.md` (Goal, Approach, Steps, Edge cases and risks, Tests, Done when), a zdarzenia w `tech-analysis/log.md` obok.
 8. Na koniec daje gotowy snippet do uruchomienia implementacji.
 
+**Plan poprawek z raportów.** Ten sam skill, ten sam przebieg (skan repo zawężony do plików z uwag, pytania `Q<n>`, cofanie, bramka, porównanie). Różnice:
+
+- Planowane są tylko otwarte uwagi `[ ]`. Uwagi `(not selected)`, listy `Not verifiable` i `[x]` są pomijane.
+- Raporty mówią, co ma być prawdą (`Expected:`), a planning ustala jak. Uwagę, która wygląda na błędną albo niewartą poprawki, planning odrzuca tylko po pytaniu `Q<n>` (**Fix it** / **Reject**), nigdy sam.
+- Drugi model jest opcjonalny: pytanie o model ma opcję `Skip`, polecaną przy 3 uwagach lub mniej.
+- Wynik: `tech-analysis/fix-<źródła>-<n>.md` (źródła w kolejności review, test, security, np. `fix-review-security-2.md`; `<n>` to wspólny licznik w zadaniu). Plan ma linię `Source:` pod tytułem, kroki cytują uwagi (`(R3, SEC1)`) i sekcję `Rejected`.
+- Po zapisaniu planning zmienia zaplanowane uwagi w raportach na `[x]` z ` -> fix-review-1.md` (odrzucone: `-> rejected in ...: <powód>`). Workspace bierze z `implementation/log.md`.
+- Snippet na koniec: `/ai-workflow:implementation <task>/tech-analysis/fix-<źródła>-<n>.md`.
+
 ### 4. Implementacja
 
 Etap realizuje skill `implementation` (`/ai-workflow:implementation`).
 
-1. Parametr: plik z krokami `[ ]` (`tech-analysis/plan.md`, a w pętli zwrotnej `review/review.md`, `tests/tests.md`, `security/security.md`), folder zadania albo sam opis (wtedy skill proponuje listę kroków do potwierdzenia).
+1. Parametr: plan z krokami `[ ]` (`tech-analysis/plan.md` albo plan poprawek `tech-analysis/fix-*.md`), folder zadania albo sam opis (wykonywany jako jeden krok, bez listy kroków; gdy opis jest za duży, pytanie: najpierw `planning` czy jeden krok). Raport review/test/security skill odrzuca i wskazuje `/ai-workflow:planning <raport>`.
 2. Claude czyta cały folder `.ai-flow/docs/` (architecture, code-quality, deploy, git-rules) i traktuje go jako wiążący. Krok sprzeczny z regułą docs: stop i pytanie.
 3. Pytania na starcie, po jednym: gdzie pracować (feature branch, worktree, bieżący branch; nazwy z `git-rules.md`), jak często się zatrzymywać (tylko gdy coś wypłynie albo po każdym kroku), które checki uruchamiać (testy, lint, typy) i kiedy (po każdym kroku w zakresie kroku albo raz na końcu).
 4. Krok po kroku: każdy krok to `S<n>` w `implementation/log.md` z plikami i snapshotem (`git stash create`). Po kroku Claude odznacza go w pliku źródłowym, krótko podsumowuje i w trybie "po każdym kroku" pyta, czy iść dalej.
 5. Cofanie: `cofnij do S<n>` przywraca pliki późniejszych kroków ze snapshotu, odznacza je i oznacza ich wpisy jako `superseded by rollback to S<n>`. Skill nie commituje.
-6. Na końcu: podsumowanie, raport Headroom (tokeny i szacowane oszczędności, jeśli narzędzie jest dostępne) i snippety do `review`, `test`, `security` i `commit-pr`.
+6. Na końcu: podsumowanie, raport Headroom (tokeny i szacowane oszczędności, jeśli narzędzie jest dostępne) i snippety do `review`, `test`, `security` i `commit-pr`. Po planie poprawek: nowa runda skilli z linii `Source:`, potem `commit-pr`.
 
 ### 5. Review
 
@@ -71,9 +80,9 @@ Etap realizuje skill `review` (`/ai-workflow:review`).
 1. Parametr: folder zadania, ścieżki (plik lub folder czytany w całości) i/lub słowo `repo`. Domyślnie zakres to niezacommitowane zmiany, ścieżki go zawężają, `repo` obejmuje całe repo. Bez folderu zadania jedno pytanie, do którego zadania należy review (lub nowe zadanie). Workspace bierze z `Decision: workspace` w `implementation/log.md`, bez pytania.
 2. Claude czyta zadanie (`plan.md`, `analysis.md`, `implementation/log.md`) i cały `.ai-flow/docs/`, potem pyta, które checki uruchomić (testy, lint, typy). Błąd checka jest uwagą.
 3. Sprawdza zgodność z zadaniem, architekturę, jakość kodu, deploy i inne reguły docs. Gdy nie jest pewny, pyta narzędziem `AskUserQuestion`, po jednym pytaniu na wątpliwość.
-4. Uwagi w `review/review.md` dzielą się na ważne, mniej ważne i kosmetyczne. Każda to `R<n>` ze źródłem, problemem, dowodem (kod), poprawką i ryzykiem. Na końcu pytanie, które uwagi trafiają na listę poprawek (`[ ]`).
-5. Kolejny przebieg dopisuje `## Round <n>` do tego samego pliku i sprawdza odhaczone uwagi (`verified` / `not fixed`). Zdarzenia trafiają do `review/log.md`.
-6. Uwagi wracają do etapu 4: snippet `/ai-workflow:implementation <task>/review/review.md`. Review nie zmienia kodu.
+4. Uwagi w `review/review.md` dzielą się na ważne, mniej ważne i kosmetyczne. Każda to `R<n>` ze źródłem, problemem, dowodem (kod), oczekiwanym stanem (`Expected:`, bez snippetu i bez wyboru rozwiązania) i ryzykiem. Na końcu pytanie, które uwagi trafiają na listę poprawek (`[ ]`).
+5. Kolejny przebieg dopisuje `## Round <n>` do tego samego pliku. Sprawdza uwagi odhaczone przez `planning` (`[x]` z `-> <plik fix>`), ale tylko gdy wszystkie kroki tego planu, które je cytują, są odhaczone (`verified` / `not fixed`); pozostałe są `pending`, odrzucone pomija. Zdarzenia trafiają do `review/log.md`.
+6. Uwagi wracają do etapu 3: snippet `/ai-workflow:planning <task>/review/review.md`. Review nie zmienia kodu.
 
 ### 6. Test (opcjonalnie)
 
@@ -83,8 +92,8 @@ Etap realizuje skill `test` (`/ai-workflow:test`) i zastępuje dawny "Test adv".
 2. Claude czyta zadanie, cały `.ai-flow/docs/`, manifesty, konfigurację testów, CI oraz pliki w zakresie z testami, które je dotyczą. Opisuje blok `Test setup` (frameworki, gdzie leżą testy, jak je uruchomić, jakie typy testów już są). Typ testów zabroniony lub odroczony w docs nie jest proponowany. Brak frameworka testów: jedno pytanie, jaki założyć, nic nie jest instalowane.
 3. Jedno pytanie o checki (multiSelect): uruchomienie istniejących testów (tylko komenda z docs lub repo) i pokrycie (tylko gdy narzędzie jest już zainstalowane). Pokrycie jest dowodem, nie celem. Testy integracyjne i e2e wymagające urządzenia, przeglądarki lub sieci nie są uruchamiane.
 4. Obszary: logika biznesowa, ścieżki błędów i skrajne, kontrakty i API, dane i persystencja, integracje, przepływy użytkownika, regresje, jakość istniejących testów. Każda uwaga ma rodzaj (`missing` lub `weak`) i typ (unit, integration, e2e, zawsze najtańszy, który może zawieść z prawdziwego powodu).
-5. Uwagi w `tests/tests.md` dzielą się na High, Medium i Nice to have. Każda to `TST<n>` z obszarem, rodzajem, typem, źródłem, luką, dowodem (kod) i ryzykiem oraz kontraktem testu: plik docelowy, setup, kroki i dokładne oczekiwane wartości z kodu (czego nie widać, o to pyta). Raport ma tabelę `Type map` pokazującą, gdzie dodać testy integracyjne i e2e. Na końcu pytanie, które uwagi trafiają na listę poprawek (`[ ]`).
-6. Kolejny przebieg dopisuje `## Round <n>` i sprawdza odhaczone uwagi. Zdarzenia trafiają do `tests/log.md`. Uwagi wracają do etapu 4: snippet `/ai-workflow:implementation <task>/tests/tests.md`; `implementation` pisze same testy, a gdy test wymaga zmiany kodu produktu, zatrzymuje się i pyta. Test nie zmienia kodu ani testów.
+5. Uwagi w `tests/tests.md` dzielą się na High, Medium i Nice to have. Każda to `TST<n>` z obszarem, rodzajem, typem, źródłem, luką, dowodem (kod) i ryzykiem oraz kontraktem testu (oczekiwane zachowanie, nie sposób budowy testu): plik docelowy, setup, kroki i dokładne oczekiwane wartości z kodu (czego nie widać, o to pyta). Raport ma tabelę `Type map` pokazującą, gdzie dodać testy integracyjne i e2e. Na końcu pytanie, które uwagi trafiają na listę poprawek (`[ ]`).
+6. Kolejny przebieg dopisuje `## Round <n>` i sprawdza uwagi odhaczone przez `planning`, gdy kroki ich planu są odhaczone (reszta `pending`). Zdarzenia trafiają do `tests/log.md`. Uwagi wracają do etapu 3: snippet `/ai-workflow:planning <task>/tests/tests.md`; `planning` ustala, jak pisać testy, i pyta, gdy test wymaga zmiany kodu produktu. Test nie zmienia kodu ani testów.
 
 ### 7. Security (w razie potrzeby)
 
@@ -94,8 +103,8 @@ Etap realizuje skill `security` (`/ai-workflow:security`).
 2. Claude czyta zadanie, cały `.ai-flow/docs/` oraz pliki stacku (manifesty, env example, Dockerfile, CI, konfig frameworka), opisuje stack i powierzchnię ataku, a obszary, których projekt nie dotyczy, oznacza `N/A`.
 3. Obszary: sekrety i env, wycieki danych, auth i sesje, autoryzacja, walidacja i injection, frontend, backend i API, transport i kryptografia, aplikacje klienckie, infrastruktura, supply chain i CI/CD, logi i reakcja na incydenty, logika biznesowa i nadużycia, zaakceptowane ryzyko. Kod jest tylko czytany, nic nie jest uruchamiane na żywych systemach i żaden sekret nie trafia do raportu.
 4. Pytanie o skanery, wyłącznie już zainstalowane (audyt zależności przez sieć, skan sekretów, analiza statyczna, skan kontenerów i IaC), i o testy z testami guard. Trafienie skanera jest uwagą dopiero po potwierdzeniu w kodzie.
-5. Uwagi w `security/security.md` dzielą się na High, Medium i Nice to have. Każda to `SEC<n>` z obszarem, atakującym, źródłem, problemem, dowodem (sekrety zamaskowane), opisem exploita, poprawką i ryzykiem. Czego nie widać z repo, trafia na listę „Not verifiable”. Na końcu pytanie, które uwagi trafiają na listę poprawek (`[ ]`).
-6. Kolejny przebieg dopisuje `## Round <n>` i sprawdza odhaczone uwagi. Zdarzenia trafiają do `security/log.md`. Uwagi wracają do etapu 4: snippet `/ai-workflow:implementation <task>/security/security.md`. Security nie zmienia kodu.
+5. Uwagi w `security/security.md` dzielą się na High, Medium i Nice to have. Każda to `SEC<n>` z obszarem, atakującym, źródłem, problemem, dowodem (sekrety zamaskowane), opisem exploita, oczekiwanym stanem (`Expected:`) i ryzykiem. Czego nie widać z repo, trafia na listę „Not verifiable”. Na końcu pytanie, które uwagi trafiają na listę poprawek (`[ ]`).
+6. Kolejny przebieg dopisuje `## Round <n>` i sprawdza uwagi odhaczone przez `planning`, gdy kroki ich planu są odhaczone (reszta `pending`). Zdarzenia trafiają do `security/log.md`. Uwagi wracają do etapu 3: snippet `/ai-workflow:planning <task>/security/security.md`. Security nie zmienia kodu.
 
 ### 8. Commity i PR
 
