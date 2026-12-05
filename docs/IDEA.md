@@ -182,7 +182,7 @@ MCP nie jest potrzebne na start. Przyda się do łączenia z zewnętrznymi syste
 
 ## Folder libs
 
-`libs/` w root repo ma zawierać instrukcje, jak podłączyć przydatne narzędzia. Folder jest jeszcze pusty.
+`libs/` w root repo ma zawierać instrukcje, jak podłączyć przydatne narzędzia. Stan dziś: wszystkie pliki z tabeli istnieją.
 
 | Plik | Do czego służy narzędzie |
 | --- | --- |

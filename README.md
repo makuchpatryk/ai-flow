@@ -48,6 +48,16 @@ More diagrams: [work cycle](docs/workflow/cycle.md), [project setup](docs/workfl
 
 The agent's instruction file (`CLAUDE.md` in Claude Code) only points to `.ai-flow/INDEX.md`.
 
+## Install
+
+In Claude Code, inside your project:
+
+```text
+/plugin install ai-workflow --marketplace makuchpatryk/ai-flow
+```
+
+Then run `/ai-workflow:init` to create `.ai-flow/` in the project.
+
 ## Skills
 
 Commands below are the Claude Code plugin form.
@@ -79,5 +89,4 @@ Suggested setup: run `init`, then `docs code-quality` and `docs git-rules` befor
 | `skills/` | Plugin skills (`init`, `docs`, `biz-analysis`, `planning`, `implementation`, `review`, `test`, `security`, `commit-pr`) |
 | `docs/` | Notes (`IDEA.md`) and workflow docs (`workflow/`) |
 | `specs/` | Specs for building the framework itself |
-| `assets/` | Reference material: example `CLAUDE.md` and earlier lean skills |
-| `libs/` | Instructions for connecting helper tools (planned) |
+| `libs/` | Instructions for connecting helper tools: Headroom, Jev router, Caveman, Graphify |
