@@ -1,11 +1,11 @@
 ---
 name: implementation
-description: Implement checkbox steps one at a time - from a technical plan, a test plan, review comments, a security report, a task folder or a plain description. Asks where to work, which checks to run and how often to stop, logs every step with a rollback point in `implementation/log.md`, follows `.ai-flow/docs/`, ends with a summary, a Headroom savings report and snippets for the next stages. Use when the user says "implement", "implementation", "implementacja", "start coding", "zaimplementuj", or runs `/ai-workflow:implementation`. Never commits, merges or pushes.
+description: Implement checkbox steps one at a time - from a technical plan (`plan.md` or a fix plan `fix-*.md`), a task folder or a plain description done as one step. Asks where to work, which checks to run and how often to stop, logs every step with a rollback point in `implementation/log.md`, follows `.ai-flow/docs/`, ends with a summary, a Headroom savings report and snippets for the next stages. Use when the user says "implement", "implementation", "implementacja", "start coding", "zaimplementuj", or runs `/ai-workflow:implementation`. Never commits, merges or pushes.
 ---
 
 # implementation - steps to code, with a rollback log
 
-Stage 4 of the work cycle. The skill turns a list of `[ ]` steps into code, one step at a time. The list comes from `tech-analysis/plan.md`, a test plan, review comments, a security report, any markdown file with checkbox items, or a plain description. The skill follows the project's `.ai-flow/docs/`, asks where to work, which checks to run and how often to stop, ticks each step in its source, writes a numbered row per step to `implementation/log.md` so the user can roll back to any step, and ends with a summary, a Headroom savings report and snippets for the next stages.
+Stage 4 of the work cycle. The skill turns a list of `[ ]` steps into code, one step at a time. The list comes from a plan written by `planning`: `tech-analysis/plan.md` or a fix plan `tech-analysis/fix-*.md`. A plain description is done as one step. The skill never plans: findings of `review`, `test` and `security` reach it only through a fix plan. The skill follows the project's `.ai-flow/docs/`, asks where to work, which checks to run and how often to stop, ticks each step in its source, writes a numbered row per step to `implementation/log.md` so the user can roll back to any step, and ends with a summary, a Headroom savings report and snippets for the next stages.
 
 It asks only with `AskUserQuestion`, **one question per call**, never bundled, with 2-4 concrete options and the recommended one first, marked `(Recommended)`. It never guesses and never asks what the source file, the docs or the repo already answer.
 
@@ -17,11 +17,12 @@ Invoked as `/ai-workflow:implementation <path to a file with checkboxes, task fo
 
 ### Parameter
 
-- **Path to a markdown file with `[ ]` items** inside `.ai-flow/tasks/NN-name/` (`tech-analysis/plan.md`, `tests/tests.md`, `review/review.md`, `security/security.md`, or any other file with checkbox items) = implement the unticked items of that file. It is the **source**. Items are numbered or bulleted `[ ]` lines.
-- **Path to a task folder** = list the source files above that exist and have unticked items, and ask one control question (not numbered) which one to implement. A file from a later stage (`review.md`, `tests.md`, `security.md`) with unticked items goes first and is marked `(Recommended)`, because it is the return loop; otherwise `tech-analysis/plan.md` is first. "Other" for a path.
-- **Plain description** = ad hoc work. Create the task folder as below and plan the steps as in "Steps from a description".
-- **No parameter**: list task folders that have a source file with unticked items, highest number first, the first marked `(Recommended)`, up to three more, "Other" for a path or a description. If none qualifies, ask one `AskUserQuestion` what to build and treat the answer as a description.
-- **A source file with no unticked items**: say so and stop.
+- **Path to a plan** inside `.ai-flow/tasks/NN-name/tech-analysis/` (`plan.md` or `fix-<sources>-<n>.md`) = implement the unticked steps of that file. It is the **source**. Steps are numbered `[ ]` lines.
+- **Path to a report** (`review/review.md`, `tests/tests.md`, `security/security.md`) or to any other file = refuse: say that findings are planned first and print `/ai-workflow:planning <that path>`, then stop. This skill does not decide how to fix.
+- **Path to a task folder** = list the plan files that exist and have unticked steps, and ask one control question (not numbered) which one to implement. The newest `fix-*.md` (highest `<n>`) with unticked steps goes first and is marked `(Recommended)`, then `plan.md`. "Other" for a path. If no plan has unticked steps but a report has open `[ ]` findings, say so and print `/ai-workflow:planning <task folder>`, then stop.
+- **Plain description** = one step, see "Description is one step".
+- **No parameter**: list task folders that have a plan with unticked steps, highest number first, the first marked `(Recommended)`, up to three more, "Other" for a path or a description. If none qualifies, ask one `AskUserQuestion` what to build and treat the answer as a description.
+- **A plan with no unticked steps**: say so and stop.
 - **A path that does not exist**: say so and stop. Never fall back to a guess.
 
 ### Language
@@ -38,9 +39,9 @@ Only for a description. If the repo has no `.ai-flow/`, say so and point to `/ai
 
 Create `.ai-flow/tasks/<NN-name>/implementation/`. Do not touch `INDEX.md`. The first plain row of `implementation/log.md` is `task folder created` (Result = the path), then `task description` (Result = the description, verbatim). The log is the only place the description is kept, so a resume can read it.
 
-### Steps from a description
+### Description is one step
 
-Propose 2-8 atomic steps (files and what goes in them), ordered so dependencies come first. Show them and ask one control question: **Use these steps (Recommended)** / **Change** (a correction typed in "Other"; show the list again and ask again). Write the accepted list as plain rows `step list: <n>. <step>` (one per step). For a description, steps are ticked in the log only (there is no source file). Do not start before the list is confirmed.
+The description is not turned into a list of steps. It is done as one step: after the plain row `task description`, `S1 started: <description>`, and it is ticked in the log only (there is no source file). If the description clearly needs several steps or has open decisions, ask one control question first: **Plan it first (Recommended)** (print `/ai-workflow:planning <description>` and stop) / **Do it as one step**.
 
 ## Inputs and docs
 
@@ -48,8 +49,8 @@ Propose 2-8 atomic steps (files and what goes in them), ordered so dependencies 
 
 Read, before the first edit:
 
-- the source file (or the confirmed description),
-- the rest of the task folder as context: `biz-analysis/analysis.md` and `tech-analysis/plan.md` when they exist,
+- the source plan (or the description),
+- the rest of the task folder as context: `biz-analysis/analysis.md`, `tech-analysis/plan.md` and, for a fix plan, the reports named in its `Source:` line, when they exist,
 - **every file in `.ai-flow/docs/` that exists**, in full: `architecture.md`, `code-quality.md`, `deploy.md`, `git-rules.md` and any other,
 - the code the steps touch.
 
@@ -155,9 +156,9 @@ A step that is a production action (hosted deploy, secrets, migration on a live 
 
 - Date and time as `YYYY-MM-DD HH:MM`. Stage is always `implementation`.
 - Create the file with the header and separator when the first row is written. Write each row right after the event, so an interrupted run can resume.
-- The log is cumulative across sessions and rounds. A review, tests or security round continues the numbering after the highest `S<n>` used.
+- The log is cumulative across sessions and rounds. A later plan (for example a fix plan) continues the numbering after the highest `S<n>` used.
 - **Numbered `S<n>` rows:** `started`, `done`, `blocked`, `stopped`, `skipped`.
-- **Plain rows, outside rollback:** the task folder and parameter choices, `task description`, `step list`, `Decision: ...`, `docs missing`, `git-rules missing, defaults used`, `deviation`, `check skipped`, `resumed`, `headroom`, `finished`.
+- **Plain rows, outside rollback:** the task folder and parameter choices, `task description`, `Decision: ...`, `docs missing`, `git-rules missing, defaults used`, `deviation`, `check skipped`, `resumed`, `headroom`, `finished`.
 - In worktree mode the log lives in the worktree copy of the task folder.
 
 ### Rollback
@@ -203,7 +204,9 @@ After the last step, or when the run stopped:
 
    Use the tool's numbers as printed, never estimates. The sum is the only number the skill computes. If the baseline or the tool is missing: `Headroom: unavailable (<reason>)`. This is a report only: never call `headroom_compress` or `headroom_retrieve` for it. Add the plain row `headroom` to the log with the same numbers.
 4. **Log.** Add the plain row `finished` with steps done and left.
-5. **Next steps**, as ready-to-paste snippets in one code block, with the task folder as the argument. Skills that are not built yet are marked `planned`:
+5. **Next steps**, as ready-to-paste snippets in one code block, with the task folder as the argument.
+
+   After `plan.md` or a description:
 
    ```text
    /ai-workflow:review <task folder>
@@ -211,5 +214,7 @@ After the last step, or when the run stopped:
    /ai-workflow:security <task folder>      # when needed
    /ai-workflow:commit-pr <task folder>
    ```
+
+   After a fix plan `fix-*.md`: a new round of the audit skills named in its `Source:` line (`review`, `test`, `security`), then `commit-pr`.
 
    If steps are left or the run stopped, print only the resume snippet `/ai-workflow:implementation <source file>`. In worktree mode say that the ticked files are the worktree copies and that merging the branch is the user's job.

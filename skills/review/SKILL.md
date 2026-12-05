@@ -1,11 +1,11 @@
 ---
 name: review
-description: Review code changes against the task and the project's `.ai-flow/docs/` - takes the uncommitted changes, the files and folders the user names, or the whole repo (`repo`), checks task fit, architecture, code quality and deploy rules, asks when unsure, and writes `review/review.md` with findings split into important, minor and cosmetic plus a fix list that `implementation` can tick off. Use when the user says "review", "code review", "przejrzyj kod", "sprawdź zmiany", or runs `/ai-workflow:review`. Never edits code.
+description: Review code changes against the task and the project's `.ai-flow/docs/` - takes the uncommitted changes, the files and folders the user names, or the whole repo (`repo`), checks task fit, architecture, code quality and deploy rules, asks when unsure, and writes `review/review.md` with findings split into important, minor and cosmetic plus a fix list that `planning` turns into a fix plan. Use when the user says "review", "code review", "przejrzyj kod", "sprawdź zmiany", or runs `/ai-workflow:review`. Never edits code.
 ---
 
 # review - code review against the task and the docs
 
-Stage 5 of the work cycle. The skill reviews code changes against what the task was supposed to do (`tech-analysis/plan.md`, `biz-analysis/analysis.md`) and against the project's `.ai-flow/docs/` (architecture, code quality, deploy and the rest). It writes a precise report to `review/review.md`, with findings split into important, minor and cosmetic, and a fix list of `[ ]` items that `implementation` fixes in the return loop.
+Stage 5 of the work cycle. The skill reviews code changes against what the task was supposed to do (`tech-analysis/plan.md`, `biz-analysis/analysis.md`) and against the project's `.ai-flow/docs/` (architecture, code quality, deploy and the rest). It writes a precise report to `review/review.md`, with findings split into important, minor and cosmetic, and a fix list of `[ ]` items. The report says **what** must be true after the fix (`Expected:`); `planning` decides **how** and writes the fix plan, `implementation` executes it.
 
 It asks only with `AskUserQuestion`, **one question per call**, never bundled, with 2-4 concrete options and the recommended one first, marked `(Recommended)`. It never guesses and never asks what the task files, the docs or the code already answer. One pass, no second-model reviewer.
 
@@ -57,13 +57,13 @@ If `review/review.md` exists, ask one control question (not numbered): **New rou
 
 A new round is appended to the end of the same file as `## Round <n>`. Earlier rounds are never edited. `R<n>` numbering continues across rounds.
 
-Before new findings, verify the items that `implementation` ticked (`[x]`) in earlier rounds: read the code they point to and decide `verified` or `not fixed`. Log each as `verified R<n>` or `not fixed R<n>`. A `not fixed` item comes back as a new finding with a new number, citing the old one in `Source`.
+Before new findings, verify the items that `planning` ticked (`[x]` with `→ <fix file>`) in earlier rounds, but only when every step of that fix file that cites the item is ticked: read the code they point to and decide `verified` or `not fixed`. Log each as `verified R<n>` or `not fixed R<n>`. A `not fixed` item comes back as a new finding with a new number, citing the old one in `Source`. An item whose fix steps are not all ticked is `pending`: log `pending R<n>` and list it in the `Verified:` line, nothing else. An item marked `rejected in <fix file>` is not verified. Items still `[ ]` are open and stay as they are.
 
 ## Inputs and docs
 
 Read, in full, before the first finding:
 
-- the task folder: `tech-analysis/plan.md` (Goal, Approach, Steps, Done when), `biz-analysis/analysis.md`, `implementation/log.md` (steps, deviations, changed files), earlier rounds of `review/review.md`, whichever exist;
+- the task folder: `tech-analysis/plan.md` (Goal, Approach, Steps, Done when), `tech-analysis/fix-*.md`, `biz-analysis/analysis.md`, `implementation/log.md` (steps, deviations, changed files), earlier rounds of `review/review.md`, whichever exist;
 - **every file in `.ai-flow/docs/` that exists**: `architecture.md`, `code-quality.md`, `deploy.md`, `git-rules.md` and any other;
 - the files in scope and the neighbouring code they use (callers, siblings, tests).
 
@@ -87,7 +87,7 @@ Run each chosen check once, in the foreground, from the workspace. Never invent 
 
 Every finding cites its source.
 
-- **Task fit**: every step of `plan.md` is done as written; `Approach` decisions are followed; each `Done when` item is met; nothing outside the plan was added; `deviation` rows in the logs are justified; decisions of `analysis.md` hold.
+- **Task fit**: every step of `plan.md` and of the `fix-*.md` plans is done as written; `Approach` decisions are followed; each `Done when` item is met; nothing outside the plan was added; `deviation` rows in the logs are justified; decisions of `analysis.md` hold.
 - **Architecture** (`architecture.md`): placement of code, layers, dependency rules, module boundaries, decisions.
 - **Code quality** (`code-quality.md`): correctness and bugs, edge cases, error handling, single sources of truth, duplication, naming, tests written with the code, cleanup.
 - **Deploy** (`deploy.md`): config, env and secrets, migrations, rollout, backward compatibility.
@@ -122,7 +122,7 @@ Reviewed <YYYY-MM-DD HH:MM> — scope: <task / paths / repo> — workspace: <bra
   - Source: <plan step, Done when item, docs file and section, or check>
   - Issue: <what is wrong>
   - Evidence: `<the exact code>`
-  - Fix: <what to change, a short snippet when useful>
+  - Expected: <the target state: what must be true after the fix, with no snippet and no chosen solution>
   - Why: <risk if ignored>
 
 ### Minor
@@ -135,12 +135,12 @@ Verdict: changes requested (<n> items)
 ````
 
 - Items are numbered `R<n>` across all rounds. An empty group is left out. No findings: write `No findings.` instead of the groups and `Verdict: approved`.
-- Each item must be enough for `implementation` to act on without the chat: file, line, what and how.
-- Verification results of earlier rounds go in a line `Verified: R1, R2. Not fixed: R3 (now R7).` under the header line.
+- Each item must be enough for `planning` to plan from without the chat: file, line, what is wrong and what must be true after the fix. How to fix it is `planning`'s decision.
+- Verification results of earlier rounds go in a line `Verified: R1, R2. Not fixed: R3 (now R7). Pending: R4 (fix-review-1.md not done).` under the header line.
 
 ### Fix list
 
-After all findings are known, ask one control question (not numbered) which go to the fix list: **Important + minor (Recommended)** / **Important only** / **All** / "Other" (own list, e.g. `R1 R4`). Selected findings get `[ ]`. The others are written without a box and end with `(not selected)`, so `implementation` skips them. Log `Decision: fix list: <answer>`.
+After all findings are known, ask one control question (not numbered) which go to the fix list: **Important + minor (Recommended)** / **Important only** / **All** / "Other" (own list, e.g. `R1 R4`). Selected findings get `[ ]`. The others are written without a box and end with `(not selected)`, so `planning` skips them. Log `Decision: fix list: <answer>`.
 
 The verdict is `approved` when there are no findings or none selected, otherwise `changes requested (<n> items)`, `n` = selected findings.
 
@@ -156,7 +156,7 @@ The verdict is `approved` when there are no findings or none selected, otherwise
 
 - Date and time as `YYYY-MM-DD HH:MM`. Stage is always `review`.
 - Create the file with the header and separator when the first row is written. Write each row right after the event.
-- Only key events, as plain rows: `task folder created`, `task description`, `round <n> started`, `docs missing`, `Decision: checks`, `check skipped`, `checks`, `clarified`, `deviation`, `verified R<n>`, `not fixed R<n>`, `findings: <n> important, <n> minor, <n> cosmetic`, `Decision: fix list`, `verdict`.
+- Only key events, as plain rows: `task folder created`, `task description`, `round <n> started`, `docs missing`, `Decision: checks`, `check skipped`, `checks`, `clarified`, `deviation`, `verified R<n>`, `not fixed R<n>`, `pending R<n>`, `findings: <n> important, <n> minor, <n> cosmetic`, `Decision: fix list`, `verdict`.
 
 ## Finish
 
@@ -165,8 +165,8 @@ End with a 3-5 line summary: scope, counts per severity, selected items, check r
 Changes requested:
 
 ```text
-/ai-workflow:implementation .ai-flow/tasks/<NN-name>/review/review.md
-/ai-workflow:review .ai-flow/tasks/<NN-name>      # after the fixes, a new round
+/ai-workflow:planning .ai-flow/tasks/<NN-name>/review/review.md
+/ai-workflow:review .ai-flow/tasks/<NN-name>      # after the fix plan is implemented, a new round
 ```
 
 Approved:
@@ -177,8 +177,8 @@ Approved:
 /ai-workflow:commit-pr <task folder>
 ```
 
-Do not start `implementation`. In worktree mode say that the review files are the worktree copies and that merging the branch is the user's job.
+Do not start `planning` or `implementation`. In worktree mode say that the review files are the worktree copies and that merging the branch is the user's job.
 
 ## Never
 
-Edit code, tests or docs. Commit, merge, push, switch or create branches or worktrees. Run anything that deploys. Install tools. Write any file other than `review/review.md`, `review/log.md` and the task folder.
+Edit code, tests or docs. Commit, merge, push, switch or create branches or worktrees. Run anything that deploys. Install tools. Write any file other than `review/review.md`, `review/log.md` and the task folder. The only edit of a report by another skill is `planning` ticking a finding and appending its pointer.

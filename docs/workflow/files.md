@@ -20,17 +20,18 @@ Which skill writes which file: [skills.md](skills.md).
     │   │   └── log.md
     │   ├── tech-analysis/
     │   │   ├── plan.md      # technical analysis and steps
+    │   │   ├── fix-<sources>-<n>.md  # fix plan from review/test/security findings, steps cite finding ids
     │   │   └── log.md
     │   ├── implementation/
-    │   │   └── log.md       # numbered steps S<n> with files and snapshot (rollback), events; checkboxes live in the source file, e.g. tech-analysis/plan.md
+    │   │   └── log.md       # numbered steps S<n> with files and snapshot (rollback), events; checkboxes live in the plan, tech-analysis/plan.md or fix-*.md
     │   ├── review/
-    │   │   ├── review.md    # rounds with R<n> findings (important, minor, cosmetic), fix list as [ ] items, verdict
+    │   │   ├── review.md    # rounds with R<n> findings (important, minor, cosmetic), fix list as [ ] items for planning, verdict
     │   │   └── log.md
     │   ├── tests/           # optional
-    │   │   ├── tests.md     # rounds with TST<n> gaps (High, Medium, Nice to have) and test contracts, fix list as [ ] items, verdict
+    │   │   ├── tests.md     # rounds with TST<n> gaps (High, Medium, Nice to have) and test contracts, fix list as [ ] items for planning, verdict
     │   │   └── log.md
     │   ├── security/        # optional
-    │   │   ├── security.md  # rounds with SEC<n> findings (High, Medium, Nice to have), fix list as [ ] items, verdict
+    │   │   ├── security.md  # rounds with SEC<n> findings (High, Medium, Nice to have), fix list as [ ] items for planning, verdict
     │   │   └── log.md
     │   └── commit-pr/
     │       └── log.md       # issue found or created, commits, PR URL
