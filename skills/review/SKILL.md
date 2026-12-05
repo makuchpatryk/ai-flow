@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review code changes against the task and the project's `.ai-flow/docs/` - takes the uncommitted changes (or the files and folders the user names), checks task fit, architecture, code quality and deploy rules, asks when unsure, and writes `review/review.md` with findings split into important, minor and cosmetic plus a fix list that `implementation` can tick off. Use when the user says "review", "code review", "przejrzyj kod", "sprawdź zmiany", or runs `/ai-workflow:review`. Never edits code.
+description: Review code changes against the task and the project's `.ai-flow/docs/` - takes the uncommitted changes, the files and folders the user names, or the whole repo (`repo`), checks task fit, architecture, code quality and deploy rules, asks when unsure, and writes `review/review.md` with findings split into important, minor and cosmetic plus a fix list that `implementation` can tick off. Use when the user says "review", "code review", "przejrzyj kod", "sprawdź zmiany", or runs `/ai-workflow:review`. Never edits code.
 ---
 
 # review - code review against the task and the docs
@@ -11,17 +11,19 @@ It asks only with `AskUserQuestion`, **one question per call**, never bundled, w
 
 It writes only: `review/review.md`, `review/log.md` and the task folder (when created as `New task`). It never edits code, tests or docs, never commits, pushes, switches or creates branches or worktrees, and never runs anything that deploys.
 
-Invoked as `/ai-workflow:review [task folder] [paths...]`.
+Invoked as `/ai-workflow:review [task folder] [paths...] [repo]`.
 
 ## Parameter and task folder
 
 ### Parameter
 
-- **Task folder** `.ai-flow/tasks/NN-name/` = review that task. Scope: the uncommitted changes in its workspace (see "Where the code is").
+- **Default** (no paths, no `repo`): the uncommitted changes in the workspace (see "Where the code is").
+- **Task folder** `.ai-flow/tasks/NN-name/` = review that task.
 - **Paths** (files or folders, with or without a task folder) = the scope is exactly those paths, read in full, not only their diff.
+- **The word `repo`** = the whole repository. It is the literal word; a path with that name is written `./repo`.
 - **No task folder in the parameter**: ask one control question (not numbered) which task the review belongs to. Options: task folders that have `implementation/log.md`, highest number first, the first marked `(Recommended)`, up to two more, plus **New task**.
 - **No `.ai-flow/`**: say so, point to `/ai-workflow:init` and stop.
-- **Nothing in scope** (clean tree and no paths): say so and stop.
+- **Nothing in scope** (clean tree, no paths, no `repo`): say so, name `repo` as the way to review everything, and stop.
 - **A path that does not exist**: say so and stop.
 
 ### Language
@@ -47,7 +49,7 @@ No question. Read `Decision: workspace` from the task's `implementation/log.md`:
 
 If the recorded branch is not the one checked out where the skill reads, say so in one line before reviewing. Files that `implementation/log.md` lists as pre-existing uncommitted work are left out of the scope unless a path names them.
 
-The scope without paths is `git status --short` plus `git diff` of the workspace: staged, modified and untracked files. Not reviewed: lockfiles, build output, generated files and vendored code.
+The default scope is `git status --short` plus `git diff` of the workspace: staged, modified and untracked files. Not reviewed: `.claude/worktrees/`, lockfiles, build output, generated files and vendored code.
 
 ## Existing review
 
@@ -113,7 +115,7 @@ An intended deviation from a docs rule is logged as `deviation: <rule> - <reason
 ````markdown
 ## Round <n>
 
-Reviewed <YYYY-MM-DD HH:MM> — scope: <task / paths> — workspace: <branch or worktree> — checks: <list or none>
+Reviewed <YYYY-MM-DD HH:MM> — scope: <task / paths / repo> — workspace: <branch or worktree> — checks: <list or none>
 
 ### Important
 - [ ] R1 <title> — <file:line>
@@ -170,7 +172,7 @@ Changes requested:
 Approved:
 
 ```text
-/ai-workflow:test <task folder>          # optional (planned)
+/ai-workflow:test <task folder>          # optional
 /ai-workflow:security <task folder>      # when needed
 /ai-workflow:commit-pr <task folder>
 ```

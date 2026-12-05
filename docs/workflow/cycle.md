@@ -1,6 +1,6 @@
 # Work cycle
 
-Every new item starts with business analysis. Mocks, the adv test and security are optional. Review, tests and security can send work back to implementation.
+Every new item starts with business analysis. Mocks, tests and security are optional. Review, tests and security can send work back to implementation.
 
 ```mermaid
 flowchart TD
@@ -11,8 +11,8 @@ flowchart TD
     D -->|tech spec| E["4. Implementation<br/>skill: implementation"]
     E -->|code + implementation/log.md| F["5. Review<br/>skill: review"]
     F -->|comments| E
-    F -->|accepted| G{"Adv test needed?"}
-    G -->|yes| H["6. Adv test<br/>skill: test"]
+    F -->|accepted| G{"Tests needed?"}
+    G -->|yes| H["6. Tests<br/>skill: test"]
     G -->|no| S{"Security needed?"}
     H -->|failures| E
     H -->|ok| S
@@ -25,7 +25,7 @@ flowchart TD
     class C,H,SE optional
 ```
 
-Legend: dashed border = optional stage. Plugin skills that exist for now: `init`, `docs`, `biz-analysis`, `planning`, `implementation`, `review`, `security`, `commit-pr`.
+Legend: dashed border = optional stage. Plugin skills that exist for now: `init`, `docs`, `biz-analysis`, `planning`, `implementation`, `review`, `test`, `security`, `commit-pr`.
 
 ## Question rule
 
