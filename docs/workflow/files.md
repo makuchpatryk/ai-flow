@@ -29,8 +29,8 @@ Which skill writes which file: [skills.md](skills.md).
     │   ├── tests/           # optional
     │   │   ├── tests.md     # test and lint results
     │   │   └── log.md
-    │   ├── security/        # optional; path provisional
-    │   │   ├── security.md  # security report
+    │   ├── security/        # optional
+    │   │   ├── security.md  # rounds with SEC<n> findings (High, Medium, Nice to have), fix list as [ ] items, verdict
     │   │   └── log.md
     │   └── commit-pr/
     │       └── log.md       # issue found or created, commits, PR URL
@@ -41,8 +41,6 @@ Which skill writes which file: [skills.md](skills.md).
 ```
 
 A stage folder is created when the stage starts. A skipped optional stage leaves no folder. `INDEX.md` indexes all of `.ai-flow/`, including all tasks. A new task gets the next number and the same structure.
-
-The place and form of the `security` report are not decided yet (see [IDEA.md](../IDEA.md)); `security/security.md` is a placeholder.
 
 ## Log
 

@@ -208,7 +208,7 @@ After the last step, or when the run stopped:
    ```text
    /ai-workflow:review <task folder>
    /ai-workflow:test <task folder>          # optional (planned)
-   /ai-workflow:security <task folder>      # when needed (planned)
+   /ai-workflow:security <task folder>      # when needed
    /ai-workflow:commit-pr <task folder>
    ```
 
