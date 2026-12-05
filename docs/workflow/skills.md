@@ -46,7 +46,7 @@ flowchart TD
 | `implementation` | exists | any file with `[ ]` steps (`tech-analysis/plan.md`, and on a return loop `review/review.md`, `tests/tests.md`, `security/security.md`) or a description, `.ai-flow/docs/` (all files), the code the steps touch | code and tests, ticked steps in the source file, `implementation/log.md` |
 | `review` | exists | uncommitted changes or the named paths, the task folder (`tech-analysis/plan.md`, `biz-analysis/analysis.md`, `implementation/log.md`), `.ai-flow/docs/` (all files), the user's answers | `review/review.md`, `log.md` |
 | `test` | planned | code changes, `code-quality.md` | `tests/tests.md`, `log.md` |
-| `security` | planned | code changes | `security/security.md`, `log.md` (path provisional) |
+| `security` | exists | uncommitted changes, the named paths or the whole repo (`repo`), the task folder (`tech-analysis/plan.md`, `biz-analysis/analysis.md`, `implementation/log.md`), `.ai-flow/docs/` (all files), stack files (manifests, env examples, Dockerfile, CI, framework config), the user's answers | `security/security.md`, `log.md` |
 | `commit-pr` | exists | `git-rules.md`, `tech-analysis/plan.md` (task and issue number), code changes | commits, open PR, a GitHub issue if none exists, issue number in `tech-analysis/plan.md`, `commit-pr/log.md` |
 
 Every stage skill also appends to the `log.md` in its own stage folder.
@@ -56,5 +56,7 @@ Every stage skill also appends to the `log.md` in its own stage folder.
 `implementation` asks where to work (feature branch, worktree or current branch), which checks to run (tests, lint, types) and how often to stop. It numbers every step `S<n>` in `implementation/log.md` with its files and a snapshot, so `cofnij do S<n>` restores the files of later steps. It never commits. It ends with a summary, a Headroom savings report and snippets for review, test, security and `commit-pr`.
 
 `review` takes the uncommitted changes (or the paths it is given), takes the workspace from `implementation/log.md` and asks which checks to run. It judges the code against the task and `.ai-flow/docs/`, asks when unsure, and writes findings grouped as important, minor and cosmetic as `R<n>` items. The user picks which become `[ ]` items; `implementation` fixes those. A new run appends `## Round <n>` to `review/review.md`. It never edits code.
+
+`security` takes the uncommitted changes, the paths it is given, or the whole repo with the word `repo`. It takes the workspace from `implementation/log.md`, discovers the stack and attack surface, walks the areas that apply (secrets and env, data leaks, auth, authorization, injection, frontend, backend, infrastructure, supply chain and CI) and offers only the scanners that are already installed. It writes findings grouped as High, Medium and Nice to have as `SEC<n>` items, with unverifiable settings as plain bullets. The user picks which become `[ ]` items; `implementation` fixes those. A new run appends `## Round <n>` to `security/security.md`. It never edits code, never contacts hosted systems and never prints a secret.
 
 `design/` has no skill: mocks come from outside, for example Claude Design.

@@ -57,7 +57,8 @@ Commands below are the Claude Code plugin form.
 | `planning` | `/ai-workflow:planning <analysis.md path, task folder or description>` | Technical analysis by interview: scans the repo, follows `.ai-flow/docs/`, asks numbered questions with rollback, compares an independent plan from a second model, writes `plan.md` | exists |
 | `implementation` | `/ai-workflow:implementation <file with steps, task folder or description>` | Implements `[ ]` steps one at a time from a plan, test plan, review or security report: asks workspace, checks and stop mode, logs numbered steps with rollback, follows `.ai-flow/docs/`, reports Headroom savings, never commits | exists |
 | `review` | `/ai-workflow:review [task folder] [paths]` | Reviews uncommitted changes or given paths against the task and `.ai-flow/docs/`, asks when unsure, writes `review.md` with important / minor / cosmetic findings and a fix list for `implementation`. Never edits code | exists |
-| `test`, `security` | | The work cycle stages | planned |
+| `security` | `/ai-workflow:security [task folder] [paths] [repo]` | Audits uncommitted changes, given paths or the whole repo (`repo`) for secrets and env, data leaks, auth, injection, frontend, backend, infrastructure and supply chain. Asks when unsure, runs only installed scanners, writes `security.md` with High / Medium / Nice to have findings and a fix list for `implementation`. Never edits code, never prints a secret | exists |
+| `test` | | The work cycle stage | planned |
 
 Suggested setup: run `init`, then `docs code-quality` and `docs git-rules` before the MVP, and `docs architecture` and `docs deploy` after it.
 
@@ -71,7 +72,7 @@ Suggested setup: run `init`, then `docs code-quality` and `docs git-rules` befor
 
 | Path | Content |
 | --- | --- |
-| `skills/` | Plugin skills (`init`, `docs`, `biz-analysis`, `planning`, `implementation`, `review`, `commit-pr`) |
+| `skills/` | Plugin skills (`init`, `docs`, `biz-analysis`, `planning`, `implementation`, `review`, `security`, `commit-pr`) |
 | `docs/` | Notes (`IDEA.md`) and workflow docs (`workflow/`) |
 | `specs/` | Specs for building the framework itself |
 | `assets/` | Reference material: example `CLAUDE.md` and earlier lean skills |

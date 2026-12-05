@@ -18,7 +18,7 @@ Każda nowa rzecz zaczyna się od analizy biznesowej. Schematy flow: [cykl pracy
 | 4. Implementacja | Realizacja planu krok po kroku | Kod, `implementation/log.md` |
 | 5. Review | Weryfikacja zmian | `review/review.md` |
 | 6. Test adv (opcjonalnie) | Dodatkowe testy i lint, po potwierdzeniu | `tests/tests.md` |
-| 7. Security (w razie potrzeby) | Sprawdzenie bezpieczeństwa | Raport |
+| 7. Security (w razie potrzeby) | Sprawdzenie bezpieczeństwa | `security/security.md` |
 | 8. Commity i PR | Zapisanie zmian, skill `commit-pr` | Otwarty PR, `commit-pr/log.md` |
 
 ## Jak z tym pracować
@@ -82,7 +82,14 @@ Etap realizuje skill `review` (`/ai-workflow:review`).
 
 ### 7. Security (w razie potrzeby)
 
-1. Sprawdzenie bezpieczeństwa i raport. Miejsce zapisu i forma nie są jeszcze ustalone.
+Etap realizuje skill `security` (`/ai-workflow:security`).
+
+1. Parametr: folder zadania i/lub ścieżki oraz słowo `repo`. Domyślnie zakres to niezacommitowane zmiany plus kod za granicami zaufania, których dotykają; ścieżki zawężają zakres, `repo` obejmuje całe repo. Bez folderu zadania jedno pytanie, do którego zadania należy audyt (lub nowe zadanie). Workspace bierze z `Decision: workspace` w `implementation/log.md`, bez pytania.
+2. Claude czyta zadanie, cały `.ai-flow/docs/` oraz pliki stacku (manifesty, env example, Dockerfile, CI, konfig frameworka), opisuje stack i powierzchnię ataku, a obszary, których projekt nie dotyczy, oznacza `N/A`.
+3. Obszary: sekrety i env, wycieki danych, auth i sesje, autoryzacja, walidacja i injection, frontend, backend i API, transport i kryptografia, aplikacje klienckie, infrastruktura, supply chain i CI/CD, logi i reakcja na incydenty, logika biznesowa i nadużycia, zaakceptowane ryzyko. Kod jest tylko czytany, nic nie jest uruchamiane na żywych systemach i żaden sekret nie trafia do raportu.
+4. Pytanie o skanery, wyłącznie już zainstalowane (audyt zależności przez sieć, skan sekretów, analiza statyczna, skan kontenerów i IaC), i o testy z testami guard. Trafienie skanera jest uwagą dopiero po potwierdzeniu w kodzie.
+5. Uwagi w `security/security.md` dzielą się na High, Medium i Nice to have. Każda to `SEC<n>` z obszarem, atakującym, źródłem, problemem, dowodem (sekrety zamaskowane), opisem exploita, poprawką i ryzykiem. Czego nie widać z repo, trafia na listę „Not verifiable”. Na końcu pytanie, które uwagi trafiają na listę poprawek (`[ ]`).
+6. Kolejny przebieg dopisuje `## Round <n>` i sprawdza odhaczone uwagi. Zdarzenia trafiają do `security/log.md`. Uwagi wracają do etapu 4: snippet `/ai-workflow:implementation <task>/security/security.md`. Security nie zmienia kodu.
 
 ### 8. Commity i PR
 
@@ -132,7 +139,7 @@ Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs` tworzy ją pr
 
 ## Instalacja i komendy
 
-Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs`, `biz-analysis`, `planning`, `implementation`, `review` i `commit-pr`, reszta drzewa poniżej to plan.
+Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs`, `biz-analysis`, `planning`, `implementation`, `review`, `security` i `commit-pr`, reszta drzewa poniżej to plan.
 
 ```text
 ai-workflow/

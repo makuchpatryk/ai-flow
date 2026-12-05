@@ -171,7 +171,7 @@ Approved:
 
 ```text
 /ai-workflow:test <task folder>          # optional (planned)
-/ai-workflow:security <task folder>      # when needed (planned)
+/ai-workflow:security <task folder>      # when needed
 /ai-workflow:commit-pr <task folder>
 ```
 
