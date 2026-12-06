@@ -9,7 +9,7 @@ Today it ships as a Claude Code plugin. The workflow and the files it creates do
 ## Demo
 
 <p align="center">
-  <img src="docs/assets/ai-flow-demo.gif" alt="AI Flow demo: init, business analysis, planning, implementation, review, test, security and commit-pr" width="800">
+  <img src="docs/assets/ai-flow-demo.gif" alt="AI Flow demo: init, business analysis, planning, implementation, review, test, security, docs and commit-pr" width="800">
 </p>
 
 Walkthrough of the full flow on a sample project (about 2 minutes, scripted). [Download the full-quality MP4](docs/assets/ai-flow-demo.mp4).
