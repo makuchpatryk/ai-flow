@@ -4,8 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag to take the version from (e.g. v2.0.1)"
-        required: true
+        description: "Tag to take the version from (e.g. v2.0.1). Empty = latest vX.Y.Z tag"
+        required: false
+        default: ""
         type: string
   push:
     tags:
@@ -18,10 +19,36 @@ jobs:
   bump:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Resolve tag
+        id: tag
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          if [[ "$EVENT" == "push" ]]; then
+            TAG="$REF_NAME"
+          elif [[ -n "$INPUT_TAG" ]]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG=$(git tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          fi
+          if [[ -z "$TAG" ]]; then
+            echo "No vX.Y.Z tag found" >&2
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
       - name: Resolve version from tag
         id: ver
         env:
-          TAG: ${{ inputs.tag || github.ref_name }}
+          TAG: ${{ steps.tag.outputs.tag }}
         run: |
           if [[ ! "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
             echo "Tag '$TAG' does not match vX.Y.Z" >&2
@@ -29,15 +56,11 @@ jobs:
           fi
           echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
 
-      - name: Check tag exists
+      - name: Check tag exists on remote
         env:
-          TAG: ${{ inputs.tag || github.ref_name }}
+          TAG: ${{ steps.tag.outputs.tag }}
           GH_TOKEN: ${{ github.token }}
         run: gh api "repos/${{ github.repository }}/git/ref/tags/$TAG" --silent
-
-      - uses: actions/checkout@v4
-        with:
-          ref: main
 
       - name: Bump plugin.json
         env:
