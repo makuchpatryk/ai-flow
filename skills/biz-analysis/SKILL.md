@@ -115,12 +115,13 @@ The user may write a question or `explain` in "Other". Answer in chat, then ask 
 `biz-analysis/log.md`, the standard table used by every stage:
 
 ```markdown
-| Date and time | Stage | Event or decision | Result |
-| --- | --- | --- | --- |
-| 2026-12-03 10:15 | biz-analysis | Q1: <question> | <answer> |
-| 2026-12-03 10:16 | biz-analysis | app scan done, summary confirmed | |
+| Id | Date and time | Stage | Event or decision | Result |
+| --- | --- | --- | --- | --- |
+| E1 | 2026-12-03 10:15 | biz-analysis | Q1: <question> | <answer> |
+| E2 | 2026-12-03 10:16 | biz-analysis | app scan done, summary confirmed | |
 ```
 
+- `Id` is `E<n>`, one counter for the whole task: before writing a row, read every `*/log.md` of the task (including `design/log.md` when it exists), take the highest `E<n>` and add 1; the first row of a task is `E1`. An id is never reused or renumbered. `Q<n>`, `S<n>`, `R<n>`, `TST<n>` and `SEC<n>` stay in the event text. A log written before the `Id` column existed keeps its layout and is not numbered or migrated.
 - Date and time as `YYYY-MM-DD HH:MM`. Stage is always `biz-analysis`.
 - A numbered row: Event = `Q<n>: <question>`, Result = the user's answer (the option label, or the user's own text). A clarification adds `Clarification: <what was asked>` to Result.
 - Create the file with the header and separator when the first row is written.

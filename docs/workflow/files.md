@@ -34,6 +34,7 @@ Which skill writes which file: [skills.md](skills.md).
     │   │   ├── security.md  # rounds with SEC<n> findings (High, Medium, Nice to have), fix list as [ ] items for planning, verdict
     │   │   └── log.md
     │   └── commit-pr/
+    │       ├── info.md      # the task's GitHub issue, `issue: #<n> <url>`; the only place the number is stored
     │       └── log.md       # issue found or created, commits, PR URL
     ├── 02-<task-name>/
     │   └── ...              # same structure
@@ -47,6 +48,10 @@ A stage folder is created when the stage starts. A skipped optional stage leaves
 
 Every `log.md` uses the same table layout:
 
-| Date and time | Stage | Event or decision | Result |
-| --- | --- | --- | --- |
-|  |  |  |  |
+| Id | Date and time | Stage | Event or decision | Result |
+| --- | --- | --- | --- | --- |
+|  |  |  |  |  |
+
+`Id` is `E<n>`, one counter for the whole task. Before writing a row, read every `*/log.md` of the task (including `design/log.md` when it exists), take the highest `E<n>` and add 1; the first row of a task is `E1`. An id is never reused or renumbered: rows marked `superseded by rollback` or withdrawn keep theirs. `Q<n>`, `S<n>`, `R<n>`, `TST<n>` and `SEC<n>` stay in the event text: `E<n>` identifies the row, the others the question, step or finding. Logs written before the `Id` column existed keep their layout and are not numbered or migrated.
+
+The GitHub issue of the task is not repeated in the logs or in `plan.md`. It is stored only in `commit-pr/info.md`, as the line `issue: #<n> <url>`.

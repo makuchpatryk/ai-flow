@@ -112,8 +112,8 @@ Etap realizuje skill `commit-pr` (`/ai-flow:commit-pr`).
 
 1. Czyta `.ai-flow/docs/git-rules.md`. Gdy pliku brak, zatrzymuje się i proponuje `/ai-flow:docs git-rules`.
 2. Sprawdza `gh`. Gdy brakuje go lub nie jest zalogowany, mówi o tym i zatrzymuje się przed commitem.
-3. Szuka issue zadania: numer z `tech-analysis/plan.md`, weryfikacja przez `gh issue view`, a bez numeru `gh issue list --search` po tytule zadania.
-4. Gdy issue nie ma, sam tworzy je przez `gh issue create` na podstawie zadania (tytuł i treść z `tech-analysis/plan.md`) i zapisuje numer w `tech-analysis/plan.md`. Nie woła `planning`.
+3. Szuka issue zadania: numer z `commit-pr/info.md` (linia `issue: #<n> <url>`), weryfikacja przez `gh issue view`, a bez numeru `gh issue list --search` po tytule zadania.
+4. Gdy issue nie ma, sam tworzy je przez `gh issue create` na podstawie zadania (tytuł i treść z `tech-analysis/plan.md`) i zapisuje numer tylko w `commit-pr/info.md` (nigdzie indziej), przed commitami, więc plik trafia do commitów. Nie woła `planning`.
 5. Commituje zgodnie z `git-rules.md`, robi push i otwiera PR z `Closes #<n>` w opisie. Nigdy nie merguje.
 6. Zapisuje w `commit-pr/log.md`: znalezione lub utworzone issue, commity, URL PR.
 
@@ -121,9 +121,11 @@ Etap realizuje skill `commit-pr` (`/ai-flow:commit-pr`).
 
 Każdy etap ma własny `log.md` w swoim folderze, o tym samym układzie:
 
-| Data i godzina | Etap | Zdarzenie lub decyzja | Wynik |
-| --- | --- | --- | --- |
-|  |  |  |  |
+| Id | Data i godzina | Etap | Zdarzenie lub decyzja | Wynik |
+| --- | --- | --- | --- | --- |
+|  |  |  |  |  |
+
+`Id` to `E<n>`, jeden licznik na całe zadanie: przed zapisem wiersza skill czyta wszystkie `*/log.md` zadania, bierze największe `E<n>` i dodaje 1. Id nigdy nie jest używane ponownie ani przenumerowane. Numer issue nie jest powielany w logach: leży tylko w `commit-pr/info.md`.
 
 ## Dokumentacja projektu
 
@@ -145,7 +147,7 @@ Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs` tworzy ją pr
         ├── implementation/
         ├── review/
         ├── tests/
-        └── commit-pr/
+        └── commit-pr/        # info.md (numer issue), log.md
 ```
 
 `INDEX.md` linkuje do wszystkiego pod `.ai-flow/`, a `tasks/` trzyma wszystkie zadania projektu, każde w ponumerowanym folderze (szczegóły w [workflow/files.md](workflow/files.md)). Szkielet tworzy skill `init`.
