@@ -1,0 +1,60 @@
+name: Bump plugin version
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to take the version from (e.g. v2.0.1)"
+        required: true
+        type: string
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve version from tag
+        id: ver
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "Tag '$TAG' does not match vX.Y.Z" >&2
+            exit 1
+          fi
+          echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+
+      - name: Check tag exists
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/${{ github.repository }}/git/ref/tags/$TAG" --silent
+
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Bump plugin.json
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          jq -c --arg v "$VERSION" '.version = $v' .claude-plugin/plugin.json > plugin.tmp
+          mv plugin.tmp .claude-plugin/plugin.json
+
+      - name: Commit and push
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          if git diff --quiet; then
+            echo "plugin.json already at $VERSION"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore: bump plugin version to $VERSION"
+          git push origin main
