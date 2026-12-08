@@ -1,10 +1,1 @@
-{
-  "name": "ai-flow",
-  "version": "0.1.0",
-  "description": "Workflow framework for AI coding agents: business analysis, technical planning, implementation, review, test and security audits, commit and PR. Every stage is an interview that writes its result and a log into the repo.",
-  "author": {
-    "name": "Patryk Makuch"
-  },
-  "repository": "https://github.com/makuchpatryk/ai-flow",
-  "keywords": ["workflow", "planning", "review", "security", "testing", "interview"]
-}
+{"name":"ai-flow","version":"2.0.2","description":"Workflow framework for AI coding agents: business analysis, technical planning, implementation, review, test and security audits, commit and PR. Every stage is an interview that writes its result and a log into the repo.","author":{"name":"Patryk Makuch"},"repository":"https://github.com/makuchpatryk/ai-flow","keywords":["workflow","planning","review","security","testing","interview"]}
