@@ -4,12 +4,12 @@ Once, at the start: `init` creates the skeleton. The skill `docs` writes the doc
 
 ```mermaid
 flowchart LR
-    I["/ai-workflow:init<br/>.ai-flow/ skeleton"] --> P
+    I["/ai-flow:init<br/>.ai-flow/ skeleton"] --> P
 
     subgraph P["Before MVP"]
         direction TB
-        P1["/ai-workflow:docs code-quality"]
-        P2["/ai-workflow:docs git-rules"]
+        P1["/ai-flow:docs code-quality"]
+        P2["/ai-flow:docs git-rules"]
     end
 
     P --> M(["MVP<br/>work cycle (cycle.md)"])
@@ -17,8 +17,8 @@ flowchart LR
 
     subgraph S["After MVP"]
         direction TB
-        S1["/ai-workflow:docs architecture"]
-        S2["/ai-workflow:docs deploy"]
+        S1["/ai-flow:docs architecture"]
+        S2["/ai-flow:docs deploy"]
     end
 ```
 

@@ -1,6 +1,6 @@
 ---
 name: security
-description: Security audit of code and config - takes the uncommitted changes, named paths or the whole repo (`repo`), discovers the stack and attack surface, walks areas (secrets and env, data leaks, auth, authorization, injection, frontend, backend, infrastructure, supply chain and CI), asks when unsure, and writes `security/security.md` with findings ranked High, Medium and Nice to have plus a fix list that `planning` turns into a fix plan. Use when the user says "security", "security audit", "audyt bezpieczeństwa", "sprawdź bezpieczeństwo", "wycieki danych", or runs `/ai-workflow:security`. Never edits code.
+description: Security audit of code and config - takes the uncommitted changes, named paths or the whole repo (`repo`), discovers the stack and attack surface, walks areas (secrets and env, data leaks, auth, authorization, injection, frontend, backend, infrastructure, supply chain and CI), asks when unsure, and writes `security/security.md` with findings ranked High, Medium and Nice to have plus a fix list that `planning` turns into a fix plan. Use when the user says "security", "security audit", "audyt bezpieczeństwa", "sprawdź bezpieczeństwo", "wycieki danych", or runs `/ai-flow:security`. Never edits code.
 ---
 
 # security - security audit of code and config
@@ -11,7 +11,7 @@ It asks only with `AskUserQuestion`, **one question per call**, never bundled, w
 
 It writes only: `security/security.md`, `security/log.md` and the task folder (when created as `New task`). It never edits code, tests, configs or docs, never commits, pushes, switches or creates branches or worktrees, never installs tools, never contacts hosted systems and never prints a secret.
 
-Invoked as `/ai-workflow:security [task folder] [paths...] [repo]`.
+Invoked as `/ai-flow:security [task folder] [paths...] [repo]`.
 
 ## Parameter and task folder
 
@@ -22,7 +22,7 @@ Invoked as `/ai-workflow:security [task folder] [paths...] [repo]`.
 - **Paths** (files or folders) = exactly those places, read in full, not only their diff.
 - **The word `repo`** = the whole repository. It is the literal word; a path with that name is written `./repo`.
 - **No task folder in the parameter**: ask one control question (not numbered) which task the audit belongs to. Options: task folders that have `implementation/log.md`, highest number first, the first marked `(Recommended)`, up to two more, plus **New task**.
-- **No `.ai-flow/`**: say so, point to `/ai-workflow:init` and stop.
+- **No `.ai-flow/`**: say so, point to `/ai-flow:init` and stop.
 - **Nothing in scope** (clean tree, no paths, no `repo`): say so, name `repo` as the way to audit everything, and stop.
 - **A path that does not exist**: say so and stop.
 
@@ -239,14 +239,14 @@ End with a 3-5 line summary: scope, counts per severity, the first thing to fix,
 Changes requested:
 
 ```text
-/ai-workflow:planning .ai-flow/tasks/<NN-name>/security/security.md
-/ai-workflow:security .ai-flow/tasks/<NN-name>      # after the fix plan is implemented, a new round
+/ai-flow:planning .ai-flow/tasks/<NN-name>/security/security.md
+/ai-flow:security .ai-flow/tasks/<NN-name>      # after the fix plan is implemented, a new round
 ```
 
 Approved:
 
 ```text
-/ai-workflow:commit-pr <task folder>
+/ai-flow:commit-pr <task folder>
 ```
 
 Do not start `planning` or `implementation`. In worktree mode say that the report files are the worktree copies and that merging the branch is the user's job.

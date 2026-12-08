@@ -5,7 +5,7 @@
   },
   "plugins": [
     {
-      "name": "ai-workflow",
+      "name": "ai-flow",
       "source": "./",
       "description": "Workflow framework for AI coding agents: business analysis, technical planning, implementation, review, test and security audits, commit and PR."
     }

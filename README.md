@@ -61,10 +61,11 @@ The agent's instruction file (`CLAUDE.md` in Claude Code) only points to `.ai-fl
 In Claude Code, inside your project:
 
 ```text
-/plugin install ai-workflow --marketplace makuchpatryk/ai-flow
+/plugin marketplace add makuchpatryk/ai-flow
+/plugin install ai-flow@ai-flow
 ```
 
-Then run `/ai-workflow:init` to create `.ai-flow/` in the project.
+Then run `/ai-flow:init` to create `.ai-flow/` in the project.
 
 ## Skills
 
@@ -72,15 +73,15 @@ Commands below are the Claude Code plugin form.
 
 | Skill | Command | What it does | State |
 | --- | --- | --- | --- |
-| `init` | `/ai-workflow:init` | Creates the `.ai-flow/` skeleton and the pointer in the instruction file | exists |
-| `docs` | `/ai-workflow:docs <mode>` | Writes project documents by interview. Modes: `architecture`, `code-quality`, `deploy`, `git-rules`, `all` | exists |
-| `biz-analysis` | `/ai-workflow:biz-analysis <description>` | Business analysis by interview: scans the app, asks numbered questions with rollback, checks the result with a second model, writes `analysis.md` | exists |
-| `commit-pr` | `/ai-workflow:commit-pr` | Last stage: follows `git-rules.md`, checks the task's GitHub issue (creates it if missing), commits, pushes and opens a PR with `Closes #<n>`. Never merges | exists |
-| `planning` | `/ai-workflow:planning <analysis.md path, report path, task folder or description>` | Technical analysis by interview: scans the repo, follows `.ai-flow/docs/`, asks numbered questions with rollback, compares an independent plan from a second model, writes `plan.md`. Also plans the open findings of review, test and security reports into `fix-<sources>-<n>.md` (second model optional) | exists |
-| `implementation` | `/ai-workflow:implementation <plan file, task folder or description>` | Implements `[ ]` steps one at a time from `plan.md` or a fix plan `fix-*.md` (a plain description is done as one step; reports are refused and sent to `planning`): asks workspace, checks and stop mode, logs numbered steps with rollback, follows `.ai-flow/docs/`, reports Headroom savings, never commits | exists |
-| `review` | `/ai-workflow:review [task folder] [paths] [repo]` | Reviews uncommitted changes, given paths or the whole repo (`repo`) against the task and `.ai-flow/docs/`, asks when unsure, writes `review.md` with important / minor / cosmetic findings and a fix list for `planning`. Never edits code | exists |
-| `security` | `/ai-workflow:security [task folder] [paths] [repo]` | Audits uncommitted changes, given paths or the whole repo (`repo`) for secrets and env, data leaks, auth, injection, frontend, backend, infrastructure and supply chain. Asks when unsure, runs only installed scanners, writes `security.md` with High / Medium / Nice to have findings and a fix list for `planning`. Never edits code, never prints a secret | exists |
-| `test` | `/ai-workflow:test [task folder] [paths] [repo]` | Audits whether uncommitted changes, given paths or the whole repo (`repo`) are tested well: finds missing and weak tests, says where unit, integration and e2e tests fit, runs only listed test commands, writes `tests.md` with High / Medium / Nice to have gaps, each with a test contract, and a fix list for `planning`. Never edits code or tests | exists |
+| `init` | `/ai-flow:init` | Creates the `.ai-flow/` skeleton and the pointer in the instruction file | exists |
+| `docs` | `/ai-flow:docs <mode>` | Writes project documents by interview. Modes: `architecture`, `code-quality`, `deploy`, `git-rules`, `all` | exists |
+| `biz-analysis` | `/ai-flow:biz-analysis <description>` | Business analysis by interview: scans the app, asks numbered questions with rollback, checks the result with a second model, writes `analysis.md` | exists |
+| `commit-pr` | `/ai-flow:commit-pr` | Last stage: follows `git-rules.md`, checks the task's GitHub issue (creates it if missing), commits, pushes and opens a PR with `Closes #<n>`. Never merges | exists |
+| `planning` | `/ai-flow:planning <analysis.md path, report path, task folder or description>` | Technical analysis by interview: scans the repo, follows `.ai-flow/docs/`, asks numbered questions with rollback, compares an independent plan from a second model, writes `plan.md` (an analysis conflict can be accepted and is planned as a risk). Also plans the open findings of review, test and security reports into `fix-<sources>-<n>.md` (second model optional) | exists |
+| `implementation` | `/ai-flow:implementation <plan file, task folder or description> [--checks tests,lint,types]` | Implements `[ ]` steps one at a time from `plan.md` or a fix plan `fix-*.md` (a plain description is done as one step; reports are refused and sent to `planning`): asks workspace and stop mode, runs checks only when asked (once at the end), logs numbered steps with rollback, follows `.ai-flow/docs/`, reports Headroom savings, never commits | exists |
+| `review` | `/ai-flow:review [task folder] [paths] [repo]` | Reviews uncommitted changes, given paths or the whole repo (`repo`) against the task and `.ai-flow/docs/`, asks when unsure, writes `review.md` with important / minor / cosmetic findings and a fix list for `planning`. Never edits code | exists |
+| `security` | `/ai-flow:security [task folder] [paths] [repo]` | Audits uncommitted changes, given paths or the whole repo (`repo`) for secrets and env, data leaks, auth, injection, frontend, backend, infrastructure and supply chain. Asks when unsure, runs only installed scanners, writes `security.md` with High / Medium / Nice to have findings and a fix list for `planning`. Never edits code, never prints a secret | exists |
+| `test` | `/ai-flow:test [task folder] [paths] [repo]` | Audits whether uncommitted changes, given paths or the whole repo (`repo`) are tested well: finds missing and weak tests, says where unit, integration and e2e tests fit, runs only listed test commands, writes `tests.md` with High / Medium / Nice to have gaps, each with a test contract, and a fix list for `planning`. Never edits code or tests | exists |
 
 Suggested setup: run `init`, then `docs code-quality` and `docs git-rules` before the MVP, and `docs architecture` and `docs deploy` after it.
 

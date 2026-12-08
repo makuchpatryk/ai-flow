@@ -1,13 +1,13 @@
 ---
 name: init
-description: Create the `.ai-flow/` skeleton in a project - `docs/`, `tasks/` and `INDEX.md` - and add one pointer to `INDEX.md` in the project's `CLAUDE.md`. Use when the user says "init", "initialize ai-flow", "create .ai-flow", "start framework in project", or runs `/ai-workflow:init`.
+description: Create the `.ai-flow/` skeleton in a project - `docs/`, `tasks/` and `INDEX.md` - and add one pointer to `INDEX.md` in the project's `CLAUDE.md`. Use when the user says "init", "initialize ai-flow", "create .ai-flow", "start framework in project", or runs `/ai-flow:init`.
 ---
 
 # init - `.ai-flow/` skeleton
 
-Creates the skeleton of the framework in the user's project: the `.ai-flow/` folder with `docs/`, `tasks/` and `INDEX.md`, and one pointer to `INDEX.md` in `CLAUDE.md`. The skill creates the skeleton only. It does not write the project documents (`/ai-workflow:docs` does that), no code, no commits.
+Creates the skeleton of the framework in the user's project: the `.ai-flow/` folder with `docs/`, `tasks/` and `INDEX.md`, and one pointer to `INDEX.md` in `CLAUDE.md`. The skill creates the skeleton only. It does not write the project documents (`/ai-flow:docs` does that), no code, no commits.
 
-Invoked as `/ai-workflow:init`, with an optional language argument, e.g. `/ai-workflow:init polish`. Meant to be run once per project.
+Invoked as `/ai-flow:init`, with an optional language argument, e.g. `/ai-flow:init polish`. Meant to be run once per project.
 
 ## Guard
 
@@ -20,7 +20,7 @@ Before anything else, check whether `.ai-flow/INDEX.md` exists in the project ro
 
 The language of the descriptive text is English by default. Do not ask which language to use.
 
-Use another language only when the user asks for it: an argument (`/ai-workflow:init polish`) or a request in the same message ("init in Polish"). The language the user writes in is not such a request.
+Use another language only when the user asks for it: an argument (`/ai-flow:init polish`) or a request in the same message ("init in Polish"). The language the user writes in is not such a request.
 
 No interview at all: the skill asks no question. It does not scan the project's code and does not ask what it could know.
 
@@ -31,7 +31,7 @@ Create two folders in the project root, each with an empty `.gitkeep` so git tra
 - `.ai-flow/docs/.gitkeep`
 - `.ai-flow/tasks/.gitkeep`
 
-`docs/` is filled later by `/ai-workflow:docs`. `tasks/` stays empty: no README, no task list.
+`docs/` is filled later by `/ai-flow:docs`. `tasks/` stays empty: no README, no task list.
 
 ## INDEX.md
 
@@ -44,7 +44,7 @@ This folder holds the AI Flow data of the project: its documents and its tasks. 
 
 ## Docs
 
-`docs/` holds the project documents. `/ai-workflow:docs` creates them; a missing file means it was not created yet.
+`docs/` holds the project documents. `/ai-flow:docs` creates them; a missing file means it was not created yet.
 
 - [docs/architecture.md](docs/architecture.md) - layers, stack, dependency rules
 - [docs/code-quality.md](docs/code-quality.md) - principles, style, tests, review checklist
@@ -93,4 +93,4 @@ No code, no commits, no pushes, no other files.
 
 ## Closing summary
 
-After writing, print a 3-5 line summary in that language: what was created, what was appended to `CLAUDE.md` (or that it was created, or that the link was already there), the language used, and the next move: `/ai-workflow:docs`.
+After writing, print a 3-5 line summary in that language: what was created, what was appended to `CLAUDE.md` (or that it was created, or that the link was already there), the language used, and the next move: `/ai-flow:docs`.

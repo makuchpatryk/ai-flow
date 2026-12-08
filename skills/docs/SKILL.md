@@ -1,6 +1,6 @@
 ---
 name: docs
-description: Create project documents by interview - `.ai-flow/docs/architecture.md`, `.ai-flow/docs/code-quality.md`, `.ai-flow/docs/deploy.md` and `.ai-flow/docs/git-rules.md`. Use when the user says "create architecture doc", "code quality", "deploy doc", "git rules", "docs", or runs `/ai-workflow:docs`. Modes - architecture, code-quality, deploy, git-rules, all.
+description: Create project documents by interview - `.ai-flow/docs/architecture.md`, `.ai-flow/docs/code-quality.md`, `.ai-flow/docs/deploy.md` and `.ai-flow/docs/git-rules.md`. Use when the user says "create architecture doc", "code quality", "deploy doc", "git rules", "docs", or runs `/ai-flow:docs`. Modes - architecture, code-quality, deploy, git-rules, all.
 ---
 
 # docs - project documents by interview
@@ -9,7 +9,7 @@ Creates the project documents of the user's project from an interview. The skill
 
 ## Modes
 
-Invoked as `/ai-workflow:docs <mode>`, optionally with a language word after the mode (`/ai-workflow:docs architecture polish`). Mode and language may come in either order; the language word is optional.
+Invoked as `/ai-flow:docs <mode>`, optionally with a language word after the mode (`/ai-flow:docs architecture polish`). Mode and language may come in either order; the language word is optional.
 
 | Mode | Output file |
 | --- | --- |
@@ -34,14 +34,14 @@ These apply to every mode. They are stated here once and are not repeated per mo
 
 Before the first question of a run, check whether `.ai-flow/INDEX.md` exists (existence only; do not read it). If it does, go on silently. If it does not, the project is not initialized: ask one `AskUserQuestion`, once per run, never per document:
 
-- **Stop and run `/ai-workflow:init` first (Recommended)**: write nothing and stop, saying to run `/ai-workflow:init` and then `/ai-workflow:docs` again.
+- **Stop and run `/ai-flow:init` first (Recommended)**: write nothing and stop, saying to run `/ai-flow:init` and then `/ai-flow:docs` again.
 - **Continue without init**: go on with the run. Do not create `INDEX.md` or touch `CLAUDE.md`; the skill still writes documents only.
 
 ### Language
 
 The language of the generated documents is English by default. Do not ask which language to use; the skill asks no language question.
 
-Use another language only when the user asks for it: a language word in the invocation (`/ai-workflow:docs architecture polish`) or a request in the same message ("docs in Polish"). The language the user writes in is not such a request. The language is set once per run and applies to all documents of the run. File names, section headings of the skeletons and key technical terms (for example `Conventional Commits`, `worktree`, `Closes #<n>`) stay in English. Everything else in the documents is in that language.
+Use another language only when the user asks for it: a language word in the invocation (`/ai-flow:docs architecture polish`) or a request in the same message ("docs in Polish"). The language the user writes in is not such a request. The language is set once per run and applies to all documents of the run. File names, section headings of the skeletons and key technical terms (for example `Conventional Commits`, `worktree`, `Closes #<n>`) stay in English. Everything else in the documents is in that language.
 
 ### Interview rules
 
