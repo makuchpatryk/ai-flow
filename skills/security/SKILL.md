@@ -222,11 +222,12 @@ The verdict is `approved` when there are no findings or none selected, otherwise
 `security/log.md` in the task folder, the standard table used by every stage:
 
 ```markdown
-| Date and time | Stage | Event or decision | Result |
-| --- | --- | --- | --- |
-| 2026-12-05 10:15 | security | round 1 started | scope: uncommitted, workspace: feature/01-name |
+| Id | Date and time | Stage | Event or decision | Result |
+| --- | --- | --- | --- | --- |
+| E1 | 2026-12-05 10:15 | security | round 1 started | scope: uncommitted, workspace: feature/01-name |
 ```
 
+- `Id` is `E<n>`, one counter for the whole task: before writing a row, read every `*/log.md` of the task (including `design/log.md` when it exists), take the highest `E<n>` and add 1; the first row of a task is `E1`. An id is never reused or renumbered. `Q<n>`, `S<n>`, `R<n>`, `TST<n>` and `SEC<n>` stay in the event text. A log written before the `Id` column existed keeps its layout and is not numbered or migrated.
 - Date and time as `YYYY-MM-DD HH:MM`. Stage is always `security`.
 - Create the file with the header and separator when the first row is written. Write each row right after the event.
 - Only key events, as plain rows: `task folder created`, `task description`, `round <n> started`, `docs missing`, `Decision: checks`, `check skipped`, `checks`, `clarified`, `deviation`, `verified SEC<n>`, `not fixed SEC<n>`, `pending SEC<n>`, `findings: <n> high, <n> medium, <n> nice to have`, `Decision: fix list`, `verdict`.

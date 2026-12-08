@@ -148,12 +148,13 @@ The user may write a question or `explain` in "Other". Answer in chat, then ask 
 `tech-analysis/log.md`, the standard table used by every stage:
 
 ```markdown
-| Date and time | Stage | Event or decision | Result |
-| --- | --- | --- | --- |
-| 2026-12-03 10:15 | tech-analysis | Q1: <question> | <answer> |
-| 2026-12-03 10:16 | tech-analysis | repo scan done, summary confirmed | |
+| Id | Date and time | Stage | Event or decision | Result |
+| --- | --- | --- | --- | --- |
+| E1 | 2026-12-03 10:15 | tech-analysis | Q1: <question> | <answer> |
+| E2 | 2026-12-03 10:16 | tech-analysis | repo scan done, summary confirmed | |
 ```
 
+- `Id` is `E<n>`, one counter for the whole task: before writing a row, read every `*/log.md` of the task (including `design/log.md` when it exists), take the highest `E<n>` and add 1; the first row of a task is `E1`. An id is never reused or renumbered. `Q<n>`, `S<n>`, `R<n>`, `TST<n>` and `SEC<n>` stay in the event text. A log written before the `Id` column existed keeps its layout and is not numbered or migrated.
 - Date and time as `YYYY-MM-DD HH:MM`. Stage is always `tech-analysis`.
 - A numbered row: Event = `Q<n>: <question>`, Result = the user's answer (the option label, or the user's own text). A clarification adds `Clarification: <what was asked>` to Result.
 - Create the file with the header and separator when the first row is written.
@@ -318,7 +319,7 @@ Write `tech-analysis/plan.md` (in a fix plan the fix file, see "Fix plan from re
 
 Rules:
 
-- The H1 is the task title. `commit-pr` writes the `issue: #<n> <url>` line right under it, so nothing goes between the H1 and the first `##`.
+- The H1 is the task title. Nothing goes between the H1 and the first `##`. The GitHub issue number is not written here: `commit-pr` stores it only in `commit-pr/info.md`.
 - Tags in Approach are exactly `decision`, `fit`, `deviation`, `trade-off`, `docs to update`. Every item names its source `(Q<n>)`, an active `Q` from the log (never a superseded one), or a point of `analysis.md`.
 - Steps are numbered `N. [ ]`, atomic, ordered so dependencies come first. Tests are steps next to the code they test. All boxes stay unchecked: `implementation` ticks them. Production actions (hosted deploys, secrets, migrations on a live database) are not steps: they go to `Done when` as user actions.
 - No open questions and no timeline. An area answered `n/a` produces no item.

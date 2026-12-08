@@ -152,13 +152,14 @@ A step that is a production action (hosted deploy, secrets, migration on a live 
 `implementation/log.md` in the task folder, the standard table used by every stage:
 
 ```markdown
-| Date and time | Stage | Event or decision | Result |
-| --- | --- | --- | --- |
-| 2026-12-03 10:15 | implementation | Decision: workspace: feature branch | feature/01-name |
-| 2026-12-03 10:20 | implementation | S1 started: <step text> | |
-| 2026-12-03 10:24 | implementation | S1 done: <step text> | files: a.py, tests/test_a.py; snapshot: 3f9c1ab; tests ok |
+| Id | Date and time | Stage | Event or decision | Result |
+| --- | --- | --- | --- | --- |
+| E1 | 2026-12-03 10:15 | implementation | Decision: workspace: feature branch | feature/01-name |
+| E2 | 2026-12-03 10:20 | implementation | S1 started: <step text> | |
+| E3 | 2026-12-03 10:24 | implementation | S1 done: <step text> | files: a.py, tests/test_a.py; snapshot: 3f9c1ab; tests ok |
 ```
 
+- `Id` is `E<n>`, one counter for the whole task: before writing a row, read every `*/log.md` of the task (including `design/log.md` when it exists), take the highest `E<n>` and add 1; the first row of a task is `E1`. An id is never reused or renumbered. `Q<n>`, `S<n>`, `R<n>`, `TST<n>` and `SEC<n>` stay in the event text. A log written before the `Id` column existed keeps its layout and is not numbered or migrated.
 - Date and time as `YYYY-MM-DD HH:MM`. Stage is always `implementation`.
 - Create the file with the header and separator when the first row is written. Write each row right after the event, so an interrupted run can resume.
 - The log is cumulative across sessions and rounds. A later plan (for example a fix plan) continues the numbering after the highest `S<n>` used.

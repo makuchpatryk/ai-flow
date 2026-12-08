@@ -17,7 +17,7 @@ Only these, and only as described below:
 
 - commits and a push of the current work branch,
 - a GitHub issue, only if the task has none,
-- one line with the issue number in `tech-analysis/plan.md` of the task, only if it is not there yet,
+- `commit-pr/info.md` in the task folder: the line `issue: #<n> <url>`, the only place the issue number is stored (never in `tech-analysis/plan.md` or in other logs),
 - `commit-pr/log.md` in the task folder.
 
 No code edits, no other files.
@@ -48,12 +48,12 @@ Then read `.ai-flow/docs/git-rules.md` in full. From here on it is the source of
 
 ## Issue
 
-The task's issue is resolved before any commit, so the PR can close it.
+The task's issue is resolved before any commit, so the PR can close it and `commit-pr/info.md` is committed with the rest.
 
-1. Read `tech-analysis/plan.md` for a line `issue: #<n>`. If found, verify it with `gh issue view <n>`. Verified and open: use it. Missing, closed or not found: treat the saved number as stale and go on to step 2.
+1. Read `commit-pr/info.md` for a line `issue: #<n> <url>`. If found, verify it with `gh issue view <n>`. Verified and open: use it. Missing, closed or not found: treat the saved number as stale and go on to step 2. An old `issue:` line under the title of `tech-analysis/plan.md` is not read and not edited.
 2. No usable number: search with `gh issue list --search "<task title>" --state open`. The task title is the first heading of `tech-analysis/plan.md`. Exactly one clear match: ask one `AskUserQuestion`, use it (Recommended) or create a new one. Several or unclear matches: ask which one, with a "create a new issue" option. Never pick on your own.
 3. No issue: create it with `gh issue create --title "<task title>" --body-file <tmp file>`. Title and body come from `tech-analysis/plan.md`: goal, behavior and steps as a checklist. Write the body file to the scratchpad or the system temp dir, not the repo. Follow `git-rules.md` for any rule about the issue text, including attribution. Do not call `planning`.
-4. Save the number: if `tech-analysis/plan.md` has no `issue:` line, add `issue: #<n> <url>` as the line right under the title. If it has a stale one, replace that line.
+4. Save the number: write `issue: #<n> <url>` to `commit-pr/info.md` (create `commit-pr/` and the file if needed; replace a stale `issue:` line). This is the only place the number is stored.
 
 The outcome (found, chosen or created, with the number) is logged.
 
@@ -86,10 +86,12 @@ Follow `git-rules.md`:
 
 Create `commit-pr/` in the task folder when the stage starts (after the preconditions pass) and write `commit-pr/log.md` with the standard table:
 
-| Date and time | Stage | Event or decision | Result |
-| --- | --- | --- | --- |
+| Id | Date and time | Stage | Event or decision | Result |
+| --- | --- | --- | --- | --- |
 
-Stage = `commit-pr`. One row per event, written right after it happens: issue found or created (with number and URL), branch chosen, each commit (hash and subject), push, PR opened (URL). If the run stops early, the rows written so far stay. An existing `log.md` is appended to, never overwritten.
+`Id` is `E<n>`, one counter for the whole task: before writing a row, read every `*/log.md` of the task (including `design/log.md` when it exists), take the highest `E<n>` and add 1; the first row of a task is `E1`. An id is never reused or renumbered. `Q<n>`, `S<n>`, `R<n>`, `TST<n>` and `SEC<n>` stay in the event text. A log written before the `Id` column existed keeps its layout and is not numbered or migrated.
+
+Stage = `commit-pr`. One row per event, written right after it happens: issue found or created (with number and URL), branch chosen, each commit (hash and subject), push, PR opened (URL). Rows written after the commit (hashes, push, PR URL) are not part of the commits. If the run stops early, the rows written so far stay. An existing `log.md` is appended to, never overwritten.
 
 ## Closing summary
 
