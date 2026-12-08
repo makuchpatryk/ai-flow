@@ -1,13 +1,13 @@
 ---
 name: commit-pr
-description: Last stage of a task - follow the project's `.ai-flow/docs/git-rules.md`, find or create the task's GitHub issue, commit, push and open a pull request with `Closes #<n>`. Never merges. Use when the user says "commit and PR", "commit-pr", "open a PR", "zrób commit i PR", or runs `/ai-workflow:commit-pr`.
+description: Last stage of a task - follow the project's `.ai-flow/docs/git-rules.md`, find or create the task's GitHub issue, commit, push and open a pull request with `Closes #<n>`. Never merges. Use when the user says "commit and PR", "commit-pr", "open a PR", "zrób commit i PR", or runs `/ai-flow:commit-pr`.
 ---
 
 # commit-pr - commits and pull request
 
 Stage 8 of the work cycle. Takes the changes of one task and turns them into commits and an open pull request that closes the task's GitHub issue. Every rule about commits, branches and PRs comes from the project's `.ai-flow/docs/git-rules.md`; the skill has no rules of its own beyond the ones below.
 
-Invoked as `/ai-workflow:commit-pr <task folder path>`, the argument is optional.
+Invoked as `/ai-flow:commit-pr <task folder path>`, the argument is optional.
 
 The skill never merges, never force-pushes, never amends or rewrites existing commits and never deletes branches.
 
@@ -33,7 +33,7 @@ No code edits, no other files.
 
 - Argument is a path to `.ai-flow/tasks/NN-name`: use it.
 - No argument: list the folders in `.ai-flow/tasks/` and ask one `AskUserQuestion`: the highest-numbered folder first and marked `(Recommended)`, up to three more, "Other" for a path. If `.ai-flow/tasks/` is empty or missing, say so and stop.
-- The folder has no `tech-analysis/plan.md`: say the task has no plan, point to `/ai-workflow:planning`, write nothing and stop.
+- The folder has no `tech-analysis/plan.md`: say the task has no plan, point to `/ai-flow:planning`, write nothing and stop.
 
 ## Preconditions
 
@@ -41,7 +41,7 @@ Check in this order. Any failure: say what is wrong, write nothing, stop. Nothin
 
 1. The directory is a git repository with a GitHub remote. If not, say so and stop.
 2. `gh` is installed and authenticated (`gh auth status`). If not, say so and stop before any commit.
-3. `.ai-flow/docs/git-rules.md` exists. If it does not, propose `/ai-workflow:docs git-rules` and stop. Do not fall back to default rules.
+3. `.ai-flow/docs/git-rules.md` exists. If it does not, propose `/ai-flow:docs git-rules` and stop. Do not fall back to default rules.
 4. There is something to ship: uncommitted changes, or local commits not on the remote. If neither, say so and stop.
 
 Then read `.ai-flow/docs/git-rules.md` in full. From here on it is the source of truth for commit format, branch naming, whether to ask where to commit, PR title and body, and whether attribution lines are allowed or forbidden. When it conflicts with this skill's wording on any of those points, `git-rules.md` wins, except for the "never merge" rule above.

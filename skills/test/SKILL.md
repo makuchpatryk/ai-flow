@@ -1,6 +1,6 @@
 ---
 name: test
-description: Test audit of code - takes the uncommitted changes, named paths or the whole repo (`repo`), checks whether the code is tested well, finds missing and weak tests, says where unit, integration and e2e tests fit, asks when unsure, and writes `tests/tests.md` with gaps ranked High, Medium and Nice to have, each with a test contract, plus a fix list that `planning` turns into a fix plan. Use when the user says "test", "tests", "test audit", "sprawdź testy", "braki w testach", "dodaj testy e2e", "pokrycie testami", or runs `/ai-workflow:test`. Never edits code or tests.
+description: Test audit of code - takes the uncommitted changes, named paths or the whole repo (`repo`), checks whether the code is tested well, finds missing and weak tests, says where unit, integration and e2e tests fit, asks when unsure, and writes `tests/tests.md` with gaps ranked High, Medium and Nice to have, each with a test contract, plus a fix list that `planning` turns into a fix plan. Use when the user says "test", "tests", "test audit", "sprawdź testy", "braki w testach", "dodaj testy e2e", "pokrycie testami", or runs `/ai-flow:test`. Never edits code or tests.
 ---
 
 # test - test audit: gaps, weak tests and where integration and e2e tests fit
@@ -11,7 +11,7 @@ It asks only with `AskUserQuestion`, **one question per call**, never bundled, w
 
 It writes only: `tests/tests.md`, `tests/log.md` and the task folder (when created as `New task`). It never edits code or tests, never writes a test, never commits, pushes, switches or creates branches or worktrees, never installs tools and never contacts hosted systems.
 
-Invoked as `/ai-workflow:test [task folder] [paths...] [repo]`.
+Invoked as `/ai-flow:test [task folder] [paths...] [repo]`.
 
 ## Parameter and task folder
 
@@ -22,7 +22,7 @@ Invoked as `/ai-workflow:test [task folder] [paths...] [repo]`.
 - **Paths** (files or folders) = exactly those places, read in full, together with the tests that target them.
 - **The word `repo`** = the whole repository. It is the literal word; a path with that name is written `./repo`.
 - **No task folder in the parameter**: ask one control question (not numbered) which task the audit belongs to. Options: task folders that have `implementation/log.md`, highest number first, the first marked `(Recommended)`, up to two more, plus **New task**.
-- **No `.ai-flow/`**: say so, point to `/ai-workflow:init` and stop.
+- **No `.ai-flow/`**: say so, point to `/ai-flow:init` and stop.
 - **Nothing in scope** (clean tree, no paths, no `repo`): say so, name `repo` as the way to audit everything, and stop.
 - **A path that does not exist**: say so and stop.
 
@@ -301,15 +301,15 @@ End with a 3-5 line summary: scope, counts per severity, where integration and e
 Changes requested:
 
 ```text
-/ai-workflow:planning .ai-flow/tasks/<NN-name>/tests/tests.md
-/ai-workflow:test .ai-flow/tasks/<NN-name>      # after the fix plan is implemented, a new round
+/ai-flow:planning .ai-flow/tasks/<NN-name>/tests/tests.md
+/ai-flow:test .ai-flow/tasks/<NN-name>      # after the fix plan is implemented, a new round
 ```
 
 Approved:
 
 ```text
-/ai-workflow:security <task folder>      # when needed
-/ai-workflow:commit-pr <task folder>
+/ai-flow:security <task folder>      # when needed
+/ai-flow:commit-pr <task folder>
 ```
 
 `planning` decides whether a `TST` item needs a change in product code and asks the user when it does. Do not start `planning` or `implementation`. In worktree mode say that the report files are the worktree copies and that merging the branch is the user's job.

@@ -1,6 +1,6 @@
 ---
 name: biz-analysis
-description: Business analysis of a new task by interview - learns how the app works, asks business questions one at a time with a numbered log and rollback, checks the result with a second model and writes `analysis.md`. Use when the user says "biz analysis", "business analysis", "analiza biznesowa", "start new task", or runs `/ai-workflow:biz-analysis`.
+description: Business analysis of a new task by interview - learns how the app works, asks business questions one at a time with a numbered log and rollback, checks the result with a second model and writes `analysis.md`. Use when the user says "biz analysis", "business analysis", "analiza biznesowa", "start new task", or runs `/ai-flow:biz-analysis`.
 ---
 
 # biz-analysis - business analysis by interview
@@ -9,7 +9,7 @@ First stage of every new task. The skill works on the business problem only: wha
 
 The skill writes only the task folder under `.ai-flow/tasks/`, `biz-analysis/log.md` and `biz-analysis/analysis.md`. No code, no other files, no commits.
 
-Invoked as `/ai-workflow:biz-analysis <description or task folder path>`.
+Invoked as `/ai-flow:biz-analysis <description or task folder path>`.
 
 ## Parameter and task folder
 
@@ -221,7 +221,7 @@ Rules:
 End with a 3-5 line summary (the task folder, how many decisions and edge cases, which differences from the second model were taken) and a ready-to-paste snippet in a code block:
 
 ```text
-/ai-workflow:planning .ai-flow/tasks/<NN-name>/biz-analysis/analysis.md
+/ai-flow:planning .ai-flow/tasks/<NN-name>/biz-analysis/analysis.md
 ```
 
 Do not start planning or implementing.
