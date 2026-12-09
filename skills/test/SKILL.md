@@ -5,7 +5,7 @@ description: Test audit of code - takes the uncommitted changes, named paths or 
 
 # test - test audit: gaps, weak tests and where integration and e2e tests fit
 
-Stage 6 of the work cycle (it replaces the old "Test adv"). The skill checks whether the code in scope is tested well. It finds code with no test (`missing`) and tests that prove little (`weak`), and says where unit, integration and e2e tests should be added. It works like `review` and `security`: it binds to a task folder, takes the workspace from the log, writes rounds, and ends with a fix list of `[ ]` items. Every item carries a test contract (the expected behavior), so `planning` can plan the test from it without the chat; `implementation` then writes it. The report ranks gaps High, Medium, Nice to have.
+Stage 6 of the work cycle. The skill checks whether the code in scope is tested well. It finds code with no test (`missing`) and tests that prove little (`weak`), and says where unit, integration and e2e tests should be added. It works like `review` and `security`: it binds to a task folder, takes the workspace from the log, writes rounds, and ends with a fix list of `[ ]` items. Every item carries a test contract (the expected behavior), so `planning` can plan the test from it without the chat; `implementation` then writes it. The report ranks gaps High, Medium, Nice to have.
 
 It asks only with `AskUserQuestion`, **one question per call**, never bundled, with 2-4 concrete options and the recommended one first, marked `(Recommended)`. It never guesses and never asks what the task files, the docs or the code already answer. One pass, no second-model reviewer.
 

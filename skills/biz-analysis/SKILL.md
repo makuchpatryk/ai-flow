@@ -90,7 +90,7 @@ Show the summary and ask one control question (not numbered): **Confirm (Recomme
 
 ### Mandatory areas
 
-Each area is closed before the plan is written. Go through them in this order, deepening each until nothing in it is vague:
+Each area is closed before the analysis is written. Go through them in this order, deepening each until nothing in it is vague:
 
 1. **Problem and who has it**, including how it is handled today.
 2. **Scope and out of scope.**
@@ -98,11 +98,11 @@ Each area is closed before the plan is written. Go through them in this order, d
 4. **Trade-offs.**
 5. **Risks and assumptions.**
 
-An area with nothing to say is written down as `n/a` (one log row), never skipped. There is no mandatory goal or success-criteria area and no fixed "alternatives" area.
+An area with nothing to say is written down as `n/a` (one log row), never skipped.
 
 ### Challenge
 
-Only when the skill sees a real problem (the task makes no sense, a simpler or better way exists, answers contradict each other), ask a pointed question: state the concern, give the concrete alternative as an option and always include a `keep as is` option. There is no fixed challenge step.
+Only when the skill sees a real problem (the task makes no sense, a simpler or better way exists, answers contradict each other), ask a pointed question: state the concern, give the concrete alternative as an option and always include a `keep as is` option.
 
 ### Clarification
 
@@ -130,7 +130,7 @@ The user may write a question or `explain` in "Other". Answer in chat, then ask 
 ### Which questions get a number
 
 - **Numbered `Q1`, `Q2`, ... in the order asked:** the business interview questions (every question in "Interview", challenge questions included) and the version choices after the second-model comparison.
-- **Plain rows without `Q`, outside rollback:** control questions and events: task folder, resume/restart/abort, app scan confirmation, subagent model, "write the plan?", `task folder created`, `task description`, `no app to scan`, `resumed`, `restarted`, `second model run`, `plan saved`.
+- **Plain rows without `Q`, outside rollback:** control questions and events: task folder, resume/restart/abort, app scan confirmation, subagent model, "write the analysis?", `task folder created`, `task description`, `no app to scan`, `resumed`, `restarted`, `second model run`, `analysis saved`.
 - A re-asked question after a rollback or a clarification follows the numbering rules in "Rollback" and "Clarification".
 
 ## Rollback
@@ -144,7 +144,7 @@ When the user rolls back to `Q<n>`:
 3. Ask the question of `Q<n>` again under the **next free number** (if the highest used was `Q9`, the re-asked question is `Q10`). Interview then goes on with new numbers.
 4. If the drafts of the second model or `analysis.md` already exist, they are invalid. Discard the drafts; leave an existing `analysis.md` on disk until the final version replaces it. Redo the drafts after the interview closes again (see "Close gate and second model").
 
-Plain control rows (task folder, app scan, model choice, `plan saved`) are outside rollback and stay as they are.
+Plain control rows (task folder, app scan, model choice, `analysis saved`) are outside rollback and stay as they are.
 
 Recognise a rollback only when the wording is clearly one (`cofnij`, `zmień`, `wróć do`, `back to` plus a `Q` number). If the wording is unclear, ask one control question about what the user meant (roll back to which Q, or answer the current question with this text).
 
@@ -152,7 +152,7 @@ Recognise a rollback only when the wording is clearly one (`cofnij`, `zmień`, `
 
 ### Close gate
 
-When every mandatory area is closed, ask one control question (not numbered): **Write the plan (Recommended)** / **Keep asking**. Rollback via "Other" still works. Nothing is drafted or written before the user confirms. On "Keep asking", go back to the interview.
+When every mandatory area is closed, ask one control question (not numbered): **Write the analysis (Recommended)** / **Keep asking**. Rollback via "Other" still works. Nothing is drafted or written before the user confirms. On "Keep asking", go back to the interview.
 
 ### Model choice
 
@@ -215,7 +215,7 @@ Rules:
 - No open questions: the interview closes them. No technical content: no stack, libraries, files or code.
 - An area answered `n/a` produces no item.
 - If `analysis.md` already exists, overwrite it only after the final version is ready, never earlier.
-- After writing, add the log row `plan saved` with the path.
+- After writing, add the log row `analysis saved` with the path.
 
 ### Closing
 

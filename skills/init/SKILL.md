@@ -59,7 +59,7 @@ This folder holds the AI Flow data of the project: its documents and its tasks. 
 Rules for the skeleton:
 
 - No exists/missing markers next to the doc links. Markers would go stale as soon as `docs` writes a file.
-- No status markers and no task format. The file format and naming of a task are not defined yet; do not describe them.
+- No status markers and no description of task files: each stage skill defines its own task files, and the index only links to `tasks/`.
 - Add nothing else: no extra sections, no list of tasks, no skills list.
 
 ## CLAUDE.md

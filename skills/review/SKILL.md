@@ -161,7 +161,7 @@ The verdict is `approved` when there are no findings or none selected, otherwise
 
 ## Finish
 
-End with a 3-5 line summary: scope, counts per severity, selected items, check results, verdict. Then a ready-to-paste snippet in one code block, with the task folder as the argument. Skills that are not built yet are marked `planned`.
+End with a 3-5 line summary: scope, counts per severity, selected items, check results, verdict. Then a ready-to-paste snippet in one code block, with the task folder as the argument.
 
 Changes requested:
 
