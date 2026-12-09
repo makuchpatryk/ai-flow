@@ -1,15 +1,15 @@
 ---
 name: implementation
-description: Implement checkbox steps one at a time - from a technical plan (`plan.md` or a fix plan `fix-*.md`), a task folder or a plain description done as one step. Asks where to work and how often to stop, runs checks (tests, lint, types) only when asked, logs every step with a rollback point in `implementation/log.md`, follows `.ai-flow/docs/`, ends with a summary, a Headroom savings report and snippets for the next stages. Use when the user says "implement", "implementation", "implementacja", "start coding", "zaimplementuj", or runs `/ai-flow:implementation`. Never commits, merges or pushes.
+description: Implement checkbox steps one at a time - from a technical plan (`plan.md` or a fix plan `fix-*.md`), a task folder or a plain description done as one step. Asks where to work and how often to stop, runs checks (tests, lint, types) only when asked, logs every step with a rollback point in `implementation/log.md`, follows `.ai-flow/docs/`, ends with a summary, an optional Headroom savings report (asked at the end) and snippets for the next stages. Use when the user says "implement", "implementation", "implementacja", "start coding", "zaimplementuj", or runs `/ai-flow:implementation`. Never commits, merges or pushes.
 ---
 
 # implementation - steps to code, with a rollback log
 
-Stage 4 of the work cycle. The skill turns a list of `[ ]` steps into code, one step at a time. The list comes from a plan written by `planning`: `tech-analysis/plan.md` or a fix plan `tech-analysis/fix-*.md`. A plain description is done as one step. The skill never plans: findings of `review`, `test` and `security` reach it only through a fix plan. The skill follows the project's `.ai-flow/docs/`, asks where to work and how often to stop, runs checks only when the user asks (once, at the end), ticks each step in its source, writes a numbered row per step to `implementation/log.md` so the user can roll back to any step, and ends with a summary, a Headroom savings report and snippets for the next stages.
+Stage 4 of the work cycle. The skill turns a list of `[ ]` steps into code, one step at a time. The list comes from a plan written by `planning`: `tech-analysis/plan.md` or a fix plan `tech-analysis/fix-*.md`. A plain description is done as one step. The skill never plans: findings of `review`, `test` and `security` reach it only through a fix plan. The skill follows the project's `.ai-flow/docs/`, asks where to work and how often to stop, runs checks only when the user asks (once, at the end), ticks each step in its source, writes a numbered row per step to `implementation/log.md` so the user can roll back to any step, and ends with a summary, an optional Headroom savings report (asked at the end) and snippets for the next stages.
 
 It asks only with `AskUserQuestion`, **one question per call**, never bundled, with 2-4 concrete options and the recommended one first, marked `(Recommended)`. It never guesses and never asks what the source file, the docs or the repo already answer.
 
-It writes only: the code and tests the steps name, the ticks in the source file, `implementation/log.md`, docs that the change makes stale, and the task folder (when created for a description). It never commits, merges, pushes, switches or removes branches or worktrees, and never runs anything that deploys. Commits belong to `commit-pr`.
+It writes only: the code and tests the steps name, the ticks in the source file, `implementation/log.md`, docs that the change makes stale, and the task folder (when created for a description). It never commits, merges, pushes or removes branches or worktrees, creates or switches to one only as the workspace answer says, and never runs anything that deploys. Commits belong to `commit-pr`.
 
 Invoked as `/ai-flow:implementation <path to a file with checkboxes, task folder path or description> [--checks tests,lint,types]`. `--checks` is optional and takes any subset of `tests`, `lint`, `types` (see "Checks (opt-in)").
 
@@ -200,14 +200,14 @@ After the last step, or when the run stopped:
    - checks: results and checks skipped, or `checks not run (none chosen)`,
    - user actions (production actions skipped, new secrets and the like),
    - which `Done when` items of the source are met and which are not.
-3. **Headroom.** Call `mcp__headroom__headroom_stats` again and diff against the baseline. Print:
+3. **Headroom.** Only when the baseline was taken (see "Headroom baseline"); without it ask nothing and print `Headroom: unavailable (<reason>)`. Otherwise ask one `AskUserQuestion`: **Show Headroom savings (Recommended)** / **Skip**, and log the plain row `Decision: headroom: <answer>`. On **Skip** call nothing and print no report. On **Show** call `mcp__headroom__headroom_stats` again and diff against the baseline. Print the tokens saved and the approximate savings in dollars:
 
    ```text
    Headroom (this run): <n> requests, <n> tokens saved
    Estimated savings: $<x> compression + $<y> cache = $<x+y>
    ```
 
-   Use the tool's numbers as printed, never estimates. The sum is the only number the skill computes. If the baseline or the tool is missing: `Headroom: unavailable (<reason>)`. This is a report only: never call `headroom_compress` or `headroom_retrieve` for it. Add the plain row `headroom` to the log with the same numbers.
+   Use the tool's numbers as printed; its dollar figures are its own estimates, so the label keeps the word `Estimated`. The sum is the only number the skill computes. If the second call fails: `Headroom: unavailable (<reason>)`. This is a report only: never call `headroom_compress` or `headroom_retrieve` for it. Add the plain row `headroom` to the log with the same numbers.
 4. **Log.** Add the plain row `finished` with steps done and left.
 5. **Next steps**, as ready-to-paste snippets in one code block, with the task folder as the argument.
 

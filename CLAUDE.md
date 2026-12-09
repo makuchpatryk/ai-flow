@@ -1,4 +1,4 @@
-# Claude Code Guidelines for Lean Tracker
+# Claude Code Guidelines for ai-flow
 
 ## Commits
 
@@ -8,8 +8,8 @@
 - **Ask where to commit, every time**: before any commit ask whether to commit on `main` or on a dedicated branch (suggest a name such as `fix/<task>`). Never pick a branch or `main` on your own
 
 Examples:
-- `feat: add diary entry snapshot`
-- `fix: clamp recents to 20 items`
+- `feat: add review skill`
+- `fix: keep ticks on resume`
 
 ## Pull requests
 
@@ -19,4 +19,4 @@ Examples:
 
 ## Git worktrees
 
-- **Ask where to work, every run**: implementation asks whether to use its own git worktree (`.claude/worktrees/<task-name>` on branch `feature/<task-name>`, `<task-name>` = spec file name without `.md`, created from the current `HEAD`; main checkout untouched) or the current branch. Review asks which one to review. Never assume. If the directory is not a git repository, skills work in place and say so
+- **Ask where to work, every run**: implementation asks whether to work on a feature branch (`feature/<task-name>`, created from the current `HEAD`), in its own git worktree (`.claude/worktrees/<task-name>` on branch `feature/<task-name>`, created from the current `HEAD`; main checkout untouched) or on the current branch; `<task-name>` = spec file name without `.md`. Review does not ask: it reads the workspace from `Decision: workspace` in `implementation/log.md`. Never assume. If the directory is not a git repository, skills work in place and say so

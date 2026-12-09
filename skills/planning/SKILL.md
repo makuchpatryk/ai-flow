@@ -126,7 +126,7 @@ An area with nothing to say is written down as `n/a` (one log row), never skippe
 
 ### Challenge
 
-Only when the skill sees a real problem (a simpler or better technical way, answers that contradict each other, a conflict with a docs rule), ask a pointed question: state the concern, give the concrete alternative as an option and always include a `keep as is` option. A deviation from a docs rule that the user keeps is recorded in the plan as `deviation`. There is no fixed challenge step.
+Only when the skill sees a real problem (a simpler or better technical way, answers that contradict each other, a conflict with a docs rule), ask a pointed question: state the concern, give the concrete alternative as an option and always include a `keep as is` option. A deviation from a docs rule that the user keeps is recorded in the plan as `deviation`.
 
 ### Conflict with the business analysis
 

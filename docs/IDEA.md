@@ -71,7 +71,7 @@ Etap realizuje skill `implementation` (`/ai-flow:implementation`).
 3. Pytania na starcie, po jednym: gdzie pracować (feature branch, worktree, bieżący branch; nazwy z `git-rules.md`), jak często się zatrzymywać (tylko gdy coś wypłynie albo po każdym kroku). Checki są domyślnie wyłączone (`Decision: checks: none`) i uruchamiają się tylko na prośbę (`--checks tests,lint,types`, tekst albo "Other"), zawsze raz na końcu.
 4. Krok po kroku: każdy krok to `S<n>` w `implementation/log.md` z plikami i snapshotem (`git stash create`). Po kroku Claude odznacza go w pliku źródłowym, krótko podsumowuje i w trybie "po każdym kroku" pyta, czy iść dalej.
 5. Cofanie: `cofnij do S<n>` przywraca pliki późniejszych kroków ze snapshotu, odznacza je i oznacza ich wpisy jako `superseded by rollback to S<n>`. Skill nie commituje.
-6. Na końcu: podsumowanie, raport Headroom (tokeny i szacowane oszczędności, jeśli narzędzie jest dostępne) i snippety do `review`, `test`, `security` i `commit-pr`. Po planie poprawek: nowa runda skilli z linii `Source:`, potem `commit-pr`.
+6. Na końcu: podsumowanie, pytanie, czy pokazać raport Headroom (tokeny i szacowane oszczędności w przybliżeniu na kwoty, jeśli narzędzie jest dostępne) i snippety do `review`, `test`, `security` i `commit-pr`. Po planie poprawek: nowa runda skilli z linii `Source:`, potem `commit-pr`.
 
 ### 5. Review
 
