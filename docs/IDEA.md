@@ -15,7 +15,7 @@ Każda nowa rzecz zaczyna się od analizy biznesowej. Schematy flow: [cykl pracy
 | 1. Analiza biznesowa | Start każdej nowej rzeczy | `biz-analysis/analysis.md` |
 | 2. Mocki (opcjonalnie) | Wizualny projekt, np. w Claude Design | `design/` |
 | 3. Analiza techniczna | Dopasowanie do istniejącego PRD; plan poprawek z raportów review/test/security | `tech-analysis/plan.md`, `tech-analysis/fix-*.md` |
-| 4. Implementacja | Realizacja planu krok po kroku | Kod, `implementation/log.md` |
+| 4. Implementacja | Realizacja planu krok po kroku | Kod, `implement/log.md` |
 | 5. Review | Weryfikacja zmian | `review/review.md` |
 | 6. Test (opcjonalnie) | Audyt testów: braki, słabe testy, miejsca na integration i e2e | `tests/tests.md` |
 | 7. Security (w razie potrzeby) | Sprawdzenie bezpieczeństwa | `security/security.md` |
@@ -23,15 +23,17 @@ Każda nowa rzecz zaczyna się od analizy biznesowej. Schematy flow: [cykl pracy
 
 ## Jak z tym pracować
 
-Każdy etap prowadzi do następnego. Pętla zwrotna idzie przez planowanie: review, test i security mówią, **co** ma być prawdą po poprawce, `planning` ustala, **jak** to zrobić, a `implementation` tylko wykonuje plan. Wszystko trafia do folderu zadania `.ai-flow/tasks/NN-nazwa-zadania/`, a każdy etap ma w nim własny folder z plikiem głównym i `log.md`. Układ: [workflow/files.md](workflow/files.md).
+Każdy etap prowadzi do następnego. Pętla zwrotna idzie przez planowanie: review, test i security mówią, **co** ma być prawdą po poprawce, `planning` ustala, **jak** to zrobić, a `implement` tylko wykonuje plan. Wszystko trafia do folderu zadania `.ai-flow/tasks/NN-nazwa-zadania/`, a każdy etap ma w nim własny folder z plikiem głównym i `log.md`. Układ: [workflow/files.md](workflow/files.md).
 
-**Zasada pytań:** Claude pyta narzędziem `AskUserQuestion`, zawsze po jednym pytaniu. Nie łączy kilku pytań w jedno wywołanie.
+**Zasada pytań:** Claude pyta narzędziem `AskUserQuestion`, zawsze po jednym pytaniu. Jedyny wyjątek: pytania na starcie niezwiązane z zadaniem (głębokość, folder zadania, wznowienie, workspace, tryb zatrzymań i podobne) idą w jednym wywołaniu, do 4 pytań, we wszystkich skillach. Pytania o samo zadanie i decyzje w trakcie pracy zostają po jednym.
 
 ### 1. Analiza biznesowa
 
+Na samym początku, w jednym wywołaniu z pytaniami kontrolnymi (folder zadania, wznowienie), Claude pyta o głębokość: **Deep** (pełny wywiad, jak dotąd) albo **Light** (każdy obszar po 1-2 pytaniach, krótsza analiza z tymi samymi sekcjami). Wybór trafia do logu jako `depth: deep` lub `depth: light` i nie zmienia pytania o drugi model.
+
 1. Skan aplikacji: Claude czyta projekt i streszcza biznesowo, jak aplikacja działa dziś. Użytkownik potwierdza lub poprawia.
 2. Claude zadaje pytania biznesowe, jedno za drugim. Każde pytanie ma numer `Q<n>` w `biz-analysis/log.md`. Cofnięcie do `Q<n>` oznacza to pytanie i późniejsze jako wycofane, a pytanie wraca pod nowym numerem.
-3. Subagent na wybranym modelu (domyślnie haiku) pisze niezależną analizę z tych samych odpowiedzi. Użytkownik wybiera wersję w każdym spornym punkcie.
+3. Subagent na wybranym modelu (domyślnie haiku) pisze niezależną analizę z tych samych odpowiedzi. Użytkownik wybiera wersję w każdym spornym punkcie. Pytanie o model ma zawsze opcję `Skip`: bez drugiej analizy i bez porównania (`second model run: skipped`).
 4. Zapisuje analizę w `biz-analysis/analysis.md` (Problem, Decisions, Edge cases), a zdarzenia w `biz-analysis/log.md` obok.
 5. Na koniec daje gotowy snippet do uruchomienia planowania technicznego.
 
@@ -44,12 +46,14 @@ Każdy etap prowadzi do następnego. Pętla zwrotna idzie przez planowanie: revi
 
 Etap realizuje skill `planning` (`/ai-flow:planning`). Zajmuje się tylko stroną techniczną i nie otwiera od nowa decyzji biznesowych z analizy.
 
+Na samym początku, w jednym wywołaniu z pozostałymi pytaniami kontrolnymi (plan poprawek czy ponowny plan, folder zadania, wznowienie, brak docs), Claude pyta o głębokość: **Deep** albo **Light** (każdy obszar po 1-2 pytaniach, grubsze kroki, tylko istotne pozycje; ten sam układ pliku). Dotyczy też planu poprawek. Wybór trafia do logu jako `depth: <deep|light>`; wznowienie bierze go z logu, restart pyta ponownie.
+
 1. Parametr: ścieżka do `analysis.md`, folder zadania albo sam opis (zadanie bez analizy biznesowej). Tryb poprawek: ścieżka (lub kilka) do raportu `review/review.md`, `tests/tests.md`, `security/security.md` albo folder zadania z otwartymi uwagami (`[ ]`); wtedy pierwsze pytanie to plan poprawek czy ponowny plan, a potem które raporty włączyć.
 2. Claude czyta analizę biznesową, `design/` i dokumenty z `.ai-flow/docs/` (architecture, code-quality, deploy). Brak dokumentów: ostrzeżenie i jedno pytanie, czy iść dalej.
 3. Skan repo: Claude czyta kod i streszcza technicznie, jak repo działa dziś i czego dotyka zadanie. Użytkownik potwierdza lub poprawia.
 4. Claude zadaje pytania techniczne, jedno za drugim, każde z numerem `Q<n>` w `tech-analysis/log.md` i z cofaniem jak w analizie biznesowej. Obszary: podejście i dopasowanie do repo i docs, zmiany (moduły, dane, kontrakty, deploy), edge cases i problemy, ryzyka i trade-offy, testy.
 5. Decyzja z analizy biznesowej technicznie niewykonalna lub zbyt kosztowna: pytanie, czy wrócić do `biz-analysis`, czy kontynuować z analizą bez zmian. Kontynuacja loguje `conflict accepted: <punkt>`, nie zmienia `analysis.md` i zapisuje konflikt w planie jako `[risk]` oraz, gdy trzeba, `User action:` w `Done when`.
-6. Subagent na wybranym modelu (domyślnie sonnet) sam czyta repo i docs i pisze niezależny plan z tych samych odpowiedzi. Użytkownik wybiera wersję w każdym spornym punkcie.
+6. Subagent na wybranym modelu (domyślnie sonnet) sam czyta repo i docs i pisze niezależny plan z tych samych odpowiedzi. Użytkownik wybiera wersję w każdym spornym punkcie. Pytanie o model ma zawsze opcję `Skip`: bez drugiego planu i bez porównania.
 7. Zapisuje plan w `tech-analysis/plan.md` (Goal, Approach, Steps, Edge cases and risks, Tests, Done when), a zdarzenia w `tech-analysis/log.md` obok.
 8. Na koniec daje gotowy snippet do uruchomienia implementacji.
 
@@ -57,28 +61,28 @@ Etap realizuje skill `planning` (`/ai-flow:planning`). Zajmuje się tylko stron�
 
 - Planowane są tylko otwarte uwagi `[ ]`. Uwagi `(not selected)`, listy `Not verifiable` i `[x]` są pomijane.
 - Raporty mówią, co ma być prawdą (`Expected:`), a planning ustala jak. Uwagę, która wygląda na błędną albo niewartą poprawki, planning odrzuca tylko po pytaniu `Q<n>` (**Fix it** / **Reject**), nigdy sam.
-- Drugi model jest opcjonalny: pytanie o model ma opcję `Skip`, polecaną przy 3 uwagach lub mniej.
+- Opcja `Skip` jest polecana przy 3 uwagach lub mniej (w planie zwykłym `Skip` jest dostępny, ale nie polecany).
 - Wynik: `tech-analysis/fix-<źródła>-<n>.md` (źródła w kolejności review, test, security, np. `fix-review-security-2.md`; `<n>` to wspólny licznik w zadaniu). Plan ma linię `Source:` pod tytułem, kroki cytują uwagi (`(R3, SEC1)`) i sekcję `Rejected`.
-- Po zapisaniu planning zmienia zaplanowane uwagi w raportach na `[x]` z ` -> fix-review-1.md` (odrzucone: `-> rejected in ...: <powód>`). Workspace bierze z `implementation/log.md`.
-- Snippet na koniec: `/ai-flow:implementation <task>/tech-analysis/fix-<źródła>-<n>.md`.
+- Po zapisaniu planning zmienia zaplanowane uwagi w raportach na `[x]` z ` -> fix-review-1.md` (odrzucone: `-> rejected in ...: <powód>`). Workspace bierze z `implement/log.md`.
+- Snippet na koniec: `/ai-flow:implement <task>/tech-analysis/fix-<źródła>-<n>.md`.
 
 ### 4. Implementacja
 
-Etap realizuje skill `implementation` (`/ai-flow:implementation`).
+Etap realizuje skill `implement` (`/ai-flow:implement`).
 
 1. Parametr: plan z krokami `[ ]` (`tech-analysis/plan.md` albo plan poprawek `tech-analysis/fix-*.md`), folder zadania albo sam opis (wykonywany jako jeden krok, bez listy kroków; gdy opis jest za duży, pytanie: najpierw `planning` czy jeden krok). Raport review/test/security skill odrzuca i wskazuje `/ai-flow:planning <raport>`.
 2. Claude czyta cały folder `.ai-flow/docs/` (architecture, code-quality, deploy, git-rules) i traktuje go jako wiążący. Krok sprzeczny z regułą docs: stop i pytanie.
-3. Pytania na starcie, po jednym: gdzie pracować (feature branch, worktree, bieżący branch; nazwy z `git-rules.md`), jak często się zatrzymywać (tylko gdy coś wypłynie albo po każdym kroku). Checki są domyślnie wyłączone (`Decision: checks: none`) i uruchamiają się tylko na prośbę (`--checks tests,lint,types`, tekst albo "Other"), zawsze raz na końcu.
-4. Krok po kroku: każdy krok to `S<n>` w `implementation/log.md` z plikami i snapshotem (`git stash create`). Po kroku Claude odznacza go w pliku źródłowym, krótko podsumowuje i w trybie "po każdym kroku" pyta, czy iść dalej.
+3. Pytania na starcie w jednym wywołaniu: gdzie pracować (feature branch, worktree, bieżący branch; nazwy z `git-rules.md`), jak często się zatrzymywać (tylko gdy coś wypłynie albo po każdym kroku). Skill nigdy sam nie uruchamia testów, lintu ani typów. Osobne pytanie na końcu, przed podsumowaniem, pyta, które checki uruchomić (Tests, Lint, Types, brak jest poprawny); `--checks tests,lint,types` albo checki wskazane tekstem zastępują to pytanie. Checki lecą raz.
+4. Krok po kroku: każdy krok to `S<n>` w `implement/log.md` z plikami i snapshotem (`git stash create`). Po kroku Claude odznacza go w pliku źródłowym, krótko podsumowuje i w trybie "po każdym kroku" pyta, czy iść dalej.
 5. Cofanie: `cofnij do S<n>` przywraca pliki późniejszych kroków ze snapshotu, odznacza je i oznacza ich wpisy jako `superseded by rollback to S<n>`. Skill nie commituje.
-6. Na końcu: podsumowanie, pytanie, czy pokazać raport Headroom (tokeny i szacowane oszczędności w przybliżeniu na kwoty, jeśli narzędzie jest dostępne) i snippety do `review`, `test`, `security` i `commit-pr`. Po planie poprawek: nowa runda skilli z linii `Source:`, potem `commit-pr`.
+6. Na końcu: podsumowanie, ostatnie pytanie (po checkach i podsumowaniu), czy pokazać raport Headroom, jeśli narzędzie jest dostępne: requesty, wysłane tokeny (szacunek), tokeny zaoszczędzone z kompresji i z cache, zapłacone z Headroom i bez, zaoszczędzone dolary i rodzaje oszczędności (kompresja, cache), za ten run i snippety do `review`, `test`, `security` i `commit-pr`. Po planie poprawek: nowa runda skilli z linii `Source:`, potem `commit-pr`.
 
 ### 5. Review
 
 Etap realizuje skill `review` (`/ai-flow:review`).
 
-1. Parametr: folder zadania, ścieżki (plik lub folder czytany w całości) i/lub słowo `repo`. Domyślnie zakres to niezacommitowane zmiany, ścieżki go zawężają, `repo` obejmuje całe repo. Bez folderu zadania jedno pytanie, do którego zadania należy review (lub nowe zadanie). Workspace bierze z `Decision: workspace` w `implementation/log.md`, bez pytania.
-2. Claude czyta zadanie (`plan.md`, `analysis.md`, `implementation/log.md`) i cały `.ai-flow/docs/`, potem pyta, które checki uruchomić (testy, lint, typy). Błąd checka jest uwagą.
+1. Parametr: folder zadania, ścieżki (plik lub folder czytany w całości) i/lub słowo `repo`. Domyślnie zakres to niezacommitowane zmiany, ścieżki go zawężają, `repo` obejmuje całe repo. Bez folderu zadania jedno pytanie, do którego zadania należy review (lub nowe zadanie). Workspace bierze z `Decision: workspace` w `implement/log.md`, bez pytania.
+2. Claude czyta zadanie (`plan.md`, `analysis.md`, `implement/log.md`) i cały `.ai-flow/docs/`, potem pyta, które checki uruchomić (testy, lint, typy). Błąd checka jest uwagą.
 3. Sprawdza zgodność z zadaniem, architekturę, jakość kodu, deploy i inne reguły docs. Gdy nie jest pewny, pyta narzędziem `AskUserQuestion`, po jednym pytaniu na wątpliwość.
 4. Uwagi w `review/review.md` dzielą się na ważne, mniej ważne i kosmetyczne. Każda to `R<n>` ze źródłem, problemem, dowodem (kod), oczekiwanym stanem (`Expected:`, bez snippetu i bez wyboru rozwiązania) i ryzykiem. Na końcu pytanie, które uwagi trafiają na listę poprawek (`[ ]`).
 5. Kolejny przebieg dopisuje `## Round <n>` do tego samego pliku. Sprawdza uwagi odhaczone przez `planning` (`[x]` z `-> <plik fix>`), ale tylko gdy wszystkie kroki tego planu, które je cytują, są odhaczone (`verified` / `not fixed`); pozostałe są `pending`, odrzucone pomija. Zdarzenia trafiają do `review/log.md`.
@@ -88,7 +92,7 @@ Etap realizuje skill `review` (`/ai-flow:review`).
 
 Etap realizuje skill `test` (`/ai-flow:test`) i zastępuje dawny "Test adv".
 
-1. Parametr: folder zadania, ścieżki i/lub słowo `repo`, tak samo jak w `review` i `security`. Domyślnie zakres to niezacommitowane zmiany plus kod, który o ich pokryciu decyduje, i istniejące testy zmienianych modułów. Bez folderu zadania jedno pytanie, do którego zadania należy audyt (lub nowe zadanie). Workspace bierze z `Decision: workspace` w `implementation/log.md`, bez pytania.
+1. Parametr: folder zadania, ścieżki i/lub słowo `repo`, tak samo jak w `review` i `security`. Domyślnie zakres to niezacommitowane zmiany plus kod, który o ich pokryciu decyduje, i istniejące testy zmienianych modułów. Bez folderu zadania jedno pytanie, do którego zadania należy audyt (lub nowe zadanie). Workspace bierze z `Decision: workspace` w `implement/log.md`, bez pytania.
 2. Claude czyta zadanie, cały `.ai-flow/docs/`, manifesty, konfigurację testów, CI oraz pliki w zakresie z testami, które je dotyczą. Opisuje blok `Test setup` (frameworki, gdzie leżą testy, jak je uruchomić, jakie typy testów już są). Typ testów zabroniony lub odroczony w docs nie jest proponowany. Brak frameworka testów: jedno pytanie, jaki założyć, nic nie jest instalowane.
 3. Jedno pytanie o checki (multiSelect): uruchomienie istniejących testów (tylko komenda z docs lub repo) i pokrycie (tylko gdy narzędzie jest już zainstalowane). Pokrycie jest dowodem, nie celem. Testy integracyjne i e2e wymagające urządzenia, przeglądarki lub sieci nie są uruchamiane.
 4. Obszary: logika biznesowa, ścieżki błędów i skrajne, kontrakty i API, dane i persystencja, integracje, przepływy użytkownika, regresje, jakość istniejących testów. Każda uwaga ma rodzaj (`missing` lub `weak`) i typ (unit, integration, e2e, zawsze najtańszy, który może zawieść z prawdziwego powodu).
@@ -99,7 +103,7 @@ Etap realizuje skill `test` (`/ai-flow:test`) i zastępuje dawny "Test adv".
 
 Etap realizuje skill `security` (`/ai-flow:security`).
 
-1. Parametr: folder zadania i/lub ścieżki oraz słowo `repo`. Domyślnie zakres to niezacommitowane zmiany plus kod za granicami zaufania, których dotykają; ścieżki zawężają zakres, `repo` obejmuje całe repo. Bez folderu zadania jedno pytanie, do którego zadania należy audyt (lub nowe zadanie). Workspace bierze z `Decision: workspace` w `implementation/log.md`, bez pytania.
+1. Parametr: folder zadania i/lub ścieżki oraz słowo `repo`. Domyślnie zakres to niezacommitowane zmiany plus kod za granicami zaufania, których dotykają; ścieżki zawężają zakres, `repo` obejmuje całe repo. Bez folderu zadania jedno pytanie, do którego zadania należy audyt (lub nowe zadanie). Workspace bierze z `Decision: workspace` w `implement/log.md`, bez pytania.
 2. Claude czyta zadanie, cały `.ai-flow/docs/` oraz pliki stacku (manifesty, env example, Dockerfile, CI, konfig frameworka), opisuje stack i powierzchnię ataku, a obszary, których projekt nie dotyczy, oznacza `N/A`.
 3. Obszary: sekrety i env, wycieki danych, auth i sesje, autoryzacja, walidacja i injection, frontend, backend i API, transport i kryptografia, aplikacje klienckie, infrastruktura, supply chain i CI/CD, logi i reakcja na incydenty, logika biznesowa i nadużycia, zaakceptowane ryzyko. Kod jest tylko czytany, nic nie jest uruchamiane na żywych systemach i żaden sekret nie trafia do raportu.
 4. Pytanie o skanery, wyłącznie już zainstalowane (audyt zależności przez sieć, skan sekretów, analiza statyczna, skan kontenerów i IaC), i o testy z testami guard. Trafienie skanera jest uwagą dopiero po potwierdzeniu w kodzie.
@@ -115,7 +119,7 @@ Etap realizuje skill `commit-pr` (`/ai-flow:commit-pr`).
 3. Szuka issue zadania: numer z `commit-pr/info.md` (linia `issue: #<n> <url>`), weryfikacja przez `gh issue view`, a bez numeru `gh issue list --search` po tytule zadania.
 4. Gdy issue nie ma, sam tworzy je przez `gh issue create` na podstawie zadania (tytuł i treść z `tech-analysis/plan.md`) i zapisuje numer tylko w `commit-pr/info.md` (nigdzie indziej), przed commitami, więc plik trafia do commitów. Nie woła `planning`.
 5. Commituje zgodnie z `git-rules.md`, robi push i otwiera PR z `Closes #<n>` w opisie. Nigdy nie merguje.
-6. Zapisuje w `commit-pr/log.md`: znalezione lub utworzone issue, commity, URL PR.
+6. Zapisuje w `commit-pr/log.md` przed commitami, więc log jedzie w commitach: znalezione lub utworzone issue, wybraną gałąź i plan (commity, push, PR). Wszystkie niezacommitowane pliki folderu zadania (logi i raporty innych etapów też) trafiają do commitów, domyślnie do ostatniego. Po PR nic już nie jest zapisywane; hashe i URL PR są tylko w podsumowaniu, które podaje też wynik `git status` (czysto albo lista pozostałych plików z powodem). Bez amend i force-push.
 
 ### Log zdarzeń
 
@@ -144,7 +148,7 @@ Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs` tworzy ją pr
         ├── biz-analysis/
         ├── design/
         ├── tech-analysis/
-        ├── implementation/
+        ├── implement/
         ├── review/
         ├── tests/
         └── commit-pr/        # info.md (numer issue), log.md
@@ -156,7 +160,7 @@ Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs` tworzy ją pr
 
 ## Instalacja i komendy
 
-Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs`, `biz-analysis`, `planning`, `implementation`, `review`, `test`, `security` i `commit-pr`, reszta drzewa poniżej to plan.
+Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs`, `biz-analysis`, `planning`, `implement`, `review`, `test`, `security` i `commit-pr`, reszta drzewa poniżej to plan.
 
 ```text
 ai-flow/
@@ -168,7 +172,7 @@ ai-flow/
 │   ├── docs/
 │   ├── biz-analysis/
 │   ├── planning/
-│   ├── implementation/
+│   ├── implement/
 │   ├── review/
 │   ├── test/
 │   ├── security/

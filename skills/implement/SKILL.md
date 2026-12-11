@@ -1,17 +1,17 @@
 ---
-name: implementation
-description: Implement checkbox steps one at a time - from a technical plan (`plan.md` or a fix plan `fix-*.md`), a task folder or a plain description done as one step. Asks where to work and how often to stop, runs checks (tests, lint, types) only when asked, logs every step with a rollback point in `implementation/log.md`, follows `.ai-flow/docs/`, ends with a summary, an optional Headroom savings report (asked at the end) and snippets for the next stages. Use when the user says "implement", "implementation", "implementacja", "start coding", "zaimplementuj", or runs `/ai-flow:implementation`. Never commits, merges or pushes.
+name: implement
+description: Implement checkbox steps one at a time - from a technical plan (`plan.md` or a fix plan `fix-*.md`), a task folder or a plain description done as one step. Asks where to work and how often to stop (as one group of start questions), never runs a check on its own and asks at the end which checks (tests, lint, types) to run, if any, logs every step with a rollback point in `implement/log.md`, follows `.ai-flow/docs/`, ends with a summary, an optional Headroom report with tokens, cost and the kinds of savings (asked last, at the end) and snippets for the next stages. Use when the user says "implement", "implementation", "implementacja", "start coding", "zaimplementuj", or runs `/ai-flow:implement`. Never commits, merges or pushes.
 ---
 
-# implementation - steps to code, with a rollback log
+# implement - steps to code, with a rollback log
 
-Stage 4 of the work cycle. The skill turns a list of `[ ]` steps into code, one step at a time. The list comes from a plan written by `planning`: `tech-analysis/plan.md` or a fix plan `tech-analysis/fix-*.md`. A plain description is done as one step. The skill never plans: findings of `review`, `test` and `security` reach it only through a fix plan. The skill follows the project's `.ai-flow/docs/`, asks where to work and how often to stop, runs checks only when the user asks (once, at the end), ticks each step in its source, writes a numbered row per step to `implementation/log.md` so the user can roll back to any step, and ends with a summary, an optional Headroom savings report (asked at the end) and snippets for the next stages.
+Stage 4 of the work cycle. The skill turns a list of `[ ]` steps into code, one step at a time. The list comes from a plan written by `planning`: `tech-analysis/plan.md` or a fix plan `tech-analysis/fix-*.md`. A plain description is done as one step. The skill never plans: findings of `review`, `test` and `security` reach it only through a fix plan. The skill follows the project's `.ai-flow/docs/`, asks where to work and how often to stop, never runs a check on its own (it asks once, at the end, which checks to run, if any), ticks each step in its source, writes a numbered row per step to `implement/log.md` so the user can roll back to any step, and ends with a summary, an optional Headroom report with tokens, cost and the kinds of savings (asked last, at the end) and snippets for the next stages.
 
-It asks only with `AskUserQuestion`, **one question per call**, never bundled, with 2-4 concrete options and the recommended one first, marked `(Recommended)`. It never guesses and never asks what the source file, the docs or the repo already answer.
+It asks only with `AskUserQuestion`, **one question per call**, never bundled (the one exception is the start group, see "Start questions"), with 2-4 concrete options and the recommended one first, marked `(Recommended)`. It never guesses and never asks what the source file, the docs or the repo already answer.
 
-It writes only: the code and tests the steps name, the ticks in the source file, `implementation/log.md`, docs that the change makes stale, and the task folder (when created for a description). It never commits, merges, pushes or removes branches or worktrees, creates or switches to one only as the workspace answer says, and never runs anything that deploys. Commits belong to `commit-pr`.
+It writes only: the code and tests the steps name, the ticks in the source file, `implement/log.md`, docs that the change makes stale, and the task folder (when created for a description). It never commits, merges, pushes or removes branches or worktrees, creates or switches to one only as the workspace answer says, and never runs anything that deploys. Commits belong to `commit-pr`.
 
-Invoked as `/ai-flow:implementation <path to a file with checkboxes, task folder path or description> [--checks tests,lint,types]`. `--checks` is optional and takes any subset of `tests`, `lint`, `types` (see "Checks (opt-in)").
+Invoked as `/ai-flow:implement <path to a file with checkboxes, task folder path or description> [--checks tests,lint,types]`. `--checks` is optional and takes any subset of `tests`, `lint`, `types` (see "Checks (never on its own)").
 
 ## Parameter and task folder
 
@@ -19,10 +19,10 @@ Invoked as `/ai-flow:implementation <path to a file with checkboxes, task folder
 
 - **Path to a plan** inside `.ai-flow/tasks/NN-name/tech-analysis/` (`plan.md` or `fix-<sources>-<n>.md`) = implement the unticked steps of that file. It is the **source**. Steps are numbered `[ ]` lines.
 - **Path to a report** (`review/review.md`, `tests/tests.md`, `security/security.md`) or to any other file = refuse: say that findings are planned first and print `/ai-flow:planning <that path>`, then stop. This skill does not decide how to fix.
-- **Path to a task folder** = list the plan files that exist and have unticked steps, and ask one control question (not numbered) which one to implement. The newest `fix-*.md` (highest `<n>`) with unticked steps goes first and is marked `(Recommended)`, then `plan.md`. "Other" for a path. If no plan has unticked steps but a report has open `[ ]` findings, say so and print `/ai-flow:planning <task folder>`, then stop.
+- **Path to a task folder** = list the plan files that exist and have unticked steps, and ask one control question (not numbered; it is part of the start group) which one to implement. The newest `fix-*.md` (highest `<n>`) with unticked steps goes first and is marked `(Recommended)`, then `plan.md`. "Other" for a path. If no plan has unticked steps but a report has open `[ ]` findings, say so and print `/ai-flow:planning <task folder>`, then stop.
 - **Plain description** = one step, see "Description is one step".
 - **No parameter**: list task folders that have a plan with unticked steps, highest number first, the first marked `(Recommended)`, up to three more, "Other" for a path or a description. If none qualifies, ask one `AskUserQuestion` what to build and treat the answer as a description.
-- **`--checks <list>`** (optional, any position after the source) = the user asks for checks, see "Checks (opt-in)". Remove it from the parameter before the source is resolved. A value outside `tests`, `lint`, `types`: say so and stop.
+- **`--checks <list>`** (optional, any position after the source) = the user asks for checks, see "Checks (never on its own)". Remove it from the parameter before the source is resolved. A value outside `tests`, `lint`, `types`: say so and stop.
 - **A plan with no unticked steps**: say so and stop.
 - **A path that does not exist**: say so and stop. Never fall back to a guess.
 
@@ -32,13 +32,13 @@ The language of the source file (or of the description) is the language of every
 
 ### New task folder
 
-Only for a description. If the repo has no `.ai-flow/`, say so and point to `/ai-flow:init`, then stop. Otherwise ask one control question (not numbered):
+Only for a description. If the repo has no `.ai-flow/`, say so and point to `/ai-flow:init`, then stop. Otherwise ask one control question (not numbered; it is part of the start group):
 
 - First option, marked `(Recommended)`: `.ai-flow/tasks/<next free NN>-<slug>/`. `<next free NN>` is the highest existing two-digit prefix in `.ai-flow/tasks/` plus one (`01` if empty). `<slug>` is a short lowercase hyphenated name from the description.
 - Other options: a different slug, if the description allows an obvious second name.
 - "Other" is always available for the user's own name.
 
-Create `.ai-flow/tasks/<NN-name>/implementation/`. Do not touch `INDEX.md`. The first plain row of `implementation/log.md` is `task folder created` (Result = the path), then `task description` (Result = the description, verbatim). The log is the only place the description is kept, so a resume can read it.
+Create `.ai-flow/tasks/<NN-name>/implement/`. Do not touch `INDEX.md`. The first plain row of `implement/log.md` is `task folder created` (Result = the path), then `task description` (Result = the description, verbatim). The log is the only place the description is kept, so a resume can read it.
 
 ### Description is one step
 
@@ -69,33 +69,40 @@ If `architecture.md`, `code-quality.md` or `deploy.md` is missing, name the miss
 
 ## Start questions
 
-Before any edit, in this order, one `AskUserQuestion` each. Each answer is logged right away as a plain row.
+Before any edit, the control questions that are not about the task come together in **one `AskUserQuestion` call** with up to 4 questions, in this order, with only the ones that apply:
 
-### 1. Workspace
+1. **Which plan** (a task folder as the parameter, see "Parameter").
+2. **New task folder** (a description, see "New task folder").
+3. **Workspace.**
+4. **Stops.**
+
+More than 4 go into the next such call. This is the only place where the skill bundles questions. Each question keeps its own options and its recommended-first rule. The answers are logged right away as plain rows, in the same order. The pick-a-task questions of "No parameter" come before the group, and the question about a description that needs a plan (see "Description is one step") comes after it, because both depend on an earlier answer.
+
+### Workspace
 
 Options: **Feature branch (Recommended)**, **Worktree**, **Current branch `<real name>`**. Log `Decision: workspace: <answer>`.
 
 - **Names.** Branch name and worktree path come from `.ai-flow/docs/git-rules.md`. If the file is missing, use `feature/<NN-name>` and `.claude/worktrees/<NN-name>` (`<NN-name>` = the task folder name), add the plain row `git-rules missing, defaults used` and point to `/ai-flow:docs git-rules`.
 - **Feature branch.** Create it from the current `HEAD` and switch to it. If it already exists, ask whether to use it (control question).
-- **Worktree.** Create it from the current `HEAD` on the branch above (`git worktree add -b <branch> <path> HEAD`), or reuse an existing one on that branch. Work only inside it: every path and command starts there. Copy the source file and `implementation/log.md` (with the rows written so far) into the worktree and keep them current there; the copies in the main checkout stay stale until the branch is merged.
+- **Worktree.** Create it from the current `HEAD` on the branch above (`git worktree add -b <branch> <path> HEAD`), or reuse an existing one on that branch. Work only inside it: every path and command starts there. Copy the source file and `implement/log.md` (with the rows written so far) into the worktree and keep them current there; the copies in the main checkout stay stale until the branch is merged.
 - **Current branch.** Do not create, switch or reset anything. If it is `main` or the default branch, say so in one line.
 - **Pre-existing work.** Before the first edit run `git status --short` and keep that list. The source file and the log are exempt. The listed files are not yours: do not edit them, never revert them in a rollback and leave them out of the changed-files list, unless a step names them (then say so).
 - **Not a git repository.** Say so, work in place, no snapshots (see "Log and rollback"), suggest `git init`.
-- **Resume.** If the log already has `Decision: workspace`, do not ask. Continue in that workspace and say so.
+- **Resume.** If the log already has `Decision: workspace`, the question is left out of the group. Continue in that workspace and say so.
 
-### 2. Stops
+### Stops
 
 Options: **Only when something comes up (Recommended)** / **After every step**. Log `Decision: stops: <answer>`. Asked on every run; on resume the earlier answer is marked `(Recommended)`.
 
-### Checks (opt-in)
+### Checks (never on its own)
 
-There is no start question about checks. Default is no checks: after the stops question add the plain row `Decision: checks: none`. On resume the earlier `Decision: checks` row applies and nothing is asked.
+The skill never runs a test, lint, type check, build or any other check command on its own, at any point of the run. Writing the tests that a step names is part of the step; running them is not. There is no start question about checks and no check between steps.
 
-Checks run only when the user asks explicitly: `--checks` in the invocation, free text at any point of the run, or "Other" of any question. They always run once, at the end (see "Finish"); there is no "when" question and no per-step checks.
+Checks run only when the user chooses them, once, at the end (see "Finish"):
 
-- The request names checks (`--checks tests,lint`, "run the tests"): those are the list.
-- The request names none ("run checks"): ask one `multiSelect` question (`Tests`, `Lint`, `Types`) and take the answer as the list.
-- Log `Decision: checks: <list>, once at the end`. A later request logs a new row and replaces the earlier list; a resume with a new request does the same.
+- The user named checks in the invocation (`--checks tests,lint`), in free text at any point of the run, or in "Other" of any question: those are the list, and the question at the end is not asked.
+- Otherwise the question at the end decides.
+- Log `Decision: checks: <list or none>` when the list is known. A later request replaces the earlier list.
 
 **Check commands**, per chosen check, in this order:
 
@@ -110,7 +117,7 @@ Never invent a command and never install a tool. A missing tool is reported and 
 Right after the start questions, before the first edit:
 
 1. Load the tool with `ToolSearch`, query `select:mcp__headroom__headroom_stats`, and call `mcp__headroom__headroom_stats`.
-2. Keep these numbers in your notes: API requests, lifetime tokens saved, compression savings, cache savings.
+2. Keep every number the tool prints in your notes: API requests, compressed and uncompressed requests, tokens removed, average compression, cost without Headroom, cost with Headroom, compression savings, cache savings and cache-read tokens. A field the tool does not print is `n/a`.
 3. If the tool is missing or errors, note `headroom: unavailable (<reason>)` and go on. Never block the work on it.
 
 A fresh baseline is taken on every run, resume included: the report covers this run only.
@@ -149,22 +156,22 @@ A step that is a production action (hosted deploy, secrets, migration on a live 
 
 ### Log file
 
-`implementation/log.md` in the task folder, the standard table used by every stage:
+`implement/log.md` in the task folder, the standard table used by every stage:
 
 ```markdown
 | Id | Date and time | Stage | Event or decision | Result |
 | --- | --- | --- | --- | --- |
-| E1 | 2026-12-03 10:15 | implementation | Decision: workspace: feature branch | feature/01-name |
-| E2 | 2026-12-03 10:20 | implementation | S1 started: <step text> | |
-| E3 | 2026-12-03 10:24 | implementation | S1 done: <step text> | files: a.py, tests/test_a.py; snapshot: 3f9c1ab; tests ok |
+| E1 | 2026-12-03 10:15 | implement | Decision: workspace: feature branch | feature/01-name |
+| E2 | 2026-12-03 10:20 | implement | S1 started: <step text> | |
+| E3 | 2026-12-03 10:24 | implement | S1 done: <step text> | files: a.py, tests/test_a.py; snapshot: 3f9c1ab |
 ```
 
 - `Id` is `E<n>`, one counter for the whole task: before writing a row, read every `*/log.md` of the task (including `design/log.md` when it exists), take the highest `E<n>` and add 1; the first row of a task is `E1`. An id is never reused or renumbered. `Q<n>`, `S<n>`, `R<n>`, `TST<n>` and `SEC<n>` stay in the event text. A log written before the `Id` column existed keeps its layout and is not numbered or migrated.
-- Date and time as `YYYY-MM-DD HH:MM`. Stage is always `implementation`.
+- Date and time as `YYYY-MM-DD HH:MM`. Stage is always `implement`.
 - Create the file with the header and separator when the first row is written. Write each row right after the event, so an interrupted run can resume.
 - The log is cumulative across sessions and rounds. A later plan (for example a fix plan) continues the numbering after the highest `S<n>` used.
 - **Numbered `S<n>` rows:** `started`, `done`, `blocked`, `stopped`, `skipped`.
-- **Plain rows, outside rollback:** the task folder and parameter choices, `task description`, `Decision: ...`, `docs missing`, `git-rules missing, defaults used`, `deviation`, `check skipped`, `resumed`, `headroom`, `finished`.
+- **Plain rows, outside rollback:** the task folder and parameter choices, the answers of the start group (in the order asked), `task description`, `Decision: ...`, `docs missing`, `git-rules missing, defaults used`, `deviation`, `check skipped`, `resumed`, `headroom`, `finished`.
 - In worktree mode the log lives in the worktree copy of the task folder.
 
 ### Rollback
@@ -183,7 +190,7 @@ No snapshot (not a git repo, or the object is gone): say so, list the files and 
 
 A log that already exists means resume; add the plain row `resumed`.
 
-- **Workspace** comes from `Decision: workspace`, and checks from the last `Decision: checks` row (nothing is asked about them). Stops are asked again (see "Start questions"). The Headroom baseline is taken again.
+- **Workspace** comes from `Decision: workspace`. Stops are asked again (see "Start questions"). Checks are asked again at the end of this run (see "Finish"), unless `--checks` was given. The Headroom baseline is taken again.
 - **Mid-step stop.** An `S<n> started` row with no `done` for it: read the files the log names (and `git status`), finish the step from what is already there. Never rewrite it from scratch.
 - **Verify.** For the last one or two ticked steps confirm that the named files exist and contain the change. A ticked step that is not in the tree is unticked and redone.
 - Rows marked `superseded` are ignored.
@@ -193,7 +200,7 @@ A log that already exists means resume; add the plain row `resumed`.
 
 After the last step, or when the run stopped:
 
-1. **Final checks.** Only when checks were chosen (see "Checks (opt-in)"): run one full pass of the chosen checks, in the foreground, from the workspace. Report failures plainly with `file:line`; fix only code written in this run and run the failed check again. If a failure cannot be fixed, say so in the summary. When no checks were chosen, run nothing.
+1. **Checks.** Unless the list is already known (`--checks`, or named in the run, see "Checks (never on its own)"), ask one `multiSelect` question: `Tests`, `Lint`, `Types`; choosing none is valid and nothing runs. Log `Decision: checks: <list or none>`. Then run one full pass of the chosen checks, in the foreground, from the workspace. Report failures plainly with `file:line`; fix only code written in this run and run the failed check again. If a failure cannot be fixed, say so in the summary. When none were chosen, run nothing.
 2. **Summary**, 3-5 lines:
    - steps done and left, workspace and branch (and the worktree path),
    - files changed, without the pre-existing ones,
@@ -201,14 +208,24 @@ After the last step, or when the run stopped:
    - checks: results and checks skipped, or `checks not run (none chosen)`,
    - user actions (production actions skipped, new secrets and the like),
    - which `Done when` items of the source are met and which are not.
-3. **Headroom.** Only when the baseline was taken (see "Headroom baseline"); without it ask nothing and print `Headroom: unavailable (<reason>)`. Otherwise ask one `AskUserQuestion`: **Show Headroom savings (Recommended)** / **Skip**, and log the plain row `Decision: headroom: <answer>`. On **Skip** call nothing and print no report. On **Show** call `mcp__headroom__headroom_stats` again and diff against the baseline. Print the tokens saved and the approximate savings in dollars:
+3. **Headroom.** Only when the baseline was taken (see "Headroom baseline"); without it ask nothing and print `Headroom: unavailable (<reason>)`. Otherwise ask one `AskUserQuestion`: **Show Headroom savings (Recommended)** / **Skip**, and log the plain row `Decision: headroom: <answer>`. On **Skip** call nothing and print no report. On **Show** call `mcp__headroom__headroom_stats` again and print the difference to the baseline, this run only, in this layout:
 
    ```text
-   Headroom (this run): <n> requests, <n> tokens saved
-   Estimated savings: $<x> compression + $<y> cache = $<x+y>
+   Headroom (this run)
+     Requests:            <n> (<n> compressed, <n> not compressed)
+     Tokens sent:         ~<n> before, ~<n> after compression   (estimated)
+     Tokens saved:        <n> by compression, <n> served from cache (cache-read)
+     Paid:                $<with> with Headroom, $<without> without
+     Saved:               $<total> = $<c> compression + $<k> cache
+     Kinds of saving:
+       compression  <n> tokens removed, avg <p>%, $<c>
+       cache        <n> cache-read tokens, $<k>
    ```
 
-   Use the tool's numbers as printed; its dollar figures are its own estimates, so the label keeps the word `Estimated`. The sum is the only number the skill computes. If the second call fails: `Headroom: unavailable (<reason>)`. This is a report only: never call `headroom_compress` or `headroom_retrieve` for it. Add the plain row `headroom` to the log with the same numbers.
+   - **Tokens sent (estimated).** Only when the tool printed both `Tokens removed` and `Avg compression`: `before ≈ removed / (avg / 100)`, `after = before − removed`, rounded, marked `(estimated)`, with the formula named in one line under the block. Otherwise `n/a`. This and the dollar total are the only numbers the skill derives.
+   - **Dollar figures** are the tool's own (cost with and without Headroom, compression savings, cache savings), taken as the difference to the baseline; the label keeps the word `Estimated` where the number is the tool's estimate. Total saved = compression savings + cache savings.
+   - A field that is `n/a` in the baseline or in the end call is printed as `n/a`. A negative difference is printed as it is.
+   - If the second call fails: `Headroom: unavailable (<reason>)`. This is a report only: never call `headroom_compress` or `headroom_retrieve` for it. Add the plain row `headroom` to the log with the same numbers on one line.
 4. **Log.** Add the plain row `finished` with steps done and left.
 5. **Next steps**, as ready-to-paste snippets in one code block, with the task folder as the argument.
 
@@ -223,4 +240,4 @@ After the last step, or when the run stopped:
 
    After a fix plan `fix-*.md`: a new round of the audit skills named in its `Source:` line (`review`, `test`, `security`), then `commit-pr`.
 
-   If steps are left or the run stopped, print only the resume snippet `/ai-flow:implementation <source file>`. In worktree mode say that the ticked files are the worktree copies and that merging the branch is the user's job.
+   If steps are left or the run stopped, print only the resume snippet `/ai-flow:implement <source file>`. In worktree mode say that the ticked files are the worktree copies and that merging the branch is the user's job.

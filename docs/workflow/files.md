@@ -22,7 +22,7 @@ Which skill writes which file: [skills.md](skills.md).
     │   │   ├── plan.md      # technical analysis and steps
     │   │   ├── fix-<sources>-<n>.md  # fix plan from review/test/security findings, steps cite finding ids
     │   │   └── log.md
-    │   ├── implementation/
+    │   ├── implement/
     │   │   └── log.md       # numbered steps S<n> with files and snapshot (rollback), events; checkboxes live in the plan, tech-analysis/plan.md or fix-*.md
     │   ├── review/
     │   │   ├── review.md    # rounds with R<n> findings (important, minor, cosmetic), fix list as [ ] items for planning, verdict
@@ -35,7 +35,7 @@ Which skill writes which file: [skills.md](skills.md).
     │   │   └── log.md
     │   └── commit-pr/
     │       ├── info.md      # the task's GitHub issue, `issue: #<n> <url>`; the only place the number is stored
-    │       └── log.md       # issue found or created, commits, PR URL
+    │       └── log.md       # issue found or created, branch, the planned commits, push and PR (written before the commits, no hash or URL)
     ├── 02-<task-name>/
     │   └── ...              # same structure
     └── 03-<task-name>/

@@ -19,4 +19,4 @@ Examples:
 
 ## Git worktrees
 
-- **Ask where to work, every run**: implementation asks whether to work on a feature branch (`feature/<task-name>`, created from the current `HEAD`), in its own git worktree (`.claude/worktrees/<task-name>` on branch `feature/<task-name>`, created from the current `HEAD`; main checkout untouched) or on the current branch; `<task-name>` = spec file name without `.md`. Review does not ask: it reads the workspace from `Decision: workspace` in `implementation/log.md`. Never assume. If the directory is not a git repository, skills work in place and say so
+- **Ask where to work, every run**: implementation asks whether to work on a feature branch (`feature/<task-name>`, created from the current `HEAD`), in its own git worktree (`.claude/worktrees/<task-name>` on branch `feature/<task-name>`, created from the current `HEAD`; main checkout untouched) or on the current branch; `<task-name>` = spec file name without `.md`. Review does not ask: it reads the workspace from `Decision: workspace` in `implement/log.md`. Never assume. If the directory is not a git repository, skills work in place and say so

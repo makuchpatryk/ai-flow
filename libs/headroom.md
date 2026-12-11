@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Compresses tool outputs, logs, JSON and chat history before each model call, so the same answers cost fewer input tokens. Runs as a local proxy and as an MCP server. The `implementation` skill reads its stats to print the savings report at the end of a run.
+Compresses tool outputs, logs, JSON and chat history before each model call, so the same answers cost fewer input tokens. Runs as a local proxy and as an MCP server. The `implement` skill reads its stats to print a report at the end of a run: requests, tokens sent (estimated), tokens saved by compression and from cache, cost with and without Headroom, and the savings by kind (compression, cache), for that run only.
 
 ## Requirements
 

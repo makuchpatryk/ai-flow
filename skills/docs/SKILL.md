@@ -19,10 +19,14 @@ Invoked as `/ai-flow:docs <mode>`, optionally with a language word after the mod
 | `git-rules` | `.ai-flow/docs/git-rules.md` |
 | `all` | the four files above, in that order |
 
+### Start questions
+
+The control questions that are not about the documents come together in **one `AskUserQuestion` call**, before the first interview question, with only the ones that apply: the init check (see "Init check") and the mode choice of "Argument parsing" when there is no argument. Each question keeps its own options and its recommended-first rule. If only one applies, the call has one question. The interview questions of each document and the "Continue `<next document>`" question of mode `all` stay single questions. This is the only place where the skill bundles questions.
+
 ### Argument parsing
 
 - Argument is one of the five modes: run that mode.
-- No argument: ask one `AskUserQuestion` with `multiSelect: true` and four options: `architecture`, `code-quality`, `deploy`, `git-rules`. Run the selected modes in the fixed order architecture → code-quality → deploy → git-rules. All four selected is the same as `all` (see "Mode: all"). Fewer than four selected run back to back with no continue question between them; only `all` pauses after each document.
+- No argument: ask one `AskUserQuestion` (part of the start group) with `multiSelect: true` and four options: `architecture`, `code-quality`, `deploy`, `git-rules`. Run the selected modes in the fixed order architecture → code-quality → deploy → git-rules. All four selected is the same as `all` (see "Mode: all"). Fewer than four selected run back to back with no continue question between them; only `all` pauses after each document.
 - A language word (see "Language") is taken as the language; it does not pick a mode.
 - Any other argument: say which five modes exist and stop. Do not guess the mode.
 
@@ -32,7 +36,7 @@ These apply to every mode. They are stated here once and are not repeated per mo
 
 ### Init check
 
-Before the first question of a run, check whether `.ai-flow/INDEX.md` exists (existence only; do not read it). If it does, go on silently. If it does not, the project is not initialized: ask one `AskUserQuestion`, once per run, never per document:
+Before the first question of a run, check whether `.ai-flow/INDEX.md` exists (existence only; do not read it). If it does, go on silently. If it does not, the project is not initialized: ask one `AskUserQuestion` (part of the start group), once per run, never per document:
 
 - **Stop and run `/ai-flow:init` first (Recommended)**: write nothing and stop, saying to run `/ai-flow:init` and then `/ai-flow:docs` again.
 - **Continue without init**: go on with the run. Do not create `INDEX.md` or touch `CLAUDE.md`; the skill still writes documents only.
@@ -45,7 +49,7 @@ Use another language only when the user asks for it: a language word in the invo
 
 ### Interview rules
 
-- Ask only with `AskUserQuestion`, **one question per call**, never bundled.
+- Ask only with `AskUserQuestion`, **one question per call**, never bundled. The one exception is the start group (see "Start questions").
 - 2-4 concrete options per question. The recommended option goes first and its label ends with `(Recommended)`.
 - Never guess. If an answer is missing or vague, ask a follow-up.
 - Never ask what the user already said, in this run or in the invocation. Reuse earlier answers across sections and across documents.

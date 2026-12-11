@@ -1,6 +1,6 @@
 # libs
 
-Instructions for connecting helper tools. None of them is required: the skills work without them and fall back (for example, `implementation` prints `unavailable` for the Headroom report).
+Instructions for connecting helper tools. None of them is required: the skills work without them and fall back (for example, `implement` prints `unavailable` for the Headroom report).
 
 | Tool | File | What it is for |
 | --- | --- | --- |
