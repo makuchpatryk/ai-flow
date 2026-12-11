@@ -1,6 +1,6 @@
 # Work cycle
 
-Every new item starts with business analysis. Mocks, tests and security are optional. Review, tests and security send findings back to technical analysis (`planning`), which writes a fix plan that `implementation` executes.
+Every new item starts with business analysis. Mocks, tests and security are optional. Review, tests and security send findings back to technical analysis (`planning`), which writes a fix plan that `implement` executes.
 
 ```mermaid
 flowchart TD
@@ -8,8 +8,8 @@ flowchart TD
     B -->|yes| C["2. Design / mocks<br/>e.g. Claude Design"]
     B -->|no| D
     C -->|"mocks in tasks/NN/design/"| D["3. Technical analysis<br/>skill: planning"]
-    D -->|tech spec| E["4. Implementation<br/>skill: implementation"]
-    E -->|code + implementation/log.md| F["5. Review<br/>skill: review"]
+    D -->|tech spec| E["4. Implementation<br/>skill: implement"]
+    E -->|code + implement/log.md| F["5. Review<br/>skill: review"]
     F -->|"findings"| D
     F -->|accepted| G{"Tests needed?"}
     G -->|yes| H["6. Tests<br/>skill: test"]
@@ -25,7 +25,7 @@ flowchart TD
     class C,H,SE optional
 ```
 
-Legend: dashed border = optional stage. Plugin skills that exist for now: `init`, `docs`, `biz-analysis`, `planning`, `implementation`, `review`, `test`, `security`, `commit-pr`.
+Legend: dashed border = optional stage. Plugin skills that exist for now: `init`, `docs`, `biz-analysis`, `planning`, `implement`, `review`, `test`, `security`, `commit-pr`.
 
 ## Question rule
 
