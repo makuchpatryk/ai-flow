@@ -21,6 +21,12 @@ Każda nowa rzecz zaczyna się od analizy biznesowej. Schematy flow: [cykl pracy
 | 7. Security (w razie potrzeby) | Sprawdzenie bezpieczeństwa | `security/security.md` |
 | 8. Commity i PR | Zapisanie zmian, skill `commit-pr` | Otwarty PR, `commit-pr/log.md` |
 
+### Skille pomocnicze
+
+Poza etapami istnieją skille pomocnicze, bez numeru, folderu zadania i `log.md`.
+
+- `checks` (`/ai-flow:checks [--checks tests,lint,types]`): pyta, które checki uruchomić (Tests, Lint, Types, brak jest poprawny; `--checks` albo checki wskazane tekstem zastępują pytanie). Komendy bierze z `.ai-flow/docs/code-quality.md` i repo, nigdy ich nie wymyśla. Każdy check leci w osobnym subagencie w tle, testy dzielą się dalej tylko gdy konfiguracja projektu pokazuje osobne suity. Wynik to krótkie podsumowanie na check (pass albo błędy z `file:line`). Skill niczego nie naprawia, nie zmienia kodu i nie zapisuje plików. Z tego samego skilla korzysta `implement` na końcu.
+
 ## Jak z tym pracować
 
 Każdy etap prowadzi do następnego. Pętla zwrotna idzie przez planowanie: review, test i security mówią, **co** ma być prawdą po poprawce, `planning` ustala, **jak** to zrobić, a `implement` tylko wykonuje plan. Wszystko trafia do folderu zadania `.ai-flow/tasks/NN-nazwa-zadania/`, a każdy etap ma w nim własny folder z plikiem głównym i `log.md`. Układ: [workflow/files.md](workflow/files.md).
@@ -72,7 +78,7 @@ Etap realizuje skill `implement` (`/ai-flow:implement`).
 
 1. Parametr: plan z krokami `[ ]` (`tech-analysis/plan.md` albo plan poprawek `tech-analysis/fix-*.md`), folder zadania albo sam opis (wykonywany jako jeden krok, bez listy kroków; gdy opis jest za duży, pytanie: najpierw `planning` czy jeden krok). Raport review/test/security skill odrzuca i wskazuje `/ai-flow:planning <raport>`.
 2. Claude czyta cały folder `.ai-flow/docs/` (architecture, code-quality, deploy, git-rules) i traktuje go jako wiążący. Krok sprzeczny z regułą docs: stop i pytanie.
-3. Pytania na starcie w jednym wywołaniu: gdzie pracować (feature branch, worktree, bieżący branch; nazwy z `git-rules.md`), jak często się zatrzymywać (tylko gdy coś wypłynie albo po każdym kroku). Skill nigdy sam nie uruchamia testów, lintu ani typów. Osobne pytanie na końcu, przed podsumowaniem, pyta, które checki uruchomić (Tests, Lint, Types, brak jest poprawny); `--checks tests,lint,types` albo checki wskazane tekstem zastępują to pytanie. Checki lecą raz.
+3. Pytania na starcie w jednym wywołaniu: gdzie pracować (feature branch, worktree, bieżący branch; nazwy z `git-rules.md`), jak często się zatrzymywać (tylko gdy coś wypłynie albo po każdym kroku). Skill nigdy sam nie uruchamia testów, lintu ani typów. Osobne pytanie na końcu, przed podsumowaniem, pyta, które checki uruchomić (Tests, Lint, Types, brak jest poprawny); `--checks tests,lint,types` albo checki wskazane tekstem zastępują to pytanie. Checki lecą raz, każdy w osobnym subagencie przez skill `checks`.
 4. Krok po kroku: każdy krok to `S<n>` w `implement/log.md` z plikami i snapshotem (`git stash create`). Po kroku Claude odznacza go w pliku źródłowym, krótko podsumowuje i w trybie "po każdym kroku" pyta, czy iść dalej.
 5. Cofanie: `cofnij do S<n>` przywraca pliki późniejszych kroków ze snapshotu, odznacza je i oznacza ich wpisy jako `superseded by rollback to S<n>`. Skill nie commituje.
 6. Na końcu: podsumowanie, ostatnie pytanie (po checkach i podsumowaniu), czy pokazać raport Headroom, jeśli narzędzie jest dostępne: requesty, wysłane tokeny (szacunek), tokeny zaoszczędzone z kompresji i z cache, zapłacone z Headroom i bez, zaoszczędzone dolary i rodzaje oszczędności (kompresja, cache), za ten run i snippety do `review`, `test`, `security` i `commit-pr`. Po planie poprawek: nowa runda skilli z linii `Source:`, potem `commit-pr`.
@@ -160,7 +166,7 @@ Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs` tworzy ją pr
 
 ## Instalacja i komendy
 
-Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs`, `biz-analysis`, `planning`, `implement`, `review`, `test`, `security` i `commit-pr`, reszta drzewa poniżej to plan.
+Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs`, `biz-analysis`, `planning`, `implement`, `review`, `test`, `security`, `commit-pr` oraz pomocniczy `checks`, reszta drzewa poniżej to plan.
 
 ```text
 ai-flow/
@@ -176,7 +182,8 @@ ai-flow/
 │   ├── review/
 │   ├── test/
 │   ├── security/
-│   └── commit-pr/
+│   ├── commit-pr/
+│   └── checks/
 └── libs/
 ```
 

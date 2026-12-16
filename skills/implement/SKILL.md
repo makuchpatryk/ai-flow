@@ -1,11 +1,11 @@
 ---
 name: implement
-description: Implement checkbox steps one at a time - from a technical plan (`plan.md` or a fix plan `fix-*.md`), a task folder or a plain description done as one step. Asks where to work and how often to stop (as one group of start questions), never runs a check on its own and asks at the end which checks (tests, lint, types) to run, if any, logs every step with a rollback point in `implement/log.md`, follows `.ai-flow/docs/`, ends with a summary, an optional Headroom report with tokens, cost and the kinds of savings (asked last, at the end) and snippets for the next stages. Use when the user says "implement", "implementation", "implementacja", "start coding", "zaimplementuj", or runs `/ai-flow:implement`. Never commits, merges or pushes.
+description: Implement checkbox steps one at a time - from a technical plan (`plan.md` or a fix plan `fix-*.md`), a task folder or a plain description done as one step. Asks where to work and how often to stop (as one group of start questions), never runs a check on its own and asks at the end which checks (tests, lint, types) to run, if any (they run in subagents through the `checks` skill), logs every step with a rollback point in `implement/log.md`, follows `.ai-flow/docs/`, ends with a summary, an optional Headroom report with tokens, cost and the kinds of savings (asked last, at the end) and snippets for the next stages. Use when the user says "implement", "implementation", "implementacja", "start coding", "zaimplementuj", or runs `/ai-flow:implement`. Never commits, merges or pushes.
 ---
 
 # implement - steps to code, with a rollback log
 
-Stage 4 of the work cycle. The skill turns a list of `[ ]` steps into code, one step at a time. The list comes from a plan written by `planning`: `tech-analysis/plan.md` or a fix plan `tech-analysis/fix-*.md`. A plain description is done as one step. The skill never plans: findings of `review`, `test` and `security` reach it only through a fix plan. The skill follows the project's `.ai-flow/docs/`, asks where to work and how often to stop, never runs a check on its own (it asks once, at the end, which checks to run, if any), ticks each step in its source, writes a numbered row per step to `implement/log.md` so the user can roll back to any step, and ends with a summary, an optional Headroom report with tokens, cost and the kinds of savings (asked last, at the end) and snippets for the next stages.
+Stage 4 of the work cycle. The skill turns a list of `[ ]` steps into code, one step at a time. The list comes from a plan written by `planning`: `tech-analysis/plan.md` or a fix plan `tech-analysis/fix-*.md`. A plain description is done as one step. The skill never plans: findings of `review`, `test` and `security` reach it only through a fix plan. The skill follows the project's `.ai-flow/docs/`, asks where to work and how often to stop, never runs a check on its own (it asks once, at the end, which checks to run, if any, and runs them through the `checks` skill), ticks each step in its source, writes a numbered row per step to `implement/log.md` so the user can roll back to any step, and ends with a summary, an optional Headroom report with tokens, cost and the kinds of savings (asked last, at the end) and snippets for the next stages.
 
 It asks only with `AskUserQuestion`, **one question per call**, never bundled (the one exception is the start group, see "Start questions"), with 2-4 concrete options and the recommended one first, marked `(Recommended)`. It never guesses and never asks what the source file, the docs or the repo already answer.
 
@@ -104,13 +104,7 @@ Checks run only when the user chooses them, once, at the end (see "Finish"):
 - Otherwise the question at the end decides.
 - Log `Decision: checks: <list or none>` when the list is known. A later request replaces the earlier list.
 
-**Check commands**, per chosen check, in this order:
-
-1. `.ai-flow/docs/code-quality.md`.
-2. The repo: `Makefile`, `package.json`, `composer.json`, `go.mod`, `pyproject.toml`, CI config and similar.
-3. Neither names one: ask one question for the command ("Other"), or skip that check and log `check skipped: <name>, no command`.
-
-Never invent a command and never install a tool. A missing tool is reported and the check is skipped with a log row.
+**Running the checks.** The run is done by the `checks` skill (see `skills/checks/SKILL.md`), which finds the commands (`.ai-flow/docs/code-quality.md`, then the repo; never invented, never installed), starts one background subagent per check and reports one result per check. This skill does not hold its own command discovery or run commands itself.
 
 ## Headroom baseline
 
@@ -200,7 +194,7 @@ A log that already exists means resume; add the plain row `resumed`.
 
 After the last step, or when the run stopped:
 
-1. **Checks.** Unless the list is already known (`--checks`, or named in the run, see "Checks (never on its own)"), ask one `multiSelect` question: `Tests`, `Lint`, `Types`; choosing none is valid and nothing runs. Log `Decision: checks: <list or none>`. Then run one full pass of the chosen checks, in the foreground, from the workspace. Report failures plainly with `file:line`; fix only code written in this run and run the failed check again. If a failure cannot be fixed, say so in the summary. When none were chosen, run nothing.
+1. **Checks.** Unless the list is already known (`--checks`, or named in the run, see "Checks (never on its own)"), ask one `multiSelect` question: `Tests`, `Lint`, `Types`; choosing none is valid and nothing runs. Log `Decision: checks: <list or none>`. Then run the `checks` skill (the `Skill` tool, args `--checks <list>`, so its question is skipped) with the workspace path: one subagent per check, one full pass. Log a plain row `checks: <name> pass/fail` per check and `check skipped: <name>, no command` for a skipped one. Report failures plainly with `file:line`; fix only code written in this run and run only the failed checks again through `checks`. If a failure cannot be fixed, say so in the summary. When none were chosen, run nothing.
 2. **Summary**, 3-5 lines:
    - steps done and left, workspace and branch (and the worktree path),
    - files changed, without the pre-existing ones,
