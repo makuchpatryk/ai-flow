@@ -1,13 +1,13 @@
 ---
 name: checks
-description: Helper skill, not a stage - asks which checks (tests, lint, types) to run and runs each chosen check in its own background subagent, then prints one short result per check (pass, or failures with `file:line`). Takes `--checks tests,lint,types` to skip the question. Finds commands in `.ai-flow/docs/code-quality.md` and the repo, never invents one, never installs a tool, never edits code and writes no file. Use when the user says "checks", "run checks", "run tests, lint and types", "uruchom testy", "uruchom checki", or runs `/ai-flow:checks`. `implement` runs its end checks through it.
+description: Helper skill, not a stage - asks which checks (tests, lint, types) to run and runs each chosen check in its own background subagent, then prints one short result per check (pass, or failures with `file:line`). Takes `--checks tests,lint,types` to skip the question. Finds commands in `.ai-flow/docs/code-quality.md` and the repo, never invents one, never installs a tool, never edits code and writes no file. Use when the user says "checks", "run checks", "run tests, lint and types", "uruchom testy", "uruchom checki", or runs `/ai-flow:checks`. Run it after `implement` is done: while an `implement` run is not done, a hook blocks it.
 ---
 
 # checks - run tests, lint and types in subagents
 
 Helper skill, usable at any time, outside the numbered stages. It asks which checks to run and runs every chosen check in its own background subagent, in parallel, so the main thread is never blocked by a long test run. The main thread only collects the results and prints a short summary.
 
-Invoked as `/ai-flow:checks [--checks tests,lint,types]`. `implement` calls it with the list it already knows and its workspace path.
+Invoked as `/ai-flow:checks [--checks tests,lint,types]`. Run it when `implement` is done: while an `implement` run is not done, a plugin hook blocks checks and this skill.
 
 It asks only with `AskUserQuestion`, **one question per call**, never bundled, with 2-4 concrete options and the recommended one first, marked `(Recommended)`. It never guesses and never asks what the repo or the docs already answer.
 
@@ -17,7 +17,7 @@ It **changes no code and writes no file**: no report, no log, no task folder. Th
 
 - **`--checks <list>`** (optional) = the user already says which checks to run. The list is any subset of `tests`, `lint`, `types`, comma separated. A value outside them: say so and stop. When given, the question below is not asked.
 - **Checks named in the text** of the invocation ("run tests and lint") count the same as `--checks`.
-- **Workspace path** (optional, passed by a caller such as `implement`) = the directory all commands run in: the feature branch checkout or the worktree. Without it, the current checkout.
+- **Workspace path** (optional, passed by a caller) = the directory all commands run in: the feature branch checkout or the worktree. Without it, the current checkout.
 
 ## Question
 

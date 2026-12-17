@@ -25,7 +25,7 @@ Każda nowa rzecz zaczyna się od analizy biznesowej. Schematy flow: [cykl pracy
 
 Poza etapami istnieją skille pomocnicze, bez numeru, folderu zadania i `log.md`.
 
-- `checks` (`/ai-flow:checks [--checks tests,lint,types]`): pyta, które checki uruchomić (Tests, Lint, Types, brak jest poprawny; `--checks` albo checki wskazane tekstem zastępują pytanie). Komendy bierze z `.ai-flow/docs/code-quality.md` i repo, nigdy ich nie wymyśla. Każdy check leci w osobnym subagencie w tle, testy dzielą się dalej tylko gdy konfiguracja projektu pokazuje osobne suity. Wynik to krótkie podsumowanie na check (pass albo błędy z `file:line`). Skill niczego nie naprawia, nie zmienia kodu i nie zapisuje plików. Z tego samego skilla korzysta `implement` na końcu.
+- `checks` (`/ai-flow:checks [--checks tests,lint,types]`): pyta, które checki uruchomić (Tests, Lint, Types, brak jest poprawny; `--checks` albo checki wskazane tekstem zastępują pytanie). Komendy bierze z `.ai-flow/docs/code-quality.md` i repo, nigdy ich nie wymyśla. Każdy check leci w osobnym subagencie w tle, testy dzielą się dalej tylko gdy konfiguracja projektu pokazuje osobne suity. Wynik to krótkie podsumowanie na check (pass albo błędy z `file:line`). Skill niczego nie naprawia, nie zmienia kodu i nie zapisuje plików. Odpala się po `implement`; w trakcie `implement` hook go blokuje.
 - `docs-check` (`/ai-flow:docs-check [zakres]`): sprawdza zmiany z `.ai-flow/docs/` (architecture, code-quality, deploy, a dla commitów git-rules). Domyślny zakres to niezacommitowane zmiany; można podać folder zadania (niezacommitowane zmiany w jego workspace), ścieżkę lub glob, zakres commitów, commit albo branch. Zakres jest pokazany raz przed sprawdzeniem, bez pytania. Wynik to lista niezgodności z `file:line`, doc i złamaną regułą oraz krótkim powodem, plus lista `Unsure` dla niejasnych przypadków (po ustaleniu zakresu skill o nic nie pyta). Brak docs jest nazwany z `/ai-flow:docs <tryb>`, nigdy zgadywany. Skill niczego nie naprawia, nie zmienia kodu ani docs i nie zapisuje plików.
 
 ## Jak z tym pracować
@@ -79,10 +79,10 @@ Etap realizuje skill `implement` (`/ai-flow:implement`).
 
 1. Parametr: plan z krokami `[ ]` (`tech-analysis/plan.md` albo plan poprawek `tech-analysis/fix-*.md`), folder zadania albo sam opis (wykonywany jako jeden krok, bez listy kroków; gdy opis jest za duży, pytanie: najpierw `planning` czy jeden krok). Raport review/test/security skill odrzuca i wskazuje `/ai-flow:planning <raport>`.
 2. Claude czyta cały folder `.ai-flow/docs/` (architecture, code-quality, deploy, git-rules) i traktuje go jako wiążący. Krok sprzeczny z regułą docs: stop i pytanie.
-3. Pytania na starcie w jednym wywołaniu: gdzie pracować (feature branch, worktree, bieżący branch; nazwy z `git-rules.md`), jak często się zatrzymywać (tylko gdy coś wypłynie albo po każdym kroku). Skill nigdy sam nie uruchamia testów, lintu ani typów. Osobne pytanie na końcu, przed podsumowaniem, pyta, które checki uruchomić (Tests, Lint, Types, brak jest poprawny); `--checks tests,lint,types` albo checki wskazane tekstem zastępują to pytanie. Checki lecą raz, każdy w osobnym subagencie przez skill `checks`.
+3. Pytania na starcie w jednym wywołaniu: gdzie pracować (feature branch, worktree, bieżący branch; nazwy z `git-rules.md`), jak często się zatrzymywać (tylko gdy coś wypłynie albo po każdym kroku). Skill nigdy nie uruchamia testów, lintu ani typów, także na końcu. Po pytaniach startowych zapisuje lock `.ai-flow/internal-state/locks/implement-<session_id>.json` (z komendami checków przeczytanymi z `code-quality.md` i repo, bez ich uruchamiania), a hook pluginu `hooks/block-checks.sh` blokuje komendy checków i skill `checks` (też w subagentach), dopóki lock istnieje. Lock znika na początku końca runu albo przy zatrzymaniu. Checki odpala się potem osobno przez `/ai-flow:checks`.
 4. Krok po kroku: każdy krok to `S<n>` w `implement/log.md` z plikami i snapshotem (`git stash create`). Po kroku Claude odznacza go w pliku źródłowym, krótko podsumowuje i w trybie "po każdym kroku" pyta, czy iść dalej.
 5. Cofanie: `cofnij do S<n>` przywraca pliki późniejszych kroków ze snapshotu, odznacza je i oznacza ich wpisy jako `superseded by rollback to S<n>`. Skill nie commituje.
-6. Na końcu: podsumowanie, ostatnie pytanie (po checkach i podsumowaniu), czy pokazać raport Headroom, jeśli narzędzie jest dostępne: requesty, wysłane tokeny (szacunek), tokeny zaoszczędzone z kompresji i z cache, zapłacone z Headroom i bez, zaoszczędzone dolary i rodzaje oszczędności (kompresja, cache), za ten run i snippety do `review`, `test`, `security` i `commit-pr`. Po planie poprawek: nowa runda skilli z linii `Source:`, potem `commit-pr`.
+6. Na końcu: podsumowanie, ostatnie pytanie (po podsumowaniu), czy pokazać raport Headroom, jeśli narzędzie jest dostępne: tabela za ten run: tokeny (szacunek) i koszt bez Headroom, z Headroom (z cache) i różnica, jedna końcowa linia z sumą zaoszczędzonych tokenów i dolarów (kompresja i cache razem), rozbicie na kompresję i cache oraz liczba requestów; plus snippety do `checks`, `review`, `test`, `security` i `commit-pr`. Po planie poprawek: nowa runda skilli z linii `Source:`, potem `commit-pr`.
 
 ### 5. Review
 
@@ -150,6 +150,8 @@ Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs` tworzy ją pr
 │   ├── code-quality.md
 │   ├── deploy.md
 │   └── git-rules.md
+├── internal-state/
+│   └── locks/            # implement-<session_id>.json, tylko gdy implement trwa
 └── tasks/
     └── 01-nazwa-zadania/
         ├── biz-analysis/
@@ -161,7 +163,7 @@ Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs` tworzy ją pr
         └── commit-pr/        # info.md (numer issue), log.md
 ```
 
-`INDEX.md` linkuje do wszystkiego pod `.ai-flow/`, a `tasks/` trzyma wszystkie zadania projektu, każde w ponumerowanym folderze (szczegóły w [workflow/files.md](workflow/files.md)). Szkielet tworzy skill `init`.
+`internal-state/` trzyma stan maszynowy frameworka (dziś locki w `locks/`); ma własny `.gitignore`, więc nie trafia do commitów, i nie jest linkowany z `INDEX.md`. `INDEX.md` linkuje do wszystkiego pod `.ai-flow/`, a `tasks/` trzyma wszystkie zadania projektu, każde w ponumerowanym folderze (szczegóły w [workflow/files.md](workflow/files.md)). Szkielet tworzy skill `init`.
 
 `git-rules.md` zawiera zasady gita: commity, pull requesty, worktree i branche. Tryb `git-rules` skilla `docs` tworzy go z odpowiedzi użytkownika. `CLAUDE.md` projektu trzyma tylko odnośnik do `.ai-flow/INDEX.md`.
 
@@ -174,6 +176,9 @@ ai-flow/
 ├── .claude-plugin/
 │   ├── plugin.json
 │   └── marketplace.json
+├── hooks/
+│   ├── hooks.json
+│   └── block-checks.sh
 ├── skills/
 │   ├── init/
 │   ├── docs/
@@ -193,7 +198,7 @@ ai-flow/
 2. Zainstaluj plugin przez `/plugin install`.
 3. Uruchom `/ai-flow:init`, który utworzy w projekcie szkielet `.ai-flow/` z `INDEX.md` i doda odnośnik w `CLAUDE.md`, a potem `/ai-flow:docs`, który przez wywiad utworzy `.ai-flow/docs/`, w tym `git-rules.md`.
 
-MCP nie jest potrzebne na start. Przyda się do łączenia z zewnętrznymi systemami, np. Jirą. Dokumentacja: [pluginy Claude Code](https://code.claude.com/docs/en/plugins/overview).
+Hook `block-checks.sh` wymaga `jq` w PATH; bez `jq` ostrzega i niczego nie blokuje. MCP nie jest potrzebne na start. Przyda się do łączenia z zewnętrznymi systemami, np. Jirą. Dokumentacja: [pluginy Claude Code](https://code.claude.com/docs/en/plugins/overview).
 
 ## Folder libs
 

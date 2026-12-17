@@ -10,6 +10,9 @@ Which skill writes which file: [skills.md](skills.md).
 .ai-flow/
 ├── INDEX.md                 # index of everything under .ai-flow/
 ├── docs/                    # project documents: architecture, code-quality, deploy, git-rules
+├── internal-state/          # machine state of the framework, git-ignored by its own .gitignore, not linked from INDEX.md
+│   └── locks/
+│       └── implement-<session_id>.json  # exists only while an implement run is not done; the hook blocks checks while it exists
 └── tasks/
     ├── 01-<task-name>/
     │   ├── biz-analysis/
