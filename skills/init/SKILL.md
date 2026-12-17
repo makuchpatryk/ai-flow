@@ -1,11 +1,11 @@
 ---
 name: init
-description: Create the `.ai-flow/` skeleton in a project - `docs/`, `tasks/` and `INDEX.md` - and add one pointer to `INDEX.md` in the project's `CLAUDE.md`. Use when the user says "init", "initialize ai-flow", "create .ai-flow", "start framework in project", or runs `/ai-flow:init`.
+description: Create the `.ai-flow/` skeleton in a project - `docs/`, `tasks/`, `internal-state/` and `INDEX.md` - and add one pointer to `INDEX.md` in the project's `CLAUDE.md`. Use when the user says "init", "initialize ai-flow", "create .ai-flow", "start framework in project", or runs `/ai-flow:init`.
 ---
 
 # init - `.ai-flow/` skeleton
 
-Creates the skeleton of the framework in the user's project: the `.ai-flow/` folder with `docs/`, `tasks/` and `INDEX.md`, and one pointer to `INDEX.md` in `CLAUDE.md`. The skill creates the skeleton only. It does not write the project documents (`/ai-flow:docs` does that), no code, no commits.
+Creates the skeleton of the framework in the user's project: the `.ai-flow/` folder with `docs/`, `tasks/`, `internal-state/` and `INDEX.md`, and one pointer to `INDEX.md` in `CLAUDE.md`. The skill creates the skeleton only. It does not write the project documents (`/ai-flow:docs` does that), no code, no commits.
 
 Invoked as `/ai-flow:init`, with an optional language argument, e.g. `/ai-flow:init polish`. Meant to be run once per project.
 
@@ -32,6 +32,12 @@ Create two folders in the project root, each with an empty `.gitkeep` so git tra
 - `.ai-flow/tasks/.gitkeep`
 
 `docs/` is filled later by `/ai-flow:docs`. `tasks/` stays empty: no README, no task list.
+
+Create one more folder, for the machine state of the framework (locks and similar), git-ignored by its own `.gitignore` so it never reaches a commit:
+
+- `.ai-flow/internal-state/.gitignore` with the lines `*` and `!.gitignore`
+
+The subfolders of `internal-state/` (for example `locks/`) are not created here: git tracks no empty folder, and the stage skills create them when they write state. `INDEX.md` does not link to `internal-state/`: it is not documentation.
 
 ## INDEX.md
 
@@ -86,6 +92,7 @@ The skill writes only these files:
 
 - `.ai-flow/docs/.gitkeep`
 - `.ai-flow/tasks/.gitkeep`
+- `.ai-flow/internal-state/.gitignore`
 - `.ai-flow/INDEX.md`
 - `CLAUDE.md`
 

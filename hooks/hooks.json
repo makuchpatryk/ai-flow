@@ -1,0 +1,18 @@
+{
+  "description": "ai-flow: blocks checks (tests, lint, types) and the checks skill while an implement run is not done",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/block-checks.sh",
+            "args": [],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
