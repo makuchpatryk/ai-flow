@@ -4,7 +4,7 @@ A workflow framework for AI coding agents. It gives a project a repeatable cycle
 
 Today it ships as a Claude Code plugin. The workflow and the files it creates do not depend on the agent.
 
-> **Status: early.** The `init`, `docs`, `biz-analysis`, `planning`, `implement`, `review`, `test`, `security` and `commit-pr` skills exist, plus the helpers `checks` and `docs-check`. The rest of the flow is planned. See [docs/IDEA.md](docs/IDEA.md) (notes in Polish).
+> **Status: early.** The `init`, `docs`, `biz-analysis`, `planning`, `implement`, `review`, `test`, `security` and `commit-pr` skills exist, plus the helpers `checks`, `docs-check` and `help`. The rest of the flow is planned. See [docs/IDEA.md](docs/IDEA.md) (notes in Polish).
 
 ## Demo
 
@@ -80,6 +80,7 @@ Commands below are the Claude Code plugin form.
 | `biz-analysis` | `/ai-flow:biz-analysis <description>` | Business analysis by interview: asks Deep or Light first, scans the app, asks numbered questions with rollback, optionally checks the result with a second model (`Skip` available), writes `analysis.md` | exists |
 | `checks` | `/ai-flow:checks [--checks tests,lint,types]` | Helper, not a stage: asks which checks to run (or takes `--checks`), finds the commands in `code-quality.md` or the repo and runs each check in its own background subagent. Prints pass or failures with `file:line`. Run it after `implement` is done (a hook blocks it while implement runs). Never fixes anything, writes no file | exists |
 | `docs-check` | `/ai-flow:docs-check [task folder \| path \| range \| commit \| branch]` | Helper, not a stage: checks changes against `.ai-flow/docs/` (uncommitted by default, or the given scope). Prints mismatches with `file:line`, the broken rule and why, plus an `Unsure` list. Names missing docs, never fixes anything, writes no file | exists |
+| `help` | `/ai-flow:help [skill \| flow \| files]` | Helper, not a stage: prints the flow, the skills and where files go; with an argument only that skill's card, the flow or the file tree. Reads its content from the skills and `docs/workflow/` at run time. Asks nothing, writes no file | exists |
 | `commit-pr` | `/ai-flow:commit-pr` | Last stage: follows `git-rules.md`, checks the task's GitHub issue (creates it if missing), commits (task logs included, so the working tree ends clean), pushes and opens a PR with `Closes #<n>`. Never merges | exists |
 | `planning` | `/ai-flow:planning <analysis.md path, report path, task folder or description>` | Technical analysis by interview: scans the repo, follows `.ai-flow/docs/`, asks numbered questions with rollback, compares an independent plan from a second model (optional, `Skip`), writes `plan.md`, Deep or Light (an analysis conflict can be accepted and is planned as a risk). Also plans the open findings of review, test and security reports into `fix-<sources>-<n>.md` (second model optional) | exists |
 | `implement` | `/ai-flow:implement <plan file, task folder or description>` | Implements `[ ]` steps one at a time from `plan.md` or a fix plan `fix-*.md` (a plain description is done as one step; reports are refused and sent to `planning`): asks workspace and stop mode, never runs checks (a lock in `.ai-flow/internal-state/locks/` and a plugin hook block them until the run is done; run `/ai-flow:checks` afterwards), logs numbered steps with rollback, follows `.ai-flow/docs/`, asks last whether to show a Headroom report (tokens and cost without and with Headroom, cache included, and the total saved), never commits | exists |
@@ -99,7 +100,7 @@ Suggested setup: run `init`, then `docs code-quality` and `docs git-rules` befor
 
 | Path | Content |
 | --- | --- |
-| `skills/` | Plugin skills (`init`, `docs`, `biz-analysis`, `planning`, `implement`, `review`, `test`, `security`, `commit-pr`, `checks`, `docs-check`) |
+| `skills/` | Plugin skills (`init`, `docs`, `biz-analysis`, `planning`, `implement`, `review`, `test`, `security`, `commit-pr`, `checks`, `docs-check`, `help`) |
 | `hooks/` | Plugin hook `block-checks.sh` (`hooks.json`): blocks checks while an `implement` run is not done |
 | `docs/` | Notes (`IDEA.md`) and workflow docs (`workflow/`) |
 | `specs/` | Specs for building the framework itself |

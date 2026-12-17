@@ -27,6 +27,7 @@ Poza etapami istnieją skille pomocnicze, bez numeru, folderu zadania i `log.md`
 
 - `checks` (`/ai-flow:checks [--checks tests,lint,types]`): pyta, które checki uruchomić (Tests, Lint, Types, brak jest poprawny; `--checks` albo checki wskazane tekstem zastępują pytanie). Komendy bierze z `.ai-flow/docs/code-quality.md` i repo, nigdy ich nie wymyśla. Każdy check leci w osobnym subagencie w tle, testy dzielą się dalej tylko gdy konfiguracja projektu pokazuje osobne suity. Wynik to krótkie podsumowanie na check (pass albo błędy z `file:line`). Skill niczego nie naprawia, nie zmienia kodu i nie zapisuje plików. Odpala się po `implement`; w trakcie `implement` hook go blokuje.
 - `docs-check` (`/ai-flow:docs-check [zakres]`): sprawdza zmiany z `.ai-flow/docs/` (architecture, code-quality, deploy, a dla commitów git-rules). Domyślny zakres to niezacommitowane zmiany; można podać folder zadania (niezacommitowane zmiany w jego workspace), ścieżkę lub glob, zakres commitów, commit albo branch. Zakres jest pokazany raz przed sprawdzeniem, bez pytania. Wynik to lista niezgodności z `file:line`, doc i złamaną regułą oraz krótkim powodem, plus lista `Unsure` dla niejasnych przypadków (po ustaleniu zakresu skill o nic nie pyta). Brak docs jest nazwany z `/ai-flow:docs <tryb>`, nigdy zgadywany. Skill niczego nie naprawia, nie zmienia kodu ani docs i nie zapisuje plików.
+- `help` (`/ai-flow:help [skill | flow | files]`): bez argumentu wypisuje wszystko, czyli flow z pętlą poprawek, listę skilli z komendą i jednym zdaniem oraz drzewo `.ai-flow/` z informacją, który skill co zapisuje. Argument zawęża wynik: nazwa skilla daje jego kartę (co robi, argumenty, kiedy go uruchomić, o co pyta, co czyta, gdzie zapisuje pliki, co dalej), `flow` sam przebieg, `files` samo drzewo plików; nieznany argument daje `unknown: <arg>` i listę poprawnych. Treść czyta w czasie działania z `SKILL.md`, README i `docs/workflow/`, więc nowy skill pojawia się bez edycji `help`. Działa też bez `.ai-flow/`, nic nie zapisuje, nie zmienia kodu i o nic nie pyta.
 
 ## Jak z tym pracować
 
@@ -169,7 +170,7 @@ Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs` tworzy ją pr
 
 ## Instalacja i komendy
 
-Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs`, `biz-analysis`, `planning`, `implement`, `review`, `test`, `security`, `commit-pr` oraz pomocnicze `checks` i `docs-check`, reszta drzewa poniżej to plan.
+Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs`, `biz-analysis`, `planning`, `implement`, `review`, `test`, `security`, `commit-pr` oraz pomocnicze `checks`, `docs-check` i `help`, reszta drzewa poniżej to plan.
 
 ```text
 ai-flow/
@@ -190,7 +191,8 @@ ai-flow/
 │   ├── security/
 │   ├── commit-pr/
 │   ├── checks/
-│   └── docs-check/
+│   ├── docs-check/
+│   └── help/
 └── libs/
 ```
 
