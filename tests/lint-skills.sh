@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# Check 2: skill lint. Output: file:line: message. Exit 1 on any failure.
+#  1. skills/<name>/SKILL.md has frontmatter with name == folder and a description.
+#  2. <name> is listed in the README skills table and in docs/workflow/skills.md.
+#  3. Relative markdown links in README, docs, skills and libs point to existing files.
+set -euo pipefail
+
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+cd "$root"
+
+fail=0
+err() {
+  echo "$1:$2: $3"
+  fail=1
+}
+
+# --- 1 + 2: per skill ---
+for skill_file in skills/*/SKILL.md; do
+  [ -e "$skill_file" ] || continue
+  name=$(basename "$(dirname "$skill_file")")
+
+  if [ "$(sed -n '1p' "$skill_file")" != "---" ]; then
+    err "$skill_file" 1 "missing YAML frontmatter (first line must be ---)"
+  else
+    close=$(awk 'NR > 1 && /^---[[:space:]]*$/ { print NR; exit }' "$skill_file")
+    if [ -z "$close" ]; then
+      err "$skill_file" 1 "frontmatter is not closed with ---"
+    else
+      fm_name_line=$(awk -v end="$close" 'NR > 1 && NR < end && /^name:/ { print NR; exit }' "$skill_file")
+      if [ -z "$fm_name_line" ]; then
+        err "$skill_file" 1 "frontmatter has no name"
+      else
+        fm_name=$(sed -n "${fm_name_line}p" "$skill_file" | sed -e 's/^name:[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/")
+        if [ "$fm_name" != "$name" ]; then
+          err "$skill_file" "$fm_name_line" "name '$fm_name' does not match folder '$name'"
+        fi
+      fi
+
+      fm_desc_line=$(awk -v end="$close" 'NR > 1 && NR < end && /^description:/ { print NR; exit }' "$skill_file")
+      if [ -z "$fm_desc_line" ]; then
+        err "$skill_file" 1 "frontmatter has no description"
+      else
+        # Text after "description:" on the same line, or the next non-empty line (folded block).
+        desc=$(awk -v start="$fm_desc_line" -v end="$close" '
+          NR == start { sub(/^description:[[:space:]]*/, ""); sub(/^[>|][-+]?[[:space:]]*/, ""); first = $0 }
+          NR > start && NR < end && rest == "" && $0 !~ /^[[:space:]]*$/ { rest = $0 }
+          END { print (first != "" ? first : rest) }' "$skill_file")
+        if [ -z "${desc//[[:space:]]/}" ]; then
+          err "$skill_file" "$fm_desc_line" "description is empty"
+        fi
+      fi
+    fi
+  fi
+
+  if ! grep -qF "| \`$name\` |" README.md; then
+    err README.md 1 "skill '$name' is not in the skills table"
+  fi
+  if ! grep -qF "| \`$name\` |" docs/workflow/skills.md; then
+    err docs/workflow/skills.md 1 "skill '$name' is not in the skills table"
+  fi
+done
+
+# --- 3: relative links ---
+files=$(
+  {
+    echo README.md
+    find docs skills -type f -name '*.md'
+    find libs -maxdepth 1 -type f -name '*.md'
+  } | sort -u
+)
+
+while IFS= read -r file; do
+  [ -f "$file" ] || continue
+  dir=$(dirname "$file")
+  # one "line:](target)" per link
+  while IFS= read -r hit; do
+    [ -n "$hit" ] || continue
+    line=${hit%%:*}
+    target=${hit#*:](}
+    target=${target%)}
+    target=${target#<}
+    target=${target%%>*}
+    target=${target%% *}
+    case "$target" in
+      http://* | https://* | mailto:* | "" | \#*) continue ;;
+    esac
+    path=${target%%#*}
+    [ -n "$path" ] || continue
+    if [[ "$path" == /* ]]; then
+      full="$root$path"
+    else
+      full="$dir/$path"
+    fi
+    if [ ! -e "$full" ]; then
+      err "$file" "$line" "dead link: $target"
+    fi
+  done < <(
+    # Links inside fenced code blocks are examples (templates), not links: skip them.
+    awk '
+      {
+        if (match($0, /^[[:space:]]*(```+|~~~+)/)) {
+          f = substr($0, RSTART, RLENGTH); gsub(/[[:space:]]/, "", f)
+          if (!infence) { infence = 1; ch = substr(f, 1, 1); len = length(f); next }
+          if (substr(f, 1, 1) == ch && length(f) >= len && $0 ~ /^[[:space:]]*[`~]+[[:space:]]*$/) { infence = 0; next }
+        }
+        if (infence) next
+        s = $0; off = 0
+        while (match(s, /\]\([^)]*\)/)) {
+          print NR ":" substr(s, RSTART, RLENGTH)
+          s = substr(s, RSTART + RLENGTH)
+        }
+      }' "$file"
+  )
+done <<<"$files"
+
+if [ "$fail" -eq 0 ]; then
+  echo "lint-skills: ok"
+fi
+exit "$fail"
