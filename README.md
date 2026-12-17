@@ -4,7 +4,7 @@ A workflow framework for AI coding agents. It gives a project a repeatable cycle
 
 Today it ships as a Claude Code plugin. The workflow and the files it creates do not depend on the agent.
 
-> **Status: early.** The `init`, `docs`, `biz-analysis`, `planning`, `implement`, `review`, `test`, `security` and `commit-pr` skills exist, plus the helper `checks`. The rest of the flow is planned. See [docs/IDEA.md](docs/IDEA.md) (notes in Polish).
+> **Status: early.** The `init`, `docs`, `biz-analysis`, `planning`, `implement`, `review`, `test`, `security` and `commit-pr` skills exist, plus the helpers `checks` and `docs-check`. The rest of the flow is planned. See [docs/IDEA.md](docs/IDEA.md) (notes in Polish).
 
 ## Demo
 
@@ -77,6 +77,7 @@ Commands below are the Claude Code plugin form.
 | `docs` | `/ai-flow:docs <mode>` | Writes project documents by interview. Modes: `architecture`, `code-quality`, `deploy`, `git-rules`, `all` | exists |
 | `biz-analysis` | `/ai-flow:biz-analysis <description>` | Business analysis by interview: asks Deep or Light first, scans the app, asks numbered questions with rollback, optionally checks the result with a second model (`Skip` available), writes `analysis.md` | exists |
 | `checks` | `/ai-flow:checks [--checks tests,lint,types]` | Helper, not a stage: asks which checks to run (or takes `--checks`), finds the commands in `code-quality.md` or the repo and runs each check in its own background subagent. Prints pass or failures with `file:line`. Never fixes anything, writes no file | exists |
+| `docs-check` | `/ai-flow:docs-check [task folder \| path \| range \| commit \| branch]` | Helper, not a stage: checks changes against `.ai-flow/docs/` (uncommitted by default, or the given scope). Prints mismatches with `file:line`, the broken rule and why, plus an `Unsure` list. Names missing docs, never fixes anything, writes no file | exists |
 | `commit-pr` | `/ai-flow:commit-pr` | Last stage: follows `git-rules.md`, checks the task's GitHub issue (creates it if missing), commits (task logs included, so the working tree ends clean), pushes and opens a PR with `Closes #<n>`. Never merges | exists |
 | `planning` | `/ai-flow:planning <analysis.md path, report path, task folder or description>` | Technical analysis by interview: scans the repo, follows `.ai-flow/docs/`, asks numbered questions with rollback, compares an independent plan from a second model (optional, `Skip`), writes `plan.md`, Deep or Light (an analysis conflict can be accepted and is planned as a risk). Also plans the open findings of review, test and security reports into `fix-<sources>-<n>.md` (second model optional) | exists |
 | `implement` | `/ai-flow:implement <plan file, task folder or description> [--checks tests,lint,types]` | Implements `[ ]` steps one at a time from `plan.md` or a fix plan `fix-*.md` (a plain description is done as one step; reports are refused and sent to `planning`): asks workspace and stop mode, never runs checks on its own, asks at the end which to run (or takes `--checks`), once, in subagents through `checks`, logs numbered steps with rollback, follows `.ai-flow/docs/`, asks last whether to show a Headroom report (tokens sent, paid and saved, by kind of saving), never commits | exists |
@@ -96,7 +97,7 @@ Suggested setup: run `init`, then `docs code-quality` and `docs git-rules` befor
 
 | Path | Content |
 | --- | --- |
-| `skills/` | Plugin skills (`init`, `docs`, `biz-analysis`, `planning`, `implement`, `review`, `test`, `security`, `commit-pr`, `checks`) |
+| `skills/` | Plugin skills (`init`, `docs`, `biz-analysis`, `planning`, `implement`, `review`, `test`, `security`, `commit-pr`, `checks`, `docs-check`) |
 | `docs/` | Notes (`IDEA.md`) and workflow docs (`workflow/`) |
 | `specs/` | Specs for building the framework itself |
 | `libs/` | Instructions for connecting helper tools: Headroom, Jev router, Caveman, Graphify |
