@@ -69,6 +69,14 @@ Then run `/ai-flow:init` to create `.ai-flow/` in the project.
 
 Requirements: `jq` on the `PATH`. The plugin hook that keeps checks (tests, lint, types) from running while `implement` is not done needs it; without `jq` the hook warns and blocks nothing.
 
+## Tests
+
+```bash
+tests/run.sh
+```
+
+The static checks (plugin validate, skill lint, hook tests) cost no tokens; model-based evals come in a later spec.
+
 ## Skills
 
 Commands below are the Claude Code plugin form.
