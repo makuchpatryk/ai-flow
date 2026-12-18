@@ -98,6 +98,8 @@ The skill writes only these files:
 
 No code, no commits, no pushes, no other files.
 
+**If a file cannot be written** (for example a Bash `mkdir` or `touch` fails with `Read-only file system`), try that file once with the Write tool, which creates the missing folders. If that fails too, stop writing, say which file failed and why in the closing summary, and ask the user (`AskUserQuestion`) how to go on. Never report the skeleton as created while a file is missing.
+
 ## Closing summary
 
 After writing, print a 3-5 line summary in that language: what was created, what was appended to `CLAUDE.md` (or that it was created, or that the link was already there), the language used, and the next move: `/ai-flow:docs`.
