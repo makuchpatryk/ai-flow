@@ -77,6 +77,14 @@ tests/run.sh
 
 The static checks (plugin validate, skill lint, hook tests) cost no tokens; model-based evals come in a later spec.
 
+Model-based evals run only on your machine, with your own login, and spend plan usage:
+
+```bash
+tests/evals.sh
+```
+
+Cost and cases are in `evals/README.md`. They are not run in CI.
+
 ## Skills
 
 Commands below are the Claude Code plugin form.
