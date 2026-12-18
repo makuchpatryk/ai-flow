@@ -75,7 +75,15 @@ Requirements: `jq` on the `PATH`. The plugin hook that keeps checks (tests, lint
 tests/run.sh
 ```
 
-The static checks (plugin validate, skill lint, hook tests) cost no tokens; model-based evals come in a later spec.
+The static checks (plugin validate, skill lint, hook tests) cost no tokens.
+
+Model-based evals run only on your machine, with your own login, and spend plan usage:
+
+```bash
+tests/evals.sh
+```
+
+Cost and cases are in `evals/README.md`. They are not run in CI.
 
 ## Skills
 
