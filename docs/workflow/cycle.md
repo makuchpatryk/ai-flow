@@ -25,7 +25,7 @@ flowchart TD
     class C,H,SE optional
 ```
 
-Legend: dashed border = optional stage. Plugin skills that exist for now: `init`, `docs-init`, `biz-analysis`, `planning`, `implement`, `review`, `test`, `security`, `commit-pr`, and the helpers `checkers`, `docs`, `help` and `explore` (outside the stages). While `implement` runs, a hook blocks checks; `checks` runs after it.
+Legend: dashed border = optional stage. Plugin skills that exist for now: `init`, `docs-init`, `biz-analysis`, `planning`, `implement`, `review`, `test`, `security`, `commit-pr`, and the helpers `checkers`, `docs`, `help` and `explore` (outside the stages). While `implement` runs, a hook blocks checks; `checkers` runs after it.
 
 ## Question rule
 
