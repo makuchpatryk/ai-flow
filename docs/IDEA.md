@@ -28,6 +28,7 @@ Poza etapami istnieją skille pomocnicze, bez numeru, folderu zadania i `log.md`
 - `checks` (`/ai-flow:checks [--checks tests,lint,types]`): pyta, które checki uruchomić (Tests, Lint, Types, brak jest poprawny; `--checks` albo checki wskazane tekstem zastępują pytanie). Komendy bierze z `.ai-flow/docs/code-quality.md` i repo, nigdy ich nie wymyśla. Każdy check leci w osobnym subagencie w tle, testy dzielą się dalej tylko gdy konfiguracja projektu pokazuje osobne suity. Wynik to krótkie podsumowanie na check (pass albo błędy z `file:line`). Skill niczego nie naprawia, nie zmienia kodu i nie zapisuje plików. Odpala się po `implement`; w trakcie `implement` hook go blokuje.
 - `docs-check` (`/ai-flow:docs-check [zakres]`): sprawdza zmiany z `.ai-flow/docs/` (architecture, code-quality, deploy, a dla commitów git-rules). Domyślny zakres to niezacommitowane zmiany; można podać folder zadania (niezacommitowane zmiany w jego workspace), ścieżkę lub glob, zakres commitów, commit albo branch. Zakres jest pokazany raz przed sprawdzeniem, bez pytania. Wynik to lista niezgodności z `file:line`, doc i złamaną regułą oraz krótkim powodem, plus lista `Unsure` dla niejasnych przypadków (po ustaleniu zakresu skill o nic nie pyta). Brak docs jest nazwany z `/ai-flow:docs <tryb>`, nigdy zgadywany. Skill niczego nie naprawia, nie zmienia kodu ani docs i nie zapisuje plików.
 - `help` (`/ai-flow:help [skill | flow | files]`): bez argumentu wypisuje wszystko, czyli flow z pętlą poprawek, listę skilli z komendą i jednym zdaniem oraz drzewo `.ai-flow/` z informacją, który skill co zapisuje. Argument zawęża wynik: nazwa skilla daje jego kartę (co robi, argumenty, kiedy go uruchomić, o co pyta, co czyta, gdzie zapisuje pliki, co dalej), `flow` sam przebieg, `files` samo drzewo plików; nieznany argument daje `unknown: <arg>` i listę poprawnych. Treść czyta w czasie działania z `SKILL.md`, README i `docs/workflow/`, więc nowy skill pojawia się bez edycji `help`. Działa też bez `.ai-flow/`, nic nie zapisuje, nie zmienia kodu i o nic nie pyta.
+- `explore` (`/ai-flow:explore [intencja | temat | ścieżka | link]`): nauka i analiza istniejącego repo jako interaktywny mentor techniczny. Odkrywa repo (inwentaryzacja, dokumentacja porównana z kodem, architektura, przepływy), buduje Repository Map, prowadzi analizy (architektura, moduły, zależności, trace flow, baza danych z `erDiagram`, API, frontend, backend, security, testy, wpływ zmiany, debugowanie) z diagramami Mermaid, uczy w trzech głębokościach (Overview, Detailed, Deep Dive), robi quiz po jednym pytaniu i test otwarty, a nawigację (Next, Back, Jump, Resume, Explore deeper) trzyma na stosie. Wymaga `.ai-flow/` (bez niego odsyła do `/ai-flow:init`); link GitHub/GitLab prowadzi do klonu tylko za zgodą. Język odpowiedzi to język użytkownika, bez pytania. Wiedza o repo (ze ścieżką pliku, symbolem, statusem `confirmed` / `inference` / `unknown` i commitem weryfikacji) leży w `.ai-flow/explore/`, a postęp nauki, historia i checkpoint sesji w `.ai-flow/internal-state/explore/` (git-ignored). Po zmianach w repo oznacza nieaktualne tylko zmienione obszary i czyta je ponownie. Do przyspieszenia pracy używa równoległych subagentów `Explore` (tylko odczyt); pytania, quiz, ocena i zapis zostają w głównym wątku. Pisze tylko do tych dwóch katalogów (plus jedna linia w `INDEX.md`), resztę repo czyta wyłącznie do odczytu i nie uruchamia skryptów z repo. Analiza wpływu i debugowanie niczego nie naprawiają, tylko odsyłają do `planning`.
 
 ## Jak z tym pracować
 
@@ -151,8 +152,10 @@ Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs` tworzy ją pr
 │   ├── code-quality.md
 │   ├── deploy.md
 │   └── git-rules.md
+├── explore/              # skill explore: wiedza o repo (profil, architektura, przepływy, schemat bazy, metadata.json), można commitować
 ├── internal-state/
-│   └── locks/            # implement-<session_id>.json, tylko gdy implement trwa
+│   ├── locks/            # implement-<session_id>.json, tylko gdy implement trwa
+│   └── explore/          # skill explore: progress.yaml, history.md, session-checkpoint.yaml
 └── tasks/
     └── 01-nazwa-zadania/
         ├── biz-analysis/
@@ -164,13 +167,13 @@ Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs` tworzy ją pr
         └── commit-pr/        # info.md (numer issue), log.md
 ```
 
-`internal-state/` trzyma stan maszynowy frameworka (dziś locki w `locks/`); ma własny `.gitignore`, więc nie trafia do commitów, i nie jest linkowany z `INDEX.md`. `INDEX.md` linkuje do wszystkiego pod `.ai-flow/`, a `tasks/` trzyma wszystkie zadania projektu, każde w ponumerowanym folderze (szczegóły w [workflow/files.md](workflow/files.md)). Szkielet tworzy skill `init`.
+`internal-state/` trzyma stan maszynowy frameworka (dziś locki w `locks/` i osobisty postęp skilla `explore` w `explore/`); ma własny `.gitignore`, więc nie trafia do commitów, i nie jest linkowany z `INDEX.md`. `INDEX.md` linkuje do wszystkiego pod `.ai-flow/`, a `tasks/` trzyma wszystkie zadania projektu, każde w ponumerowanym folderze (szczegóły w [workflow/files.md](workflow/files.md)). Szkielet tworzy skill `init`.
 
 `git-rules.md` zawiera zasady gita: commity, pull requesty, worktree i branche. Tryb `git-rules` skilla `docs` tworzy go z odpowiedzi użytkownika. `CLAUDE.md` projektu trzyma tylko odnośnik do `.ai-flow/INDEX.md`.
 
 ## Instalacja i komendy
 
-Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs`, `biz-analysis`, `planning`, `implement`, `review`, `test`, `security`, `commit-pr` oraz pomocnicze `checks`, `docs-check` i `help`, reszta drzewa poniżej to plan.
+Framework ma być paczką instalacyjną w formie pluginu do Claude Code. Zawiera też opis, jak przygotować projekt na podstawie repo. Stan dziś: istnieją skille `init`, `docs`, `biz-analysis`, `planning`, `implement`, `review`, `test`, `security`, `commit-pr` oraz pomocnicze `checks`, `docs-check`, `help` i `explore`, reszta drzewa poniżej to plan.
 
 ```text
 ai-flow/
@@ -192,7 +195,8 @@ ai-flow/
 │   ├── commit-pr/
 │   ├── checks/
 │   ├── docs-check/
-│   └── help/
+│   ├── help/
+│   └── explore/
 └── libs/
 ```
 
