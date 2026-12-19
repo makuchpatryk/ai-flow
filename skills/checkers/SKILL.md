@@ -1,13 +1,13 @@
 ---
-name: checks
-description: Helper skill, not a stage - asks which checks (tests, lint, types) to run and runs each chosen check in its own background subagent, then prints one short result per check (pass, or failures with `file:line`). Takes `--checks tests,lint,types` to skip the question. Finds commands in `.ai-flow/docs/code-quality.md` and the repo, never invents one, never installs a tool, never edits code and writes no file. Use when the user says "checks", "run checks", "run tests, lint and types", "uruchom testy", "uruchom checki", or runs `/ai-flow:checks`. Run it after `implement` is done: while an `implement` run is not done, a hook blocks it.
+name: checkers
+description: Helper skill, not a stage - asks which checks (tests, lint, types) to run and runs each chosen check in its own background subagent, then prints one short result per check (pass, or failures with `file:line`). Takes `--checks tests,lint,types` to skip the question. Finds commands in `.ai-flow/docs/code-quality.md` and the repo, never invents one, never installs a tool, never edits code and writes no file. Use when the user says "checks", "run checks", "run tests, lint and types", "uruchom testy", "uruchom checki", or runs `/ai-flow:checkers`. Run it after `implement` is done: while an `implement` run is not done, a hook blocks it.
 ---
 
-# checks - run tests, lint and types in subagents
+# checkers - run tests, lint and types in subagents
 
 Helper skill, usable at any time, outside the numbered stages. It asks which checks to run and runs every chosen check in its own background subagent, in parallel, so the main thread is never blocked by a long test run. The main thread only collects the results and prints a short summary.
 
-Invoked as `/ai-flow:checks [--checks tests,lint,types]`. Run it when `implement` is done: while an `implement` run is not done, a plugin hook blocks checks and this skill.
+Invoked as `/ai-flow:checkers [--checks tests,lint,types]`. Run it when `implement` is done: while an `implement` run is not done, a plugin hook blocks checks and this skill.
 
 It asks only with `AskUserQuestion`, **one question per call**, never bundled, with 2-4 concrete options and the recommended one first, marked `(Recommended)`. It never guesses and never asks what the repo or the docs already answer.
 

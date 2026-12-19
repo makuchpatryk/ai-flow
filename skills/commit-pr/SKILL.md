@@ -51,7 +51,7 @@ Check in this order. Any failure: say what is wrong, write nothing, stop. Nothin
 
 1. The directory is a git repository with a GitHub remote. If not, say so and stop.
 2. `gh` is installed and authenticated (`gh auth status`). If not, say so and stop before any commit.
-3. `.ai-flow/docs/git-rules.md` exists. If it does not, propose `/ai-flow:docs git-rules` and stop. Do not fall back to default rules.
+3. `.ai-flow/docs/git-rules.md` exists. If it does not, propose `/ai-flow:docs-init git-rules` and stop. Do not fall back to default rules.
 4. There is something to ship: uncommitted changes, or local commits not on the remote. If neither, say so and stop.
 
 Then read `.ai-flow/docs/git-rules.md` in full. From here on it is the source of truth for commit format, branch naming, whether to ask where to commit, PR title and body, and whether attribution lines are allowed or forbidden. When it conflicts with this skill's wording on any of those points, `git-rules.md` wins, except for the "never merge" rule above.

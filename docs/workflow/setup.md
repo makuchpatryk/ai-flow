@@ -1,6 +1,6 @@
 # Project setup
 
-Once, at the start: `init` creates the skeleton. The skill `docs` writes the documents through an interview, in two rounds: work rules before MVP, system-shape decisions after MVP.
+Once, at the start: `init` creates the skeleton. The skill `docs-init` writes the documents through an interview, in two rounds: work rules before MVP, system-shape decisions after MVP.
 
 ```mermaid
 flowchart LR
@@ -8,8 +8,8 @@ flowchart LR
 
     subgraph P["Before MVP"]
         direction TB
-        P1["/ai-flow:docs code-quality"]
-        P2["/ai-flow:docs git-rules"]
+        P1["/ai-flow:docs-init code-quality"]
+        P2["/ai-flow:docs-init git-rules"]
     end
 
     P --> M(["MVP<br/>work cycle (cycle.md)"])
@@ -17,8 +17,8 @@ flowchart LR
 
     subgraph S["After MVP"]
         direction TB
-        S1["/ai-flow:docs architecture"]
-        S2["/ai-flow:docs deploy"]
+        S1["/ai-flow:docs-init architecture"]
+        S2["/ai-flow:docs-init deploy"]
     end
 ```
 

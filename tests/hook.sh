@@ -80,9 +80,9 @@ case_go_cargo() {
   run_case "go test" "$lock_cmds" "$(bash_in 'go test ./...')" 2 'Blocked'
   run_case "cargo test" "$lock_cmds" "$(bash_in 'cargo test')" 2 'Blocked'
 }
-case_checks_skill() {
-  run_case "checks skill" "$lock_cmds" "$(skill_in 'checks')" 2 'Blocked'
-  run_case "ai-flow:checks skill" "$lock_cmds" "$(skill_in 'ai-flow:checks')" 2 'Blocked'
+case_checkers_skill() {
+  run_case "checkers skill" "$lock_cmds" "$(skill_in 'checkers')" 2 'Blocked'
+  run_case "ai-flow:checkers skill" "$lock_cmds" "$(skill_in 'ai-flow:checkers')" 2 'Blocked'
 }
 case_other_skill() { run_case "other skill" "$lock_cmds" "$(skill_in 'review')" 0 ""; }
 
@@ -107,7 +107,7 @@ case_chained_and
 case_chained_semicolon_pipe
 case_builtin_runner
 case_go_cargo
-case_checks_skill
+case_checkers_skill
 case_other_skill
 case_bad_session_id
 case_lock_not_json

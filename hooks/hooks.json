@@ -1,5 +1,5 @@
 {
-  "description": "ai-flow: blocks checks (tests, lint, types) and the checks skill while an implement run is not done",
+  "description": "ai-flow: blocks checks (tests, lint, types) and the checkers skill while an implement run is not done",
   "hooks": {
     "PreToolUse": [
       {

@@ -5,7 +5,7 @@ description: Create the `.ai-flow/` skeleton in a project - `docs/`, `tasks/`, `
 
 # init - `.ai-flow/` skeleton
 
-Creates the skeleton of the framework in the user's project: the `.ai-flow/` folder with `docs/`, `tasks/`, `internal-state/` and `INDEX.md`, and one pointer to `INDEX.md` in `CLAUDE.md`. The skill creates the skeleton only. It does not write the project documents (`/ai-flow:docs` does that), no code, no commits.
+Creates the skeleton of the framework in the user's project: the `.ai-flow/` folder with `docs/`, `tasks/`, `internal-state/` and `INDEX.md`, and one pointer to `INDEX.md` in `CLAUDE.md`. The skill creates the skeleton only. It does not write the project documents (`/ai-flow:docs-init` does that), no code, no commits.
 
 Invoked as `/ai-flow:init`, with an optional language argument, e.g. `/ai-flow:init polish`. Meant to be run once per project.
 
@@ -31,7 +31,7 @@ Create two folders in the project root, each with an empty `.gitkeep` so git tra
 - `.ai-flow/docs/.gitkeep`
 - `.ai-flow/tasks/.gitkeep`
 
-`docs/` is filled later by `/ai-flow:docs`. `tasks/` stays empty: no README, no task list.
+`docs/` is filled later by `/ai-flow:docs-init`. `tasks/` stays empty: no README, no task list.
 
 Create one more folder, for the machine state of the framework (locks and similar), git-ignored by its own `.gitignore` so it never reaches a commit:
 
@@ -50,7 +50,7 @@ This folder holds the AI Flow data of the project: its documents and its tasks. 
 
 ## Docs
 
-`docs/` holds the project documents. `/ai-flow:docs` creates them; a missing file means it was not created yet.
+`docs/` holds the project documents. `/ai-flow:docs-init` creates them; a missing file means it was not created yet.
 
 - [docs/architecture.md](docs/architecture.md) - layers, stack, dependency rules
 - [docs/code-quality.md](docs/code-quality.md) - principles, style, tests, review checklist
@@ -64,7 +64,7 @@ This folder holds the AI Flow data of the project: its documents and its tasks. 
 
 Rules for the skeleton:
 
-- No exists/missing markers next to the doc links. Markers would go stale as soon as `docs` writes a file.
+- No exists/missing markers next to the doc links. Markers would go stale as soon as `docs-init` writes a file.
 - No status markers and no description of task files: each stage skill defines its own task files, and the index only links to `tasks/`.
 - Add nothing else: no extra sections, no list of tasks, no skills list.
 
@@ -102,4 +102,4 @@ No code, no commits, no pushes, no other files.
 
 ## Closing summary
 
-After writing, print a 3-5 line summary in that language: what was created, what was appended to `CLAUDE.md` (or that it was created, or that the link was already there), the language used, and the next move: `/ai-flow:docs`.
+After writing, print a 3-5 line summary in that language: what was created, what was appended to `CLAUDE.md` (or that it was created, or that the link was already there), the language used, and the next move: `/ai-flow:docs-init`.
