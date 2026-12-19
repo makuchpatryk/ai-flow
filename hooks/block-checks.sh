@@ -30,7 +30,7 @@ if ! jq -e 'type == "object"' "$lock" >/dev/null 2>&1; then
 fi
 
 block() {
-  echo "Blocked: implement is not done yet, so checks do not run. Run /ai-flow:checks after implement finishes." >&2
+  echo "Blocked: implement is not done yet, so checks do not run. Run /ai-flow:checkers after implement finishes." >&2
   exit 2
 }
 
@@ -38,7 +38,7 @@ case "$tool_name" in
   Skill)
     skill=$(jq -r '.tool_input.skill // empty' <<<"$input")
     case "$skill" in
-      checks | *:checks) block ;;
+      checkers | *:checkers) block ;;
     esac
     ;;
   Bash)

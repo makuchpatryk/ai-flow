@@ -41,7 +41,7 @@ A skill folder with no row in the README table: use the `description` from its f
 No argument. Print four parts, in this order, as short text (no long prose):
 
 1. **Flow.** The stages in order, each as `N. <name> - /ai-flow:<skill>`, with `(optional)` where `cycle.md` marks the stage as optional. Then the fix loop in two or three lines: review, test and security send their findings to `planning`; `planning` writes a fix plan (`fix-<sources>-<n>.md`); `implement` executes it. Say that every new task starts with business analysis.
-2. **Skills.** A table: command, one-line summary, kind (`stage N` or `helper`). Stages first in flow order (`init` and `docs` as setup), helpers after. Summaries are shortened from the README table to one line each.
+2. **Skills.** A table: command, one-line summary, kind (`stage N` or `helper`). Stages first in flow order (`init` and `docs-init` as setup), helpers after. Summaries are shortened from the README table to one line each.
 3. **Where files go.** The `.ai-flow/` tree from `files.md` (`docs/`, `internal-state/`, `tasks/NN-<task>/` with its stage folders), each line with the skill that writes it. Say that a stage folder appears when the stage starts and holds the main file and a `log.md`. Note that helpers write no file.
 4. **Hint.** One closing line: `/ai-flow:help <skill | flow | files>` for details.
 
@@ -51,7 +51,7 @@ Built from that skill's own `SKILL.md` plus its row in `skills.md` and the READM
 
 - **What it does**: the intro of the skill.
 - **Command**: the `Invoked as` line, with every argument and what it means (from its "Parameter" section).
-- **Kind and when to run**: stage N or helper; what comes before it and after it in the flow, or "any time" for helpers. For a helper with a restriction (for example `checks` while `implement` runs), say it.
+- **Kind and when to run**: stage N or helper; what comes before it and after it in the flow, or "any time" for helpers. For a helper with a restriction (for example `checkers` while `implement` runs), say it.
 - **What it asks**: the start questions and the kind of questions it asks, as the skill states them; "nothing" when it asks none.
 - **Reads**: from the `skills.md` row.
 - **Writes**: the files with full paths, `.ai-flow/tasks/NN-<task>/<stage>/<file>` for stage files; "nothing (printed only)" for helpers that write no file.

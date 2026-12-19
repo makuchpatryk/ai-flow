@@ -1,11 +1,11 @@
 ---
 name: implement
-description: Implement checkbox steps one at a time - from a technical plan (`plan.md` or a fix plan `fix-*.md`), a task folder or a plain description done as one step. Asks where to work and how often to stop (as one group of start questions), never runs a check (a plugin hook blocks tests, lint and types until the run is done; they run afterwards through `/ai-flow:checks`), logs every step with a rollback point in `implement/log.md`, follows `.ai-flow/docs/`, ends with a summary, an optional Headroom report (asked last, at the end) with tokens and cost without and with Headroom, cache included, and the total saved and snippets for the next stages. Use when the user says "implement", "implementation", "implementacja", "start coding", "zaimplementuj", or runs `/ai-flow:implement`. Never commits, merges or pushes.
+description: Implement checkbox steps one at a time - from a technical plan (`plan.md` or a fix plan `fix-*.md`), a task folder or a plain description done as one step. Asks where to work and how often to stop (as one group of start questions), never runs a check (a plugin hook blocks tests, lint and types until the run is done; they run afterwards through `/ai-flow:checkers`), logs every step with a rollback point in `implement/log.md`, follows `.ai-flow/docs/`, ends with a summary, an optional Headroom report (asked last, at the end) with tokens and cost without and with Headroom, cache included, and the total saved and snippets for the next stages. Use when the user says "implement", "implementation", "implementacja", "start coding", "zaimplementuj", or runs `/ai-flow:implement`. Never commits, merges or pushes.
 ---
 
 # implement - steps to code, with a rollback log
 
-Stage 4 of the work cycle. The skill turns a list of `[ ]` steps into code, one step at a time. The list comes from a plan written by `planning`: `tech-analysis/plan.md` or a fix plan `tech-analysis/fix-*.md`. A plain description is done as one step. The skill never plans: findings of `review`, `test` and `security` reach it only through a fix plan. The skill follows the project's `.ai-flow/docs/`, asks where to work and how often to stop, never runs a check (a lock file and a plugin hook block them until the run is done; `/ai-flow:checks` runs them afterwards), ticks each step in its source, writes a numbered row per step to `implement/log.md` so the user can roll back to any step, and ends with a summary, an optional Headroom report (asked last, at the end) with tokens and cost without and with Headroom, cache included, and the total saved and snippets for the next stages.
+Stage 4 of the work cycle. The skill turns a list of `[ ]` steps into code, one step at a time. The list comes from a plan written by `planning`: `tech-analysis/plan.md` or a fix plan `tech-analysis/fix-*.md`. A plain description is done as one step. The skill never plans: findings of `review`, `test` and `security` reach it only through a fix plan. The skill follows the project's `.ai-flow/docs/`, asks where to work and how often to stop, never runs a check (a lock file and a plugin hook block them until the run is done; `/ai-flow:checkers` runs them afterwards), ticks each step in its source, writes a numbered row per step to `implement/log.md` so the user can roll back to any step, and ends with a summary, an optional Headroom report (asked last, at the end) with tokens and cost without and with Headroom, cache included, and the total saved and snippets for the next stages.
 
 It asks only with `AskUserQuestion`, **one question per call**, never bundled (the one exception is the start group, see "Start questions"), with 2-4 concrete options and the recommended one first, marked `(Recommended)`. It never guesses and never asks what the source file, the docs or the repo already answer.
 
@@ -22,7 +22,7 @@ Invoked as `/ai-flow:implement <path to a file with checkboxes, task folder path
 - **Path to a task folder** = list the plan files that exist and have unticked steps, and ask one control question (not numbered; it is part of the start group) which one to implement. The newest `fix-*.md` (highest `<n>`) with unticked steps goes first and is marked `(Recommended)`, then `plan.md`. "Other" for a path. If no plan has unticked steps but a report has open `[ ]` findings, say so and print `/ai-flow:planning <task folder>`, then stop.
 - **Plain description** = one step, see "Description is one step".
 - **No parameter**: list task folders that have a plan with unticked steps, highest number first, the first marked `(Recommended)`, up to three more, "Other" for a path or a description. If none qualifies, ask one `AskUserQuestion` what to build and treat the answer as a description.
-- **`--checks <list>`** = not accepted here. Remove it from the parameter before the source is resolved, say in one line that checks run after the run with `/ai-flow:checks`, and go on.
+- **`--checks <list>`** = not accepted here. Remove it from the parameter before the source is resolved, say in one line that checks run after the run with `/ai-flow:checkers`, and go on.
 - **A plan with no unticked steps**: say so and stop.
 - **A path that does not exist**: say so and stop. Never fall back to a guess.
 
@@ -82,7 +82,7 @@ More than 4 go into the next such call. This is the only place where the skill b
 
 Options: **Feature branch (Recommended)**, **Worktree**, **Current branch `<real name>`**. Log `Decision: workspace: <answer>`.
 
-- **Names.** Branch name and worktree path come from `.ai-flow/docs/git-rules.md`. If the file is missing, use `feature/<NN-name>` and `.claude/worktrees/<NN-name>` (`<NN-name>` = the task folder name), add the plain row `git-rules missing, defaults used` and point to `/ai-flow:docs git-rules`.
+- **Names.** Branch name and worktree path come from `.ai-flow/docs/git-rules.md`. If the file is missing, use `feature/<NN-name>` and `.claude/worktrees/<NN-name>` (`<NN-name>` = the task folder name), add the plain row `git-rules missing, defaults used` and point to `/ai-flow:docs-init git-rules`.
 - **Feature branch.** Create it from the current `HEAD` and switch to it. If it already exists, ask whether to use it (control question).
 - **Worktree.** Create it from the current `HEAD` on the branch above (`git worktree add -b <branch> <path> HEAD`), or reuse an existing one on that branch. Work only inside it: every path and command starts there. Copy the source file and `implement/log.md` (with the rows written so far) into the worktree and keep them current there; the copies in the main checkout stay stale until the branch is merged.
 - **Current branch.** Do not create, switch or reset anything. If it is `main` or the default branch, say so in one line.
@@ -96,9 +96,9 @@ Options: **Only when something comes up (Recommended)** / **After every step**. 
 
 ### Checks are blocked until implement is done
 
-The skill never runs a test, lint, type check, build or any other check command, at any point of the run, not even at the end. Writing the tests that a step names is part of the step; running them is not. There is no question about checks, at the start or at the end. Checks run after the run, with `/ai-flow:checks` (see "Finish").
+The skill never runs a test, lint, type check, build or any other check command, at any point of the run, not even at the end. Writing the tests that a step names is part of the step; running them is not. There is no question about checks, at the start or at the end. Checks run after the run, with `/ai-flow:checkers` (see "Finish").
 
-A plugin hook (`hooks/block-checks.sh`) enforces it. It blocks check commands and the `checks` skill, in the main thread and in subagents, for as long as a lock file of this session exists. The lock means "implement is not done yet".
+A plugin hook (`hooks/block-checks.sh`) enforces it. It blocks check commands and the `checkers` skill, in the main thread and in subagents, for as long as a lock file of this session exists. The lock means "implement is not done yet".
 
 **Lock file.** `.ai-flow/internal-state/locks/implement-${CLAUDE_SESSION_ID}.json` under `${CLAUDE_PROJECT_DIR}` (the directory the session started in, also in worktree mode, never the worktree). Content:
 
@@ -116,7 +116,7 @@ A plugin hook (`hooks/block-checks.sh`) enforces it. It blocks check commands an
 - **If the lock cannot be written** (a folder cannot be created, or the write fails, for example with `Read-only file system` on a Bash `mkdir`), try once with the Write tool, which creates the missing folders. If that fails too, do not edit anything: log `lock: failed: <reason>` and ask the user (`AskUserQuestion`) whether to stop or to go on with checks unblocked. Never go on silently.
 - **`commands`** = the check commands (tests, lint, types) found only by reading `.ai-flow/docs/code-quality.md`, then the repo (`Makefile`, `package.json`, `composer.json`, `go.mod`, `pyproject.toml`, CI config and similar). Never run one to find out, never invent one; none found = `[]`. The hook also blocks a built-in list of popular runners, so an empty list is not a gap.
 - **Released** (the file is deleted) as the very first thing in "Finish", also when the run stopped, and when the user stops the run mid-step. Log the plain row `lock released`. A crash leaves the file, but another session has another `session_id`, so it blocks nothing there.
-- **A request for checks during the run** (free text, "Other" of any question): do not run it, say in one line that checks run after the run with `/ai-flow:checks`, and go on. If the hook blocks a command, do not look for another way to run the check.
+- **A request for checks during the run** (free text, "Other" of any question): do not run it, say in one line that checks run after the run with `/ai-flow:checkers`, and go on. If the hook blocks a command, do not look for another way to run the check.
 
 ## Headroom baseline
 
@@ -213,7 +213,7 @@ After the last step, or when the run stopped:
    - steps done and left, workspace and branch (and the worktree path),
    - files changed, without the pre-existing ones,
    - docs edited because the change made them stale,
-   - checks: `not run in implement, use /ai-flow:checks`,
+   - checks: `not run in implement, use /ai-flow:checkers`,
    - user actions (production actions skipped, new secrets and the like),
    - which `Done when` items of the source are met and which are not.
 3. **Headroom.** Only when the baseline was taken (see "Headroom baseline"); without it ask nothing and print `Headroom: unavailable (<reason>)`. Otherwise ask one `AskUserQuestion`: **Show Headroom savings (Recommended)** / **Skip**, and log the plain row `Decision: headroom: <answer>`. On **Skip** call nothing and print no report. On **Show** call `mcp__headroom__headroom_stats` again and print the difference to the baseline, this run only, in this layout:
@@ -243,13 +243,13 @@ After the last step, or when the run stopped:
    After `plan.md` or a description:
 
    ```text
-   /ai-flow:checks
+   /ai-flow:checkers
    /ai-flow:review <task folder>
    /ai-flow:test <task folder>          # optional
    /ai-flow:security <task folder>      # when needed
    /ai-flow:commit-pr <task folder>
    ```
 
-   After a fix plan `fix-*.md`: `/ai-flow:checks`, then a new round of the audit skills named in its `Source:` line (`review`, `test`, `security`), then `commit-pr`.
+   After a fix plan `fix-*.md`: `/ai-flow:checkers`, then a new round of the audit skills named in its `Source:` line (`review`, `test`, `security`), then `commit-pr`.
 
    If steps are left or the run stopped, print only the resume snippet `/ai-flow:implement <source file>`. In worktree mode say that the ticked files are the worktree copies and that merging the branch is the user's job.

@@ -4,7 +4,7 @@ Load for questions about how the repo is tested: frameworks, layout, what is cov
 
 ## Rules
 
-- Read only. Do not run the tests or coverage tools (unknown commands from the repo are never run automatically). If the user wants a run, point to `/ai-flow:checks`.
+- Read only. Do not run the tests or coverage tools (unknown commands from the repo are never run automatically). If the user wants a run, point to `/ai-flow:checkers`.
 
 ## What to read and produce
 

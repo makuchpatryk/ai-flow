@@ -91,7 +91,7 @@ Do not read the plans or analyses of other tasks.
 If `architecture.md`, `code-quality.md` or `deploy.md` is missing in `.ai-flow/docs/`, name the missing files and ask one control question, once per run (not numbered; it is part of the start group):
 
 - **Continue without them (Recommended)**: log the plain row `docs missing: <list>` and go on.
-- **Stop**: write nothing more and point to `/ai-flow:docs <mode>` for the missing modes.
+- **Stop**: write nothing more and point to `/ai-flow:docs-init <mode>` for the missing modes.
 
 A project with no code and no docs is not blocked (see "Repo scan", greenfield). What the docs say is never asked of the user again. A plan that bends a docs rule must say so explicitly (see "Challenge" and "Output").
 
