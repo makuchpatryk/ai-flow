@@ -18,7 +18,7 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 4. W9 (`/clear` advice in snippets): spec 26, issue #66: done (PR #67).
 5. K2 (worktree): spec 27, issue #68: done (PR #69).
 6. W5 + W6 (remove `E<n>` counter, shared parts in `skills/_shared/` and references), with C1, C2, C5: spec 28, issue #70: done (PR #71).
-7. W1 (spec 29, issue #72: implemented, PR pending), then W2, W8, W12 (flow changes).
+7. W1 (spec 29, issue #72: implemented, PR #73 open), then W2, W8, W12 (flow changes).
 8. The rest.
 
 ## Status overview
@@ -31,7 +31,7 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | K4 | stale lock blocks checks for the whole session | done (spec 23, #61) |
 | K5 | `commit-pr` creates a public issue without asking | done (spec 24, #63) |
 | K6 | `commit-pr` contradicts itself on a failed hook | done (spec 24, #63) |
-| W1 | fix loop too expensive for small fixes | spec 29 (#72), implemented |
+| W1 | fix loop too expensive for small fixes | spec 29 (#72), implemented, PR #73 open |
 | W2 | "one question per call" multiplies cost | open |
 | W3 | skill descriptions always in context | done (spec 25, #65) |
 | W4 | trigger word collisions | done (spec 25, #65) |
@@ -100,7 +100,7 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 ### W1. The fix loop is too expensive for small fixes
 - A typo or a type error found by `checkers` goes through the whole path: `planning` (start group, docs check, repo scan with confirmation, interview, close gate, model choice), then `fix-*.md`, `implement`, `checkers`, `review`. That is often 10 or more `AskUserQuestion` turns for one line of code.
 - **Fix:** a fast path, e.g. `implement <task folder> "<description>"` adds a one-step fix to an existing task (today a description always creates a new folder, `implement`, "New task folder"). Or `checkers` offers "Fix now as one step / Plan it".
-- Status: **spec 29 (#72)**, implemented, PR pending. Chosen: `implement <task folder> "<description>"`, one step in the existing task, record only in `implement/log.md`, only `checkers` afterwards.
+- Status: **spec 29 (#72)**, implemented, PR #73 open. Chosen: `implement <task folder> "<description>"`, one step in the existing task, record only in `implement/log.md`, only `checkers` afterwards.
 
 ### W2. "One question per call" multiplies the cost
 - Each question is a full turn with the whole context: the skill text (about 7k tokens for `planning`), docs, scan and Q&A. Deep mode is 20-40 turns, even with the prompt cache.
@@ -210,3 +210,4 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | 2026-12-20 | audit | W5, W6, C1, C2 and C5 taken to spec 28 and implemented | `specs/28-remove-event-id-and-shared-parts.md`, issue #70, PR pending |
 | 2026-12-20 | audit | W5, W6, C1, C2 and C5 merged: spec 28 | PR #71, `aaf4474` |
 | 2026-12-20 | audit | W1 taken to spec 29 and implemented | `specs/29-fast-fix-step.md`, issue #72, PR pending |
+| 2026-12-20 | audit | W1 implemented, PR open | spec 29, issue #72, PR #73 |
