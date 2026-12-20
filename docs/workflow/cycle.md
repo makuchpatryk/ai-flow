@@ -1,6 +1,6 @@
 # Work cycle
 
-Every new item starts with business analysis. Mocks, tests and security are optional. Review, tests and security send findings back to technical analysis (`planning`), which writes a fix plan that `implement` executes.
+Every new item starts with business analysis. Mocks, tests and security are optional. Review, tests and security send findings back to technical analysis (`planning`), which writes a fix plan that `implement` executes. A small fix skips `planning`: `/ai-flow:implement <task folder> "<description>"` adds one step to the task.
 
 ```mermaid
 flowchart TD

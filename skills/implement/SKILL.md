@@ -21,6 +21,7 @@ Invoked as `/ai-flow:implement <path to a file with checkboxes, task folder path
 - **Path to a plan** inside `.ai-flow/tasks/NN-name/tech-analysis/` (`plan.md` or `fix-<sources>-<n>.md`) = implement the unticked steps of that file. It is the **source**. Steps are numbered `[ ]` lines.
 - **Path to a report** (`review/review.md`, `tests/tests.md`, `security/security.md`) or to any other file = refuse: say that findings are planned first and print `/ai-flow:planning <that path>`, then stop. This skill does not decide how to fix.
 - **Path to a task folder** = list the plan files that exist and have unticked steps, and ask one control question (not numbered; it is part of the start group) which one to implement. The newest `fix-*.md` (highest `<n>`) with unticked steps goes first and is marked `(Recommended)`, then `plan.md`. "Other" for a path. If no plan has unticked steps but a report has open `[ ]` findings, say so and print `/ai-flow:planning <task folder>`, then stop.
+- **`<task folder> "<description>"`** = a one-step fix: read [references/fix-step.md](references/fix-step.md), Finish included.
 - **Plain description** = one step, see "Description is one step".
 - **No parameter**: list task folders that have a plan with unticked steps, highest number first, the first marked `(Recommended)`, up to three more, "Other" for a path or a description. If none qualifies, ask one `AskUserQuestion` what to build and treat the answer as a description.
 - **`--checks <list>`** = not accepted here. Remove it from the parameter before the source is resolved, say in one line that checks run after the run with `/ai-flow:checkers`, and go on.
@@ -168,7 +169,7 @@ A step that is a production action (hosted deploy, secrets, migration on a live 
 
 - The log is cumulative across sessions and rounds. A later plan (for example a fix plan) continues the numbering after the highest `S<n>` used.
 - **Numbered `S<n>` rows:** `started`, `done`, `blocked`, `stopped`, `skipped`.
-- **Plain rows, outside rollback:** the task folder and parameter choices, the answers of the start group (in the order asked), `task description`, `Decision: ...`, `docs missing`, `git-rules missing, defaults used`, `deviation`, `lock`, `lock released`, `resumed`, `headroom`, `finished`.
+- **Plain rows, outside rollback:** the task folder and parameter choices, the answers of the start group (in the order asked), `task description`, `fix step`, `Decision: ...`, `docs missing`, `git-rules missing, defaults used`, `deviation`, `lock`, `lock released`, `resumed`, `headroom`, `finished`.
 - In worktree mode the log lives in the worktree copy of the task folder; only the rows written before the copy (up to `Decision: workspace`) are also in the main checkout copy.
 
 ### Rollback and resume

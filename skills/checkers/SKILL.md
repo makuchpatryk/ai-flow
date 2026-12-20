@@ -67,4 +67,4 @@ checks
 
 Then one line: `checks: <n> pass, <n> fail, <n> error, <n> skipped`, followed by the `check skipped: <name>, no command` lines when any.
 
-A failed check is reported, not fixed. Say that fixing goes through `/ai-flow:planning` and then `/ai-flow:implement`, or that the user can say what to do.
+A failed check is reported, not fixed. Say that a small fix can go as one step with `/ai-flow:implement <task folder> "<check and file:line>"`, a larger one through `/ai-flow:planning` and then `/ai-flow:implement`, or that the user can say what to do.
