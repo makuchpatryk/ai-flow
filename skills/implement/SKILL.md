@@ -81,15 +81,15 @@ More than 4 go into the next such call. This is the only place where the skill b
 
 ### Workspace
 
-Options: **Feature branch (Recommended)**, **Worktree**, **Current branch `<real name>`**. Log `Decision: workspace: <answer>`.
+Options: **Feature branch (Recommended)**, **Worktree**, **Current branch `<real name>`**. Log `Decision: workspace: <answer>` with the Result `feature branch <branch>`, `worktree <absolute path> (<branch>)` or `current branch <branch>`. The path is what every later skill uses to find the worktree.
 
 - **Names.** Branch name and worktree path come from `.ai-flow/docs/git-rules.md`. If the file is missing, use `feature/<NN-name>` and `.claude/worktrees/<NN-name>` (`<NN-name>` = the task folder name), add the plain row `git-rules missing, defaults used` and point to `/ai-flow:docs-init git-rules`.
 - **Feature branch.** Create it from the current `HEAD` and switch to it. If it already exists, ask whether to use it (control question).
-- **Worktree.** Create it from the current `HEAD` on the branch above (`git worktree add -b <branch> <path> HEAD`), or reuse an existing one on that branch. Work only inside it: every path and command starts there. Copy the source file and `implement/log.md` (with the rows written so far) into the worktree and keep them current there; the copies in the main checkout stay stale until the branch is merged.
+- **Worktree.** Create it from the current `HEAD` on the branch above (`git worktree add -b <branch> <path> HEAD`), or reuse an existing one on that branch. Work only inside it: every path and command starts there. The `Decision: workspace` row, with the path, is written to the main checkout log **before** the copy, so every other skill finds the worktree from the task folder it is given. Then copy the **whole** task folder (`.ai-flow/tasks/<NN-name>/`: every stage folder, every `log.md`, `fix-*.md`, `design/`) and the **missing** files of `.ai-flow/docs/` into the same relative paths of the worktree. Never copy `.ai-flow/internal-state/`: the lock stays in the main checkout, where the hook reads it. From here the worktree is the workspace for the code and for the task folder: the source file, `implement/log.md` and every later row live in the worktree copies, and the copies in the main checkout stay stale until the branch is merged. When the worktree is reused, files that already exist in it win and are not overwritten; copy only the missing ones and say in one line which copy is used.
 - **Current branch.** Do not create, switch or reset anything. If it is `main` or the default branch, say so in one line.
 - **Pre-existing work.** Before the first edit run `git status --short` and keep that list. The source file and the log are exempt. The listed files are not yours: do not edit them, never revert them in a rollback and leave them out of the changed-files list, unless a step names them (then say so).
 - **Not a git repository.** Say so, work in place, no snapshots (see "Log and rollback"), suggest `git init`.
-- **Resume.** If the log already has `Decision: workspace`, the question is left out of the group. Continue in that workspace and say so.
+- **Resume.** If the log already has `Decision: workspace`, the question is left out of the group. Continue in that workspace and say so. In a worktree, the workspace row is read from the main checkout copy of the log; whether the run is a resume, and every later row, come from the worktree copy. A recorded worktree path that does not exist: say so and stop, never continue in the main checkout.
 
 ### Stops
 
@@ -180,7 +180,7 @@ A step that is a production action (hosted deploy, secrets, migration on a live 
 - The log is cumulative across sessions and rounds. A later plan (for example a fix plan) continues the numbering after the highest `S<n>` used.
 - **Numbered `S<n>` rows:** `started`, `done`, `blocked`, `stopped`, `skipped`.
 - **Plain rows, outside rollback:** the task folder and parameter choices, the answers of the start group (in the order asked), `task description`, `Decision: ...`, `docs missing`, `git-rules missing, defaults used`, `deviation`, `lock`, `lock released`, `resumed`, `headroom`, `finished`.
-- In worktree mode the log lives in the worktree copy of the task folder.
+- In worktree mode the log lives in the worktree copy of the task folder; only the rows written before the copy (up to `Decision: workspace`) are also in the main checkout copy.
 
 ### Rollback
 
@@ -198,7 +198,7 @@ No snapshot (not a git repo, or the object is gone): say so, list the files and 
 
 A log that already exists means resume; add the plain row `resumed`.
 
-- **Workspace** comes from `Decision: workspace`. Stops are asked again (see "Start questions"). The Headroom baseline is taken again, then the lock is written again.
+- **Workspace** comes from `Decision: workspace` (see "Workspace", Resume). Stops are asked again (see "Start questions"). The Headroom baseline is taken again, then the lock is written again.
 - **Mid-step stop.** An `S<n> started` row with no `done` for it: read the files the log names (and `git status`), finish the step from what is already there. Never rewrite it from scratch.
 - **Verify.** For the last one or two ticked steps confirm that the named files exist and contain the change. A ticked step that is not in the tree is unticked and redone.
 - Rows marked `superseded` are ignored.
@@ -243,13 +243,13 @@ After the last step, or when the run stopped:
    After `plan.md` or a description:
 
    ```text
-   /ai-flow:checkers
+   /ai-flow:checkers <task folder>
    /ai-flow:review <task folder>
    /ai-flow:test <task folder>          # optional
    /ai-flow:security <task folder>      # when needed
    /ai-flow:commit-pr <task folder>
    ```
 
-   After a fix plan `fix-*.md`: `/ai-flow:checkers`, then a new round of the audit skills named in its `Source:` line (`review`, `test`, `security`), then `commit-pr`.
+   After a fix plan `fix-*.md`: `/ai-flow:checkers <task folder>`, then a new round of the audit skills named in its `Source:` line (`review`, `test`, `security`), then `commit-pr`.
 
-   If steps are left or the run stopped, print only the resume snippet `/ai-flow:implement <source file>`. In worktree mode say that the ticked files are the worktree copies and that merging the branch is the user's job.
+   If steps are left or the run stopped, print only the resume snippet `/ai-flow:implement <source file>`. In worktree mode say that the ticked files and the whole task folder are the worktree copies, that the copy in the main checkout is stale, and that merging the branch is the user's job.

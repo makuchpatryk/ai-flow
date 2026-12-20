@@ -7,7 +7,7 @@ description: Helper, not a stage: runs the chosen checks (tests, lint, types), e
 
 Helper skill, usable at any time, outside the numbered stages. It asks which checks to run and runs every chosen check in its own background subagent, in parallel, so the main thread is never blocked by a long test run. The main thread only collects the results and prints a short summary.
 
-Invoked as `/ai-flow:checkers [--checks tests,lint,types]`. Run it when `implement` is done: while an `implement` run is not done, a plugin hook blocks checks and this skill.
+Invoked as `/ai-flow:checkers [<task folder>] [--checks tests,lint,types]`. Run it when `implement` is done: while an `implement` run is not done, a plugin hook blocks checks and this skill.
 
 It asks only with `AskUserQuestion`, **one question per call**, never bundled, with 2-4 concrete options and the recommended one first, marked `(Recommended)`. It never guesses and never asks what the repo or the docs already answer.
 
@@ -17,7 +17,10 @@ It **changes no code and writes no file**: no report, no log, no task folder. Th
 
 - **`--checks <list>`** (optional) = the user already says which checks to run. The list is any subset of `tests`, `lint`, `types`, comma separated. A value outside them: say so and stop. When given, the question below is not asked.
 - **Checks named in the text** of the invocation ("run tests and lint") count the same as `--checks`.
-- **Workspace path** (optional, passed by a caller) = the directory all commands run in: the feature branch checkout or the worktree. Without it, the current checkout.
+- **Task folder** `.ai-flow/tasks/NN-name/` (optional) = run in that task's workspace. Read the plain row `Decision: workspace` of its `implement/log.md`: `worktree <path> (<branch>)` = the workspace is `<path>`; a worktree row without a path (older version) = find the branch with `git worktree list --porcelain`, no single match = say so and stop; any other Result or no row = the current checkout. A recorded worktree path that does not exist: say so and stop, never fall back to the main checkout (it holds the wrong code).
+- **Workspace path** (optional, passed by a caller) = the directory all commands run in. It wins over the task folder. Without a task folder and without it: the current checkout.
+
+Before the question print one line `workspace: <path>` (the current directory when it is the current checkout), so the user sees where the checks run. This is output, not a file.
 
 ## Question
 
@@ -43,7 +46,7 @@ All commands are resolved **by the main thread, before any subagent starts**. Su
 
 Start every subagent in **one call** (several `Agent` calls in the same response), each with `run_in_background`, no `model` override (they use the session model). One subagent per chosen check (and per test suite). Each prompt contains:
 
-- the exact command and the working directory (the workspace),
+- the exact command and the working directory (the workspace, as an absolute path; the command runs as `cd <workspace> && <command>`),
 - the rules: run only that command; change nothing; install nothing; do not retry, "fix" or re-run with other flags,
 - the answer format: `pass`, or `fail` with every problem as `file:line: <message>` (the tool's own message, trimmed). When the tool prints no `file:line`, write `file:line: n/a` and the message. A command that cannot start (missing tool, crash, timeout) is `error: <reason>`, never `pass`.
 

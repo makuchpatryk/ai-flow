@@ -47,11 +47,11 @@ Create `.ai-flow/tasks/<NN-name>/security/`. Do not touch `INDEX.md`. Write the 
 
 ## Where the code is
 
-No question. Read `Decision: workspace` from the task's `implement/log.md`:
+No question. Read the plain row `Decision: workspace` of the task's `implement/log.md` (the copy in the task folder the user gave). Its Result says where the work is:
 
-- **Worktree**: read code and run git in that worktree (`git -C <path>`). `security/security.md` and `security/log.md` are written in the worktree copy of the task folder, next to the `implement/log.md` that `implement` keeps there.
-- **Feature branch or current branch**: the current checkout.
-- **No log or no row** (including `New task`): the current directory.
+- **`worktree <path> (<branch>)`**: the code, git (`git -C <path>`) and the task folder (`<path>/.ai-flow/tasks/<NN-name>/`, with its `implement/log.md` and every report) are all in the worktree. Read and write there; the copy of the task folder in the main checkout is stale. A worktree row without a path (written by an older version): find the branch with `git worktree list --porcelain`; no single match: say so and stop.
+- **Any other Result** (`feature branch <branch>`, `current branch <branch>`, a plain branch name), **no row or no log** (including `New task`): the current checkout.
+- **A recorded worktree path that does not exist**: say so and stop. Never fall back to the main checkout, it holds the wrong code.
 
 If the recorded branch is not the one checked out where the skill reads, say so in one line before auditing. Files that `implement/log.md` lists as pre-existing uncommitted work are left out of the scope unless a path names them.
 
