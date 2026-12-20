@@ -13,8 +13,8 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 
 ## Recommended order
 1. K3 + K4 (hook): spec 23, issue #60: done (PR #61).
-2. K1, K5, K6 (`commit-pr`): spec 24, issue #62, implemented, PR pending.
-3. W3 + W4 (skill descriptions, `disable-model-invocation`): spec 25, issue #64, implemented, PR pending.
+2. K1, K5, K6 (`commit-pr`): spec 24, issue #62: done (PR #63).
+3. W3 + W4 (skill descriptions, `disable-model-invocation`): spec 25, issue #64, implemented, PR #65 open.
 4. W9 (`/clear` advice in snippets).
 5. K2 (worktree): larger change, own spec.
 6. W5 + W6 (remove `E<n>` counter, shared parts in `skills/_shared/` and references).
@@ -25,16 +25,16 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 
 | Item | Area | Status |
 | --- | --- | --- |
-| K1 | `commit-pr` blocks tasks without `plan.md` | spec 24 (#62) |
+| K1 | `commit-pr` blocks tasks without `plan.md` | done (spec 24, #63) |
 | K2 | worktree mode broken in 3 skills | open |
 | K3 | hook runs `jq` and forks on every Bash call | done (spec 23, #61) |
 | K4 | stale lock blocks checks for the whole session | done (spec 23, #61) |
-| K5 | `commit-pr` creates a public issue without asking | spec 24 (#62) |
-| K6 | `commit-pr` contradicts itself on a failed hook | spec 24 (#62) |
+| K5 | `commit-pr` creates a public issue without asking | done (spec 24, #63) |
+| K6 | `commit-pr` contradicts itself on a failed hook | done (spec 24, #63) |
 | W1 | fix loop too expensive for small fixes | open |
 | W2 | "one question per call" multiplies cost | open |
-| W3 | skill descriptions always in context | spec 25 (#64) |
-| W4 | trigger word collisions | spec 25 (#64) |
+| W3 | skill descriptions always in context | spec 25 (#64), PR #65 open |
+| W4 | trigger word collisions | spec 25 (#64), PR #65 open |
 | W5 | `E<n>` counter costly and unused | open |
 | W6 | skills too long, same blocks copied | open |
 | W7 | Headroom built into `implement` core | open |
@@ -60,7 +60,7 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 - `commit-pr` refuses a folder without `plan.md` (`skills/commit-pr/SKILL.md`, "Task folder").
 - The same happens to "New task" in `review`, `test` and `security`.
 - **Fix:** `commit-pr` takes the title and body from `plan.md`, and when it is missing from the `task description` row of the log. Without a description it asks.
-- Status: **spec 24 (#62)**, implemented, PR pending.
+- Status: **done** (spec 24, issue #62, PR #63).
 
 ### K2. Worktree mode is broken in several places
 - `checkers` without a workspace path runs tests in the main checkout, so it tests the wrong code. The snippet from `implement` does not pass the workspace (`skills/checkers/SKILL.md`, "Parameter"; `implement` snippets).
@@ -87,12 +87,12 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 - `skills/commit-pr/SKILL.md`, "Issue", step 3: `gh issue create` from the text of `plan.md`.
 - That publishes internal details of the plan on the public repo, with no confirmation.
 - **Fix:** show the title and body, then ask: create (Recommended) / edit / skip.
-- Status: **spec 24 (#62)**, implemented, PR pending.
+- Status: **done** (spec 24, issue #62, PR #63).
 
 ### K6. `commit-pr` contradicts itself on a failed hook
 - "If a hook fails, fix the cause and make a new commit" (`skills/commit-pr/SKILL.md`, "Commits", step 4) means editing code. The same skill says "No code edits" (Writes).
 - **Fix:** a failed hook stops the skill; show the error and ask the user, or send them to `implement`.
-- Status: **spec 24 (#62)**, implemented, PR pending.
+- Status: **done** (spec 24, issue #62, PR #63).
 
 ## Important
 
@@ -109,14 +109,14 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 ### W3. Skill descriptions are always in context
 - The 13 descriptions are about 7.9k characters, roughly 2k tokens, loaded in every session and project. Longest: `explore` 868, `implement` 813 (it describes the Headroom report), `help` 686.
 - **Fix:** shorten each description to about 200 characters (what it does and when). Add `disable-model-invocation: true` to `init`, `implement`, `commit-pr` and `docs-init`: they have side effects, and auto-triggering on "open a PR" is risky. Their descriptions then stay out of context.
-- Status: **spec 25 (#64)**, implemented, PR pending.
+- Status: **spec 25 (#64)**, implemented, PR #65 open.
 
 ### W4. Trigger collisions
 - `docs-init` and `docs` both match the word "docs".
 - `test` matches "test" and "tests"; `checkers` matches "run tests". "Run tests" is ambiguous.
 - `review` collides with the built-in `/code-review`.
 - **Fix:** unique phrases in descriptions, no bare common words.
-- Status: **spec 25 (#64)**, implemented, PR pending.
+- Status: **spec 25 (#64)**, implemented, PR #65 open.
 
 ### W5. The `E<n>` counter is costly and nothing reads it
 - Before every log row each skill reads all `*/log.md` of the task (`docs/workflow/files.md`, "Log"; the same paragraph in seven skills).
@@ -199,3 +199,5 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | 2026-12-20 | audit | K3 and K4 done: spec 23 merged | PR #61, `91afd7a` |
 | 2026-12-20 | audit | K1, K5 and K6 taken to spec 24 and implemented | `specs/24-commit-pr-fixes.md`, issue #62, PR pending |
 | 2026-12-20 | audit | W3 and W4 taken to spec 25 and implemented | `specs/25-skill-descriptions.md`, issue #64, PR pending |
+| 2026-12-20 | audit | K1, K5 and K6 merged: spec 24 | PR #63, `1e174e8` |
+| 2026-12-20 | audit | W3 and W4 implemented, PR open | spec 25, issue #64, PR #65 |
