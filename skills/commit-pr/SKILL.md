@@ -16,7 +16,7 @@ The skill never merges, never force-pushes, never amends or rewrites existing co
 Only these, and only as described below:
 
 - commits and a push of the current work branch,
-- a GitHub issue, only if the task has none,
+- a GitHub issue, only if the task has none and only after the user confirmed its title and body,
 - `commit-pr/info.md` in the task folder: the line `issue: #<n> <url>`, the only place the issue number is stored (never in `tech-analysis/plan.md` or in other logs),
 - `commit-pr/log.md` in the task folder, written before the commits so that it travels in them (see "Log"),
 - nothing else after the PR is opened: the skill writes no file once the PR exists.
@@ -43,7 +43,7 @@ The issue questions (use a found issue or create one, which one of several) and 
 
 - Argument is a path to `.ai-flow/tasks/NN-name`: use it.
 - No argument: list the folders in `.ai-flow/tasks/` and ask one `AskUserQuestion` (part of the start group): the highest-numbered folder first and marked `(Recommended)`, up to three more, "Other" for a path. If `.ai-flow/tasks/` is empty or missing, say so and stop.
-- The folder has no `tech-analysis/plan.md`: say the task has no plan, point to `/ai-flow:planning`, write nothing and stop.
+- The folder may have no `tech-analysis/plan.md` (a task made from a description): that is fine. The task title and text then come from "Issue".
 
 ## Preconditions
 
@@ -61,11 +61,22 @@ Then read `.ai-flow/docs/git-rules.md` in full. From here on it is the source of
 The task's issue is resolved before any commit, so the PR can close it and `commit-pr/info.md` is committed with the rest.
 
 1. Read `commit-pr/info.md` for a line `issue: #<n> <url>`. If found, verify it with `gh issue view <n>`. Verified and open: use it. Missing, closed or not found: treat the saved number as stale and go on to step 2. An old `issue:` line under the title of `tech-analysis/plan.md` is not read and not edited.
-2. No usable number: search with `gh issue list --search "<task title>" --state open`. The task title is the first heading of `tech-analysis/plan.md`. Exactly one clear match: ask one `AskUserQuestion`, use it (Recommended) or create a new one. Several or unclear matches: ask which one, with a "create a new issue" option. Never pick on your own.
-3. No issue: create it with `gh issue create --title "<task title>" --body-file <tmp file>`. Title and body come from `tech-analysis/plan.md`: goal, behavior and steps as a checklist. Write the body file to the scratchpad or the system temp dir, not the repo. Follow `git-rules.md` for any rule about the issue text, including attribution. Do not call `planning`.
-4. Save the number: write `issue: #<n> <url>` to `commit-pr/info.md` (create `commit-pr/` and the file if needed; replace a stale `issue:` line). This is the only place the number is stored.
+2. No usable number: get the task title (see "Task title and text" below), then search with `gh issue list --search "<task title>" --state open`. Exactly one clear match: ask one `AskUserQuestion`, use it (Recommended) or create a new one. Several or unclear matches: ask which one, with a "create a new issue" option. Never pick on your own.
+3. No issue: build the issue text (see "Task title and text"), show the title and the body, then ask one `AskUserQuestion`: **Create issue (Recommended)** / **Edit** / **Skip issue**. Nothing is published before the user picks Create.
+   - Create: `gh issue create --title "<task title>" --body-file <tmp file>`. Write the body file to the scratchpad or the system temp dir, not the repo. Follow `git-rules.md` for any rule about the issue text, including attribution. Do not call `planning`.
+   - Edit: the user gives the change through "Other" text on the next question (or in reply). Apply it, show the title and the body again and ask the same question.
+   - Skip: no issue is created and no `issue:` line is written to `commit-pr/info.md`. The PR body has no `Closes` line. Log the plain row `issue skipped`. If `git-rules.md` requires a linked issue, ask one `AskUserQuestion` for an existing issue number ("Other" text), verify it with `gh issue view <n>` and use it as in step 1; with no number, say so and stop before any commit.
+4. Save the number (not when the issue was skipped): write `issue: #<n> <url>` to `commit-pr/info.md` (create `commit-pr/` and the file if needed; replace a stale `issue:` line). This is the only place the number is stored.
 
-The outcome (found, chosen or created, with the number) is logged.
+The outcome (found, chosen, created or skipped, with the number) is logged.
+
+### Task title and text
+
+Needed only for steps 2 and 3. Sources, in order:
+
+1. `tech-analysis/plan.md`: the title is its first heading; the body is the goal, behavior and steps as a checklist.
+2. No `plan.md`: the verbatim `task description` row of the task's logs, looked up in `biz-analysis/log.md`, `implement/log.md`, `review/log.md`, `test/log.md` and `security/log.md`, first found. The title is the first line of the description, trimmed to 70 characters; the body is the description verbatim.
+3. No description row either: ask one `AskUserQuestion` for a one-line description ("Other" text only, no preset option), log it as the plain row `task description` in `commit-pr/log.md` and use it as in 2.
 
 ## Branch
 
@@ -81,7 +92,7 @@ Follow `git-rules.md`:
 1. Show `git status` and list the changed files. Every uncommitted file under the task folder `.ai-flow/tasks/<NN-name>/` counts as changed and goes into the commit plan: the logs and reports of the other stages too (`implement/log.md`, `review/review.md`, the `log.md` files) and `commit-pr/info.md`, so nothing of the task is left behind. Never stage files that likely hold secrets (`.env`, credentials, keys); if one is changed, warn and leave it out. Stage the rest by name, not with `git add -A`.
 2. Propose the commit plan: one commit or several, split by concern, each with a message in the format from `git-rules.md` (subject length, mood, body rule, co-author rule). The task folder files go into the last commit by default. Ask one `AskUserQuestion`: commit as proposed (Recommended), or "Other" for the user's changes.
 3. Write the log rows of the run to `commit-pr/log.md` (see "Log"), before the first commit, and stage the log with the last commit.
-4. Commit. If a hook fails, fix the cause and make a new commit. Never use `--no-verify`.
+4. Commit. Never use `--no-verify`. If a hook fails, the run ends: show the hook output, make no further commit and no push, and tell the user to fix the code with `/ai-flow:implement` and then run `/ai-flow:commit-pr` again. The log rows written so far and the commits made before the failing one stay.
 
 ## Push and PR
 
@@ -89,7 +100,7 @@ Follow `git-rules.md`:
 2. Open the PR with `gh pr create --base <default branch>`.
    - Title per `git-rules.md`; if it names no PR title rule, use the subject of the single commit, or a short summary when there are several.
    - Body is the content only: what changed and why, short. No test plan boilerplate unless `git-rules.md` requires it.
-   - The body has `Closes #<n>` on its own line, with the issue from the step above.
+   - The body has `Closes #<n>` on its own line, with the issue from the step above. When the issue was skipped, the body has no `Closes` line.
    - Attribution lines (a "Generated with Claude Code" footer or any credit line) follow `git-rules.md`; if it says nothing, add none.
 3. If a PR for this branch already exists, say so, show its URL and do not open a second one. The push already updated it.
 
@@ -102,11 +113,11 @@ Create `commit-pr/` in the task folder when the stage starts (after the precondi
 
 `Id` is `E<n>`, one counter for the whole task: before writing a row, read every `*/log.md` of the task (including `design/log.md` when it exists), take the highest `E<n>` and add 1; the first row of a task is `E1`. An id is never reused or renumbered. `Q<n>`, `S<n>`, `R<n>`, `TST<n>` and `SEC<n>` stay in the event text. A log written before the `Id` column existed keeps its layout and is not numbered or migrated.
 
-Stage = `commit-pr`. One row per event, written right after it happens while it can still go into the commits: the start group answers, issue found or created (with number and URL), branch chosen, and then, once the commit plan is confirmed and before the first commit, the rows of the plan: `commit: <subject>` per commit, `push: <branch>`, `PR: <title>, Closes #<n>`. These rows say what is about to happen. No row is written for the commit hashes or the PR URL (a log cannot name the commit that contains it, and nothing is written after the PR): they are only in the closing summary. If the run stops early (a hook fails, the push is rejected), the rows written so far stay and a later run appends to them. An existing `log.md` is appended to, never overwritten.
+Stage = `commit-pr`. One row per event, written right after it happens while it can still go into the commits: the start group answers, `task description` (only when it was asked), issue found or created (with number and URL) or `issue skipped`, branch chosen, and then, once the commit plan is confirmed and before the first commit, the rows of the plan: `commit: <subject>` per commit, `push: <branch>`, `PR: <title>, Closes #<n>`. These rows say what is about to happen. No row is written for the commit hashes or the PR URL (a log cannot name the commit that contains it, and nothing is written after the PR): they are only in the closing summary. If the run stops early (a hook fails, the push is rejected), the rows written so far stay and a later run appends to them. An existing `log.md` is appended to, never overwritten.
 
 ## Closing summary
 
-First run `git status --porcelain`. Then print a 3-5 line summary: the issue (number, found or created), the branch, the commits (count, hashes and subjects), the PR URL, the tree state and a reminder that the skill does not merge: the user does that.
+First run `git status --porcelain`. Then print a 3-5 line summary: the issue (number, found or created, or skipped), the branch, the commits (count, hashes and subjects), the PR URL, the tree state and a reminder that the skill does not merge: the user does that.
 
 - Empty `git status --porcelain`: the summary says `working tree clean`.
 - Not empty: the summary lists the leftover files, one line each with the reason (a secret-looking file left out on purpose, a file the user excluded in the commit plan, a file created after the commits). The skill does not commit them, does not stash them and writes nothing more. Stashes are not checked.

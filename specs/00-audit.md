@@ -12,8 +12,8 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 - Items marked *unverified* were not checked by running code; they are claims from reading the source.
 
 ## Recommended order
-1. K3 + K4 (hook): spec 23, issue #60.
-2. K1, K5, K6 (`commit-pr`).
+1. K3 + K4 (hook): spec 23, issue #60: done (PR #61).
+2. K1, K5, K6 (`commit-pr`): spec 24, issue #62, implemented, PR pending.
 3. W3 + W4 (skill descriptions, `disable-model-invocation`).
 4. W9 (`/clear` advice in snippets).
 5. K2 (worktree): larger change, own spec.
@@ -25,12 +25,12 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 
 | Item | Area | Status |
 | --- | --- | --- |
-| K1 | `commit-pr` blocks tasks without `plan.md` | open |
+| K1 | `commit-pr` blocks tasks without `plan.md` | spec 24 (#62) |
 | K2 | worktree mode broken in 3 skills | open |
-| K3 | hook runs `jq` and forks on every Bash call | spec 23 (#60) |
-| K4 | stale lock blocks checks for the whole session | spec 23 (#60) |
-| K5 | `commit-pr` creates a public issue without asking | open |
-| K6 | `commit-pr` contradicts itself on a failed hook | open |
+| K3 | hook runs `jq` and forks on every Bash call | done (spec 23, #61) |
+| K4 | stale lock blocks checks for the whole session | done (spec 23, #61) |
+| K5 | `commit-pr` creates a public issue without asking | spec 24 (#62) |
+| K6 | `commit-pr` contradicts itself on a failed hook | spec 24 (#62) |
 | W1 | fix loop too expensive for small fixes | open |
 | W2 | "one question per call" multiplies cost | open |
 | W3 | skill descriptions always in context | open |
@@ -60,7 +60,7 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 - `commit-pr` refuses a folder without `plan.md` (`skills/commit-pr/SKILL.md`, "Task folder").
 - The same happens to "New task" in `review`, `test` and `security`.
 - **Fix:** `commit-pr` takes the title and body from `plan.md`, and when it is missing from the `task description` row of the log. Without a description it asks.
-- Status: open.
+- Status: **spec 24 (#62)**, implemented, PR pending.
 
 ### K2. Worktree mode is broken in several places
 - `checkers` without a workspace path runs tests in the main checkout, so it tests the wrong code. The snippet from `implement` does not pass the workspace (`skills/checkers/SKILL.md`, "Parameter"; `implement` snippets).
@@ -71,14 +71,14 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 - Status: open. Needs its own spec.
 
 ### K3. The hook runs `jq` and forks on every Bash call, in every project
-- Status: **spec 23 (#60)**.
+- Status: **done** (spec 23, issue #60, PR #61).
 - The hook runs on every Bash and Skill call in every project, including projects without `.ai-flow/` (`hooks/hooks.json`, matcher `Bash|Skill`).
 - Without `jq` it exits 1 before it reads the lock, so a warning appears on every command (`hooks/block-checks.sh:7-10`).
 - With `jq` present, each Bash call still forks `cat`, `jq` (twice for `session_id` and `tool_name`), `sed` and `grep` before it checks whether a lock exists (`hooks/block-checks.sh:12-14, 25`).
 - **Fix (spec 23):** builtins only on the common path; no `jq` at all (bash JSON decoder); lock as plain text.
 
 ### K4. A stale lock blocks checks for the whole session
-- Status: **spec 23 (#60)**.
+- Status: **done** (spec 23, issue #60, PR #61).
 - The lock belongs to `session_id` (`implement`, "Checks are blocked until implement is done"). If a run is abandoned (Esc, compaction, a run that was dropped), nothing removes the lock, and checks stay blocked in that session with no way out in the skill.
 - *Unverified:* whether `claude --resume` keeps the same `session_id`. The spec does not depend on it: the lock now expires.
 - **Fix (spec 23):** the lock expires after 2 hours without an update; `implement` refreshes it; the block message names the lock path.
@@ -87,12 +87,12 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 - `skills/commit-pr/SKILL.md`, "Issue", step 3: `gh issue create` from the text of `plan.md`.
 - That publishes internal details of the plan on the public repo, with no confirmation.
 - **Fix:** show the title and body, then ask: create (Recommended) / edit / skip.
-- Status: open.
+- Status: **spec 24 (#62)**, implemented, PR pending.
 
 ### K6. `commit-pr` contradicts itself on a failed hook
 - "If a hook fails, fix the cause and make a new commit" (`skills/commit-pr/SKILL.md`, "Commits", step 4) means editing code. The same skill says "No code edits" (Writes).
 - **Fix:** a failed hook stops the skill; show the error and ask the user, or send them to `implement`.
-- Status: open.
+- Status: **spec 24 (#62)**, implemented, PR pending.
 
 ## Important
 
@@ -196,3 +196,5 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | --- | --- | --- | --- |
 | 2026-12-20 | audit | Audit written from the repo at `cbba342` | this file |
 | 2026-12-20 | audit | K3 and K4 taken to spec 23 | `specs/23-hook-without-jq-and-stale-lock.md`, issue #60 |
+| 2026-12-20 | audit | K3 and K4 done: spec 23 merged | PR #61, `91afd7a` |
+| 2026-12-20 | audit | K1, K5 and K6 taken to spec 24 and implemented | `specs/24-commit-pr-fixes.md`, issue #62, PR pending |
