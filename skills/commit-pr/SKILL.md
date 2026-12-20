@@ -36,7 +36,7 @@ The commits also carry the other uncommitted files of the task folder (see "Comm
 The control questions that are not about the task come together in **one `AskUserQuestion` call** with up to 4 questions, before the preconditions and before any commit, with only the ones that apply:
 
 1. **Task folder**, when there is no argument (see "Task folder").
-2. **Where to commit**, when `.ai-flow/docs/git-rules.md` requires asking (see "Branch"). To know this, read `git-rules.md` first, if it exists, only for that rule. A missing `git-rules.md` is still a precondition failure.
+2. **Where to commit**, when `.ai-flow/docs/git-rules.md` requires asking and the workspace is not a worktree (see "Workspace" and "Branch"). With no task folder argument the workspace is not known yet, so this question is asked in a second call, right after the task folder is chosen. To know whether it is needed, read `git-rules.md` first, if it exists, only for that rule. A missing `git-rules.md` is still a precondition failure.
 
 The issue questions (use a found issue or create one, which one of several) and the commit plan depend on earlier steps and stay single questions. Each question in the group keeps its own options and its recommended-first rule. The answers are logged right away as plain rows, in the same order, once `commit-pr/log.md` exists (after the preconditions). If only one question applies, the call has one question. This is the only place where the skill bundles questions.
 
@@ -46,9 +46,17 @@ The issue questions (use a found issue or create one, which one of several) and 
 - No argument: list the folders in `.ai-flow/tasks/` and ask one `AskUserQuestion` (part of the start group): the highest-numbered folder first and marked `(Recommended)`, up to three more, "Other" for a path. If `.ai-flow/tasks/` is empty or missing, say so and stop.
 - The folder may have no `tech-analysis/plan.md` (a task made from a description): that is fine. The task title and text then come from "Issue".
 
+## Workspace
+
+No question. Read the plain row `Decision: workspace` of the task's `implement/log.md` (the copy in the task folder the user gave or chose). Its Result says where the work is:
+
+- **`worktree <path> (<branch>)`**: the changes, the git state and the task folder are in the worktree. Run **every** git command as `git -C <path>` (also `gh` commands that read the repo, from `<path>`), and read and write the task folder (`<path>/.ai-flow/tasks/<NN-name>/`, including `commit-pr/info.md` and `commit-pr/log.md`) there. The copy of the task folder in the main checkout is stale and is not read or written. A worktree row without a path (written by an older version): find the branch with `git worktree list --porcelain`; no single match: say so and stop.
+- **Any other Result**, no row or no log: the current checkout, as before.
+- **A recorded worktree path that does not exist**: say so and stop. Never commit from the main checkout instead, the changes are not there.
+
 ## Preconditions
 
-Check in this order. Any failure: say what is wrong, write nothing, stop. Nothing is committed before all of them pass.
+Check in this order, in the workspace. Any failure: say what is wrong, write nothing, stop. Nothing is committed before all of them pass.
 
 1. The directory is a git repository with a GitHub remote. If not, say so and stop.
 2. `gh` is installed and authenticated (`gh auth status`). If not, say so and stop before any commit.
@@ -83,9 +91,10 @@ Needed only for steps 2 and 3. Sources, in order:
 
 Follow `git-rules.md`:
 
+- **In a worktree** the branch is the worktree branch: do not ask, do not offer `main` (it is checked out elsewhere), log the plain row `branch: <name> (worktree)`.
 - If it requires asking where to commit, ask one `AskUserQuestion` (part of the start group) before the first commit: the current branch, `main` (name the real default branch) and a new branch named by the pattern from `git-rules.md`, recommended option first.
 - If it names a branch pattern and the user chose a new branch, create it from the current `HEAD`.
-- If it does not require asking, use the current branch.
+- If it does not require asking, use the current branch (of the workspace).
 - A PR needs a work branch. If the chosen branch is the default branch, say that no PR can be opened from it, commit and push only if `git-rules.md` allows it, and stop before the PR.
 
 ## Commits
@@ -118,7 +127,9 @@ Stage = `commit-pr`. One row per event, written right after it happens while it 
 
 ## Closing summary
 
-First run `git status --porcelain`. Then print a 3-5 line summary: the issue (number, found or created, or skipped), the branch, the commits (count, hashes and subjects), the PR URL, the tree state and a reminder that the skill does not merge: the user does that.
+First run `git status --porcelain` (in the workspace). Then print a 3-5 line summary: the issue (number, found or created, or skipped), the branch, the commits (count, hashes and subjects), the PR URL, the tree state and a reminder that the skill does not merge: the user does that.
 
 - Empty `git status --porcelain`: the summary says `working tree clean`.
 - Not empty: the summary lists the leftover files, one line each with the reason (a secret-looking file left out on purpose, a file the user excluded in the commit plan, a file created after the commits). The skill does not commit them, does not stash them and writes nothing more. Stashes are not checked.
+
+In a worktree add one line: the main checkout still has the old copy of the task folder; if it is untracked there, the user removes it before pulling the merged PR (`git pull` stops on files the PR adds). The skill removes nothing.

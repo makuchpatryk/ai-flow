@@ -260,7 +260,7 @@ The mode for `review/review.md`, `tests/tests.md` and `security/security.md`. Th
 
 ### Inputs and workspace
 
-- Read `Decision: workspace` in the task's `implement/log.md`, no question. In worktree mode read the reports and write the fix file, the ticks and the log in the worktree copy of the task folder. No log or row: the current directory.
+- Workspace, no question: read the plain row `Decision: workspace` of the task's `implement/log.md`. `worktree <path> (<branch>)`: read the reports and write the fix file, the ticks and the log in the worktree copy of the task folder (`<path>/.ai-flow/tasks/<NN-name>/`); the copy in the main checkout is stale. A worktree row without a path (older version): find the branch with `git worktree list --porcelain`; no single match: say so and stop. Any other Result, no row or no log: the current directory. A recorded worktree path that does not exist: say so and stop, never fall back to the main checkout.
 - Read the included reports in full, `tech-analysis/plan.md`, earlier `tech-analysis/fix-*.md`, `biz-analysis/analysis.md`, `implement/log.md`, `design/` and every file in `.ai-flow/docs/` that exists.
 - Language: the language of the first included report. File names, headings, `Q<n>` and finding ids stay in English.
 - Add the plain row `fix plan started: <fix file name>, sources: <report> <ids>`.

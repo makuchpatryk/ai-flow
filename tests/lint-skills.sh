@@ -4,6 +4,7 @@
 #  2. <name> is listed in the README skills table and in docs/workflow/skills.md.
 #  3. Relative markdown links in README, docs, skills and libs point to existing files.
 #  4. The six stages with a next-stage snippet advise /clear before it.
+#  5. checkers and commit-pr resolve the workspace from `Decision: workspace`.
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -120,6 +121,13 @@ done <<<"$files"
 for name in biz-analysis planning implement review test security; do
   if ! grep -qF '/clear' "skills/$name/SKILL.md"; then
     err "skills/$name/SKILL.md" 1 "no /clear advice before the next-stage snippet"
+  fi
+done
+
+# --- 5: workspace resolution in checkers and commit-pr ---
+for name in checkers commit-pr; do
+  if ! grep -qF 'Decision: workspace' "skills/$name/SKILL.md"; then
+    err "skills/$name/SKILL.md" 1 "no workspace resolution (Decision: workspace)"
   fi
 done
 

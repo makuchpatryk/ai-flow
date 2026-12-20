@@ -15,7 +15,7 @@ It **changes no code and no docs and writes no file**: no report, no log, no tas
 
 Resolve the scope once, in this order:
 
-1. **Task folder** `.ai-flow/tasks/NN-name/` = the uncommitted changes in that task's workspace. Read the workspace from `Decision: workspace` in the task's `implement/log.md`: worktree = read code and run git there (`git -C <path>`); feature branch or current branch = the current checkout; no log or no row = the current directory.
+1. **Task folder** `.ai-flow/tasks/NN-name/` = the uncommitted changes in that task's workspace. Read the plain row `Decision: workspace` of the task's `implement/log.md`: `worktree <path> (<branch>)` = read code, run git there (`git -C <path>`) and read the task folder from `<path>/.ai-flow/tasks/<NN-name>/` (the main checkout copy is stale); a worktree row without a path (older version) = find the branch with `git worktree list --porcelain`, no single match = say so and stop; any other Result, no row or no log = the current checkout; a recorded worktree path that does not exist = say so and stop, never fall back to the main checkout.
 2. **Existing path or glob** = exactly those files, read in full (not only their diff). A path that exists wins over a ref of the same name; a path named like a ref is written `./name`.
 3. **Git range** (`main..HEAD`), **single commit** (`HEAD~3` means that commit, not the range) or **branch** (the commits `<default branch>..<branch>`) = the files and hunks of that range, plus its commits for the git-rules check.
 4. **No argument** = the uncommitted changes of the current checkout: `git status --short` plus `git diff` (staged, modified and untracked files).
