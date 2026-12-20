@@ -18,6 +18,8 @@ Walkthrough of the full flow on a sample project (about 2 minutes, scripted). [D
 
 Each new task starts with business analysis. Dashed stages are optional. Review, tests and security say what must be fixed and send it back to technical analysis (`planning`), which writes a fix plan that `implement` executes.
 
+Each stage ends with a ready-to-paste snippet for the next one and advises `/clear` first: all state is in the task folder, so the next stage does not need this session's history.
+
 ```mermaid
 flowchart TD
     A["1. Business analysis"] --> B{"Mocks needed?"}

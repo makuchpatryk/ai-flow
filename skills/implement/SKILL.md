@@ -238,7 +238,7 @@ After the last step, or when the run stopped:
    - A field that is `n/a` in the baseline or in the end call is printed as `n/a`. A negative difference is printed as it is. These sums and the token formula are the only numbers the skill derives.
    - If the second call fails: `Headroom: unavailable (<reason>)`. This is a report only: never call `headroom_compress` or `headroom_retrieve` for it. Add the plain row `headroom` to the log with the same numbers on one line.
 4. **Log.** Add the plain row `finished` with steps done and left.
-5. **Next steps**, as ready-to-paste snippets in one code block, with the task folder as the argument.
+5. **Next steps**, as ready-to-paste snippets in one code block, with the task folder as the argument. Before the snippet, say in one sentence, in the user's language, that the state is in the task folder files, so `/clear` first starts the next stage without this session's history. Do not put `/clear` inside the snippet. The resume snippet below gets no such sentence.
 
    After `plan.md` or a description:
 
