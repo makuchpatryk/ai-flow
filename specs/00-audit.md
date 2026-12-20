@@ -15,7 +15,7 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 1. K3 + K4 (hook): spec 23, issue #60: done (PR #61).
 2. K1, K5, K6 (`commit-pr`): spec 24, issue #62: done (PR #63).
 3. W3 + W4 (skill descriptions, `disable-model-invocation`): spec 25, issue #64: done (PR #65).
-4. W9 (`/clear` advice in snippets): spec 26, issue #66, implemented, PR pending.
+4. W9 (`/clear` advice in snippets): spec 26, issue #66, implemented, PR #67 open.
 5. K2 (worktree): larger change, own spec.
 6. W5 + W6 (remove `E<n>` counter, shared parts in `skills/_shared/` and references).
 7. W1, W2, W8, W12 (flow changes).
@@ -39,7 +39,7 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | W6 | skills too long, same blocks copied | open |
 | W7 | Headroom built into `implement` core | open |
 | W8 | checks run in four places, two styles | open |
-| W9 | no advice to run each stage in a fresh session | spec 26 (#66), implemented, PR pending |
+| W9 | no advice to run each stage in a fresh session | spec 26 (#66), PR #67 open |
 | W10 | repo scan repeated on resume; second model re-explores | open |
 | W11 | `docs-init` forbids reading the repo | open |
 | W12 | audits look only at uncommitted changes | open |
@@ -202,4 +202,4 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | 2026-12-20 | audit | K1, K5 and K6 merged: spec 24 | PR #63, `1e174e8` |
 | 2026-12-20 | audit | W3 and W4 implemented, PR open | spec 25, issue #64, PR #65 |
 | 2026-12-20 | audit | W3 and W4 merged: spec 25 | PR #65 |
-| 2026-12-20 | audit | W9 taken to spec 26 and implemented | `specs/26-clear-advice-in-snippets.md`, issue #66, PR pending |
+| 2026-12-20 | audit | W9 taken to spec 26 and implemented | `specs/26-clear-advice-in-snippets.md`, issue #66, PR #67 |
