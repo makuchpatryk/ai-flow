@@ -47,6 +47,8 @@ for skill_file in skills/*/SKILL.md; do
           END { print (first != "" ? first : rest) }' "$skill_file")
         if [ -z "${desc//[[:space:]]/}" ]; then
           err "$skill_file" "$fm_desc_line" "description is empty"
+        elif [ "${#desc}" -gt 300 ]; then
+          err "$skill_file" "$fm_desc_line" "description is ${#desc} chars (max 300)"
         fi
       fi
     fi

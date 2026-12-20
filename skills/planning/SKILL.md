@@ -1,6 +1,6 @@
 ---
 name: planning
-description: Technical analysis of a task by interview - takes the business analysis, scans the repo, follows `.ai-flow/docs/`, asks first how deep to go (Deep or Light), asks technical questions one at a time with a numbered log and rollback, optionally has a second model write an independent plan (can be skipped), compares the two and writes `plan.md`. Also plans the fixes of `review`, `test` and `security` reports: takes their open findings (`[ ]`), asks how to fix them and writes `fix-<sources>-<n>.md`. Use when the user says "plan", "planning", "technical analysis", "analiza techniczna", "plan the task", or runs `/ai-flow:planning`.
+description: Technical analysis by interview: scans the repo, follows `.ai-flow/docs/`, asks questions one at a time and writes `plan.md`; also turns open review, test and security findings into `fix-*.md`. Use for "plan the task", "technical analysis" or `/ai-flow:planning`.
 ---
 
 # planning - technical analysis by interview

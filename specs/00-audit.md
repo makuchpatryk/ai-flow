@@ -14,7 +14,7 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 ## Recommended order
 1. K3 + K4 (hook): spec 23, issue #60: done (PR #61).
 2. K1, K5, K6 (`commit-pr`): spec 24, issue #62, implemented, PR pending.
-3. W3 + W4 (skill descriptions, `disable-model-invocation`).
+3. W3 + W4 (skill descriptions, `disable-model-invocation`): spec 25, issue #64, implemented, PR pending.
 4. W9 (`/clear` advice in snippets).
 5. K2 (worktree): larger change, own spec.
 6. W5 + W6 (remove `E<n>` counter, shared parts in `skills/_shared/` and references).
@@ -33,8 +33,8 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | K6 | `commit-pr` contradicts itself on a failed hook | spec 24 (#62) |
 | W1 | fix loop too expensive for small fixes | open |
 | W2 | "one question per call" multiplies cost | open |
-| W3 | skill descriptions always in context | open |
-| W4 | trigger word collisions | open |
+| W3 | skill descriptions always in context | spec 25 (#64) |
+| W4 | trigger word collisions | spec 25 (#64) |
 | W5 | `E<n>` counter costly and unused | open |
 | W6 | skills too long, same blocks copied | open |
 | W7 | Headroom built into `implement` core | open |
@@ -109,14 +109,14 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 ### W3. Skill descriptions are always in context
 - The 13 descriptions are about 7.9k characters, roughly 2k tokens, loaded in every session and project. Longest: `explore` 868, `implement` 813 (it describes the Headroom report), `help` 686.
 - **Fix:** shorten each description to about 200 characters (what it does and when). Add `disable-model-invocation: true` to `init`, `implement`, `commit-pr` and `docs-init`: they have side effects, and auto-triggering on "open a PR" is risky. Their descriptions then stay out of context.
-- Status: open.
+- Status: **spec 25 (#64)**, implemented, PR pending.
 
 ### W4. Trigger collisions
 - `docs-init` and `docs` both match the word "docs".
 - `test` matches "test" and "tests"; `checkers` matches "run tests". "Run tests" is ambiguous.
 - `review` collides with the built-in `/code-review`.
 - **Fix:** unique phrases in descriptions, no bare common words.
-- Status: open.
+- Status: **spec 25 (#64)**, implemented, PR pending.
 
 ### W5. The `E<n>` counter is costly and nothing reads it
 - Before every log row each skill reads all `*/log.md` of the task (`docs/workflow/files.md`, "Log"; the same paragraph in seven skills).
@@ -198,3 +198,4 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | 2026-12-20 | audit | K3 and K4 taken to spec 23 | `specs/23-hook-without-jq-and-stale-lock.md`, issue #60 |
 | 2026-12-20 | audit | K3 and K4 done: spec 23 merged | PR #61, `91afd7a` |
 | 2026-12-20 | audit | K1, K5 and K6 taken to spec 24 and implemented | `specs/24-commit-pr-fixes.md`, issue #62, PR pending |
+| 2026-12-20 | audit | W3 and W4 taken to spec 25 and implemented | `specs/25-skill-descriptions.md`, issue #64, PR pending |

@@ -1,6 +1,7 @@
 ---
 name: init
-description: Create the `.ai-flow/` skeleton in a project - `docs/`, `tasks/`, `internal-state/` and `INDEX.md` - and add one pointer to `INDEX.md` in the project's `CLAUDE.md`. Use when the user says "init", "initialize ai-flow", "create .ai-flow", "start framework in project", or runs `/ai-flow:init`.
+description: Creates the `.ai-flow/` skeleton (`docs/`, `tasks/`, `internal-state/`, `INDEX.md`) and a pointer to it in the project's `CLAUDE.md`. Manual only: `/ai-flow:init`.
+disable-model-invocation: true
 ---
 
 # init - `.ai-flow/` skeleton

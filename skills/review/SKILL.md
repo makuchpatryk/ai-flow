@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review code changes against the task and the project's `.ai-flow/docs/` - takes the uncommitted changes, the files and folders the user names, or the whole repo (`repo`), checks task fit, architecture, code quality and deploy rules, asks when unsure, and writes `review/review.md` with findings split into important, minor and cosmetic plus a fix list that `planning` turns into a fix plan. Use when the user says "review", "code review", "przejrzyj kod", "sprawdź zmiany", or runs `/ai-flow:review`. Never edits code.
+description: Reviews code changes against the task and `.ai-flow/docs/` and writes `review/review.md` with findings and a fix list for `planning`. Never edits code. Use for "review the task changes", "review against the plan and docs" or `/ai-flow:review`.
 ---
 
 # review - code review against the task and the docs

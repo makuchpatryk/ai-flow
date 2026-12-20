@@ -1,6 +1,6 @@
 ---
 name: security
-description: Security audit of code and config - takes the uncommitted changes, named paths or the whole repo (`repo`), discovers the stack and attack surface, walks areas (secrets and env, data leaks, auth, authorization, injection, frontend, backend, infrastructure, supply chain and CI), asks when unsure, and writes `security/security.md` with findings ranked High, Medium and Nice to have plus a fix list that `planning` turns into a fix plan. Use when the user says "security", "security audit", "audyt bezpieczeństwa", "sprawdź bezpieczeństwo", "wycieki danych", or runs `/ai-flow:security`. Never edits code.
+description: Security audit of code and config (secrets, auth, injection, supply chain and more); writes `security/security.md` ranked High, Medium, Nice to have, plus a fix list. Never edits code. Use for "security audit", "check security", "data leaks" or `/ai-flow:security`.
 ---
 
 # security - security audit of code and config

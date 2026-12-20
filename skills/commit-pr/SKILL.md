@@ -1,6 +1,7 @@
 ---
 name: commit-pr
-description: Last stage of a task - follow the project's `.ai-flow/docs/git-rules.md`, find or create the task's GitHub issue, commit, push and open a pull request with `Closes #<n>`. Never merges. Use when the user says "commit and PR", "commit-pr", "open a PR", "zrób commit i PR", or runs `/ai-flow:commit-pr`.
+description: Last stage: follows `git-rules.md`, finds or creates the task's GitHub issue, commits, pushes and opens a pull request with `Closes #<n>`. Never merges. Manual only: `/ai-flow:commit-pr`.
+disable-model-invocation: true
 ---
 
 # commit-pr - commits and pull request

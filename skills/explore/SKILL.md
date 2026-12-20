@@ -1,6 +1,6 @@
 ---
 name: explore
-description: Helper skill, not a stage - helps a developer understand, analyze and learn an existing repository. Discovers the repo, builds a Repository Map, runs technical analyses (architecture, modules, dependencies, trace flow, database, API, frontend, backend, security, testing, change impact, debugging) with Mermaid diagrams, and teaches through guided learning in three depths, one-question quizzes, open tests and a navigation stack. Keeps repository knowledge in `.ai-flow/explore/` and learning progress in `.ai-flow/internal-state/explore/`, and checks it for freshness against the current commit. Read-only everywhere else; needs `.ai-flow/` (else points to `/ai-flow:init`). Use when the user says "explore", "repo explorer", "poznaj repo", "wyjaśnij architekturę", "prześledź flow", "trace flow", "quiz z repo", "onboarding do repo", or runs `/ai-flow:explore`.
+description: Helper, not a stage: guided, read-only learning of an existing repo: Repository Map, analyses with Mermaid diagrams, quizzes. Needs `.ai-flow/`. Use for "explore the repo", "trace the flow", "repo onboarding", "quiz me on the repo" or `/ai-flow:explore`.
 ---
 
 # explore - understand, analyze and learn a repository
