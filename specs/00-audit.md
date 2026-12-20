@@ -16,7 +16,7 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 2. K1, K5, K6 (`commit-pr`): spec 24, issue #62: done (PR #63).
 3. W3 + W4 (skill descriptions, `disable-model-invocation`): spec 25, issue #64: done (PR #65).
 4. W9 (`/clear` advice in snippets): spec 26, issue #66: done (PR #67).
-5. K2 (worktree): spec 27, issue #68, implemented, PR pending.
+5. K2 (worktree): spec 27, issue #68: done (PR #69).
 6. W5 + W6 (remove `E<n>` counter, shared parts in `skills/_shared/` and references).
 7. W1, W2, W8, W12 (flow changes).
 8. The rest.
@@ -26,7 +26,7 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | Item | Area | Status |
 | --- | --- | --- |
 | K1 | `commit-pr` blocks tasks without `plan.md` | done (spec 24, #63) |
-| K2 | worktree mode broken in 3 skills | spec 27 (#68), implemented, PR pending |
+| K2 | worktree mode broken in 3 skills | done (spec 27, #69) |
 | K3 | hook runs `jq` and forks on every Bash call | done (spec 23, #61) |
 | K4 | stale lock blocks checks for the whole session | done (spec 23, #61) |
 | K5 | `commit-pr` creates a public issue without asking | done (spec 24, #63) |
@@ -68,7 +68,7 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 - `implement` copies only the source file and `implement/log.md` into the worktree (`implement`, "Workspace"). If `.ai-flow/tasks/` is not committed, the worktree lacks `analysis.md`, `tech-analysis/log.md` and `fix-*.md`. `review`, `test`, `security` and fix planning then read an incomplete folder.
 - Two diverging copies of the task folder; merge conflicts in the `log.md` files.
 - **Fix:** one source of truth for `.ai-flow/tasks/`: always the main checkout, absolute path. Worktree only for code. `checkers` and `commit-pr` take the task folder and read the workspace from it.
-- Status: **spec 27 (#68)**, implemented, PR pending. The fix went the other way than proposed above: after `implement` starts, the worktree copy of the whole task folder is the source of truth (the PR commits it from the worktree branch).
+- Status: **done** (spec 27, issue #68, PR #69). The fix went the other way than proposed above: after `implement` starts, the worktree copy of the whole task folder is the source of truth (the PR commits it from the worktree branch).
 
 ### K3. The hook runs `jq` and forks on every Bash call, in every project
 - Status: **done** (spec 23, issue #60, PR #61).
@@ -205,3 +205,4 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | 2026-12-20 | audit | W9 taken to spec 26 and implemented | `specs/26-clear-advice-in-snippets.md`, issue #66, PR #67 |
 | 2026-12-20 | audit | W9 merged: spec 26 | PR #67, `a325167` |
 | 2026-12-20 | audit | K2 taken to spec 27 and implemented | `specs/27-worktree-mode-fixes.md`, issue #68, PR pending |
+| 2026-12-20 | audit | K2 merged: spec 27 | PR #69, `65bbd11` |
