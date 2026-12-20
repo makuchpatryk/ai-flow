@@ -37,6 +37,8 @@ flowchart TD
     class design,test,sec optional
 ```
 
+`init`, `implement`, `commit-pr` and `docs-init` run only when typed as `/ai-flow:<name>` (`disable-model-invocation: true`); the other skills can also start from a matching sentence.
+
 | Skill | State | Reads | Writes |
 | --- | --- | --- | --- |
 | `init` | exists | `.ai-flow/INDEX.md` (existence only), `CLAUDE.md` if present | `.ai-flow/INDEX.md`, `.ai-flow/docs/.gitkeep`, `.ai-flow/tasks/.gitkeep`, `.ai-flow/internal-state/.gitignore`, `CLAUDE.md` |

@@ -1,6 +1,6 @@
 ---
 name: checkers
-description: Helper skill, not a stage - asks which checks (tests, lint, types) to run and runs each chosen check in its own background subagent, then prints one short result per check (pass, or failures with `file:line`). Takes `--checks tests,lint,types` to skip the question. Finds commands in `.ai-flow/docs/code-quality.md` and the repo, never invents one, never installs a tool, never edits code and writes no file. Use when the user says "checks", "run checks", "run tests, lint and types", "uruchom testy", "uruchom checki", or runs `/ai-flow:checkers`. Run it after `implement` is done: while an `implement` run is not done, a hook blocks it.
+description: Helper, not a stage: runs the chosen checks (tests, lint, types), each in a background subagent, and prints pass or failures with `file:line`. Never edits code. Use for "run tests", "run lint", "run the checks" or `/ai-flow:checkers`. A hook blocks it while `implement` runs.
 ---
 
 # checkers - run tests, lint and types in subagents

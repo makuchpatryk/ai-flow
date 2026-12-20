@@ -1,6 +1,6 @@
 ---
 name: test
-description: Test audit of code - takes the uncommitted changes, named paths or the whole repo (`repo`), checks whether the code is tested well, finds missing and weak tests, says where unit, integration and e2e tests fit, asks when unsure, and writes `tests/tests.md` with gaps ranked High, Medium and Nice to have, each with a test contract, plus a fix list that `planning` turns into a fix plan. Use when the user says "test", "tests", "test audit", "sprawdź testy", "braki w testach", "dodaj testy e2e", "pokrycie testami", or runs `/ai-flow:test`. Never edits code or tests.
+description: Test audit: finds missing and weak tests and where unit, integration and e2e tests fit; writes `tests/tests.md` with test contracts and a fix list. Never edits code. Use for "test audit", "missing tests", "weak tests", "e2e test gaps" or `/ai-flow:test`.
 ---
 
 # test - test audit: gaps, weak tests and where integration and e2e tests fit

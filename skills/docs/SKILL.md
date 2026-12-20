@@ -1,6 +1,6 @@
 ---
 name: docs
-description: Helper skill, not a stage - checks whether changed code matches the project's `.ai-flow/docs/` (architecture, code-quality, deploy, git-rules). Default scope is the uncommitted changes; the user can pass a task folder, a path or glob, a commit range, a commit or a branch. Prints mismatches with `file:line`, the broken doc and rule, and a short why, plus an `Unsure` list. Missing docs are named, never guessed. Never edits code or docs, never commits and writes no file. Use when the user says "docs", "check against docs", "sprawdź zgodność z docs", "czy zmiany pasują do docs", or runs `/ai-flow:docs`.
+description: Helper, not a stage: checks whether changed code matches `.ai-flow/docs/` and prints mismatches with `file:line`. Never edits anything. Use for "check against docs", "do the changes match the docs", "docs compliance" or `/ai-flow:docs`.
 ---
 
 # docs - check changes against the project docs

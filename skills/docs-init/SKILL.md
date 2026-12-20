@@ -1,6 +1,7 @@
 ---
 name: docs-init
-description: Create project documents by interview - `.ai-flow/docs/architecture.md`, `.ai-flow/docs/code-quality.md`, `.ai-flow/docs/deploy.md` and `.ai-flow/docs/git-rules.md`. Use when the user says "create architecture doc", "code quality", "deploy doc", "git rules", "docs", or runs `/ai-flow:docs-init`. Modes - architecture, code-quality, deploy, git-rules, all.
+description: Creates project documents by interview: `.ai-flow/docs/` architecture, code-quality, deploy and git-rules (one mode or `all`). Manual only: `/ai-flow:docs-init <mode>`.
+disable-model-invocation: true
 ---
 
 # docs-init - project documents by interview

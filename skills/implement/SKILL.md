@@ -1,6 +1,7 @@
 ---
 name: implement
-description: Implement checkbox steps one at a time - from a technical plan (`plan.md` or a fix plan `fix-*.md`), a task folder or a plain description done as one step. Asks where to work and how often to stop (as one group of start questions), never runs a check (a plugin hook blocks tests, lint and types until the run is done; they run afterwards through `/ai-flow:checkers`), logs every step with a rollback point in `implement/log.md`, follows `.ai-flow/docs/`, ends with a summary, an optional Headroom report (asked last, at the end) with tokens and cost without and with Headroom, cache included, and the total saved and snippets for the next stages. Use when the user says "implement", "implementation", "implementacja", "start coding", "zaimplementuj", or runs `/ai-flow:implement`. Never commits, merges or pushes.
+description: Implements the `[ ]` steps of a plan (`plan.md`, `fix-*.md`), a task folder or a description, one step at a time, with a log and rollback points. Blocks checks until done, never commits. Manual only: `/ai-flow:implement`.
+disable-model-invocation: true
 ---
 
 # implement - steps to code, with a rollback log

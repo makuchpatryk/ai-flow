@@ -1,6 +1,6 @@
 ---
 name: biz-analysis
-description: Business analysis of a new task by interview - asks first how deep to go (Deep or Light), learns how the app works, asks business questions one at a time with a numbered log and rollback, optionally checks the result with a second model (can be skipped) and writes `analysis.md`. Use when the user says "biz analysis", "business analysis", "analiza biznesowa", "start new task", or runs `/ai-flow:biz-analysis`.
+description: Business analysis of a new task by interview: asks Deep or Light first, then business questions one at a time, and writes `analysis.md`. Use for "biz analysis", "business analysis", "start new task" or `/ai-flow:biz-analysis`.
 ---
 
 # biz-analysis - business analysis by interview

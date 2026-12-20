@@ -1,6 +1,6 @@
 ---
 name: help
-description: Helper skill, not a stage - prints what the ai-flow skills do, how to call them, the work flow (stages, optional ones, the fix loop) and where the files land under `.ai-flow/`. No argument prints everything; `/ai-flow:help <skill>` prints the card of one skill, `/ai-flow:help flow` only the flow, `/ai-flow:help files` only the file tree. Reads its content at run time from the skills, `README.md` and `docs/workflow/`, so a new skill appears without editing it. Asks nothing, writes no file, changes no code. Use when the user says "help", "pomoc", "what does this skill do", "co robi ten skill", "jak używać ai-flow", "pokaż flow", "gdzie lądują pliki", or runs `/ai-flow:help`.
+description: Helper, not a stage: prints what the ai-flow skills do, the work flow and where files land under `.ai-flow/`. Use for "what does ai-flow do", "how do I use ai-flow", "show the flow" or `/ai-flow:help [skill|flow|files]`.
 ---
 
 # help - what the skills do, how to use them, the flow and where files go

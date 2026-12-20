@@ -87,7 +87,7 @@ Cost and cases are in `evals/README.md`. They are not run in CI.
 
 ## Skills
 
-Commands below are the Claude Code plugin form.
+Commands below are the Claude Code plugin form. `init`, `implement`, `commit-pr` and `docs-init` run only when you type the command (`/ai-flow:<name>`); Claude never starts them on its own. The other skills can also start from a matching sentence.
 
 | Skill | Command | What it does | State |
 | --- | --- | --- | --- |
