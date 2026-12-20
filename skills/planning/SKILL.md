@@ -7,7 +7,7 @@ description: Technical analysis by interview: scans the repo, follows `.ai-flow/
 
 Stage 3 of the work cycle. The skill works on the technical side only: how the repo works today, what has to be added or changed, edge cases and problems, risks, tests. It never reopens the business decisions of `analysis.md`; when one is technically impossible or too costly, the user chooses between going back to `biz-analysis` and continuing with the analysis as is (the conflict is then planned as a risk). It follows the project's `.ai-flow/docs/` (architecture, code quality, deploy). It asks one question at a time (the control questions at the start come as one group), asks first whether the plan should be Deep or Light, logs every question and answer with a number so the user can roll back, optionally has a second model write an independent plan (the user can skip it), compares the two with the user and saves one compact `plan.md` that `implement` and `commit-pr` read later.
 
-The skill writes only the task folder under `.ai-flow/tasks/` (when it creates it for a description), `tech-analysis/log.md`, `tech-analysis/plan.md`, `tech-analysis/fix-*.md` and, in fix mode, the tick and pointer on planned findings in the included reports. No code, no other files (never `analysis.md`), no commits, no pushes, no GitHub issue (`commit-pr` creates it).
+What it writes: see "Writes".
 
 Invoked as `/ai-flow:planning <path to analysis.md, task folder path, description, or path(s) to review/test/security reports>`.
 
@@ -26,11 +26,11 @@ Two modes. **Plan** (default): `analysis.md` or a description in, `tech-analysis
 
 ### Language
 
-The language of `analysis.md` (or of the description) is the language of every question, of `log.md` and of `plan.md`. Do not ask which language to use. Section headings, file names and `Q<n>` stay in English.
+[The shared language rule](../_shared/interview.md#language), with `analysis.md` (or the description) as the source and `plan.md` as the file.
 
 ### Start questions
 
-The control questions that are not about the task come first, together in **one `AskUserQuestion` call** with up to 4 questions, before the repo scan and before any interview question. More than 4 go into the next such call. This is the only place where the skill bundles questions. The group holds only the questions that apply, in this order:
+[The shared start group](../_shared/interview.md#start-group), before the repo scan and before any interview question, in this order:
 
 1. **Fix plan or re-plan** (a task folder with open findings, see "Parameter").
 2. **Existing log** (resume / restart / abort), only when the folder has `tech-analysis/log.md` whose last session has no `plan saved` row (see "Existing log").
@@ -38,7 +38,7 @@ The control questions that are not about the task come first, together in **one 
 4. **New task folder**, only for a description.
 5. **Docs check**, only when `architecture.md`, `code-quality.md` or `deploy.md` is missing (see "Docs check"; existence only is checked here).
 
-A question that needs an earlier answer is not in the group and is asked right after it: the choice of reports to include (fix plan from a folder) depends on question 1. The no-parameter list question and the "what is the task about" question pick the task, so they are asked before the group. Each question keeps its own options and its recommended-first rule. If only one question applies, the call has one question. The answers are written as plain rows right after the group is answered, in the same order (for a new task, once the folder exists, see "New task folder"). Abort in the group: write nothing and stop.
+The choice of reports to include (fix plan from a folder) depends on question 1, so it is asked right after the group. The no-parameter list question and the "what is the task about" question pick the task, so they are asked before it. For a new task the rows are written once the folder exists (see "New task folder").
 
 ### Depth
 
@@ -52,13 +52,7 @@ Log it as the plain row `depth: deep` or `depth: light` right after `task descri
 
 ### New task folder
 
-Only for a description. Ask one `AskUserQuestion` in the start group (a control question, not numbered):
-
-- First option, marked `(Recommended)`: `.ai-flow/tasks/<next free NN>-<slug>/`. `<next free NN>` is the highest existing two-digit prefix in `.ai-flow/tasks/` plus one (`01` if the folder is empty or missing). `<slug>` is a short lowercase hyphenated name taken from the description.
-- Other options: a different slug, if the description allows an obvious second name.
-- "Other" is always available for the user's own name.
-
-Then create `.ai-flow/tasks/<NN-name>/tech-analysis/` (and `.ai-flow/tasks/` if missing). Do not touch `INDEX.md`. Write the first plain rows to `tech-analysis/log.md`: `task folder created` (Result = the path), `task description` (Result = the description, verbatim) and `depth: <deep|light>`. The log is the only place the description is kept, so a resume can read it.
+Only for a description. Follow [the shared task folder rule](../_shared/task-folder.md) in the start group: stage folder `tech-analysis/`, slug from the description, a different slug as second option if the description allows an obvious second name. The first plain rows are `task folder created`, `task description` and `depth: <deep|light>`.
 
 For a task that has `analysis.md`, `tech-analysis/` is created when the first row is written.
 
@@ -128,9 +122,8 @@ Show the summary and ask one control question (not numbered): **Confirm (Recomme
 
 ### Interview rules
 
-- Ask only with `AskUserQuestion`, **one question per call**, never bundled. The one exception is the start group (see "Start questions").
-- 2-4 concrete options per question. The recommended option goes first and its label ends with `(Recommended)`.
-- Never guess. If an answer is missing or vague, ask a follow-up.
+[The shared question rules](../_shared/interview.md#questions), plus:
+
 - Never ask what `analysis.md`, the docs, the repo scan or the user's earlier answers already settle.
 - Technical content only: do not reopen the business decisions of `analysis.md`.
 
@@ -167,20 +160,14 @@ The user may write a question or `explain` in "Other". Answer in chat, then ask 
 
 ### Log file
 
-`tech-analysis/log.md`, the standard table used by every stage:
+`tech-analysis/log.md`, the table and rules of [the shared log](../_shared/log.md). Stage is always `tech-analysis`.
 
 ```markdown
-| Id | Date and time | Stage | Event or decision | Result |
-| --- | --- | --- | --- | --- |
-| E1 | 2026-12-03 10:15 | tech-analysis | Q1: <question> | <answer> |
-| E2 | 2026-12-03 10:16 | tech-analysis | repo scan done, summary confirmed | |
+| 2026-12-03 10:15 | tech-analysis | Q1: <question> | <answer> |
+| 2026-12-03 10:16 | tech-analysis | repo scan done, summary confirmed | |
 ```
 
-- `Id` is `E<n>`, one counter for the whole task: before writing a row, read every `*/log.md` of the task (including `design/log.md` when it exists), take the highest `E<n>` and add 1; the first row of a task is `E1`. An id is never reused or renumbered. `Q<n>`, `S<n>`, `R<n>`, `TST<n>` and `SEC<n>` stay in the event text. A log written before the `Id` column existed keeps its layout and is not numbered or migrated.
-- Date and time as `YYYY-MM-DD HH:MM`. Stage is always `tech-analysis`.
 - A numbered row: Event = `Q<n>: <question>`, Result = the user's answer (the option label, or the user's own text). A clarification adds `Clarification: <what was asked>` to Result.
-- Create the file with the header and separator when the first row is written.
-- Write each row **right after the answer is given**, so an interrupted run can resume.
 
 ### Which questions get a number
 
@@ -190,120 +177,15 @@ The user may write a question or `explain` in "Other". Answer in chat, then ask 
 
 ## Rollback
 
-The user can go back at any question by writing in "Other", for example `cofnij do Q5` or `zmień Q5`. Both mean the same single mode: no separate "keep Q5" variant and no dependency analysis.
-
-When the user rolls back to `Q<n>`:
-
-1. Mark `Q<n>` and every later numbered row in the Result column with `superseded by rollback to Q<n>`. Keep the rows in the log; do not delete or rewrite them.
-2. Superseded rows no longer count as answers or assumptions. Use only the active rows from then on.
-3. Ask the question of `Q<n>` again under the **next free number** (if the highest used was `Q9`, the re-asked question is `Q10`). The interview then goes on with new numbers.
-4. If the drafts of the second model or `plan.md` already exist, they are invalid. Discard the drafts; leave an existing `plan.md` on disk until the final version replaces it. Redo the drafts after the interview closes again (see "Close gate and second model").
-
-Plain control rows are outside rollback and stay as they are. A rollback reaches only `Q` rows of the current session (after the last `plan saved` or `new session` row).
-
-Recognise a rollback only when the wording is clearly one (`cofnij`, `zmień`, `wróć do`, `back to` plus a `Q` number). If the wording is unclear, ask one control question about what the user meant (roll back to which Q, or answer the current question with this text).
+Follow [the shared rollback](../_shared/rollback.md); the output file is `plan.md`. A rollback reaches only `Q` rows of the current session (after the last `plan saved` or `new session` row).
 
 ## Close gate and second model
 
-### Close gate
-
-When every mandatory area is closed, ask one control question (not numbered): **Write the plan (Recommended)** / **Keep asking**. Rollback via "Other" still works. Nothing is drafted or written before the user confirms. On "Keep asking", go back to the interview.
-
-### Model choice
-
-After the gate, ask one control question (not numbered) for the model of the second plan: **sonnet (Recommended)**, **opus**, **haiku**, **Skip**. Log it as a plain row `second model run` with the chosen model. **Skip** means no second draft and no comparison: log the plain row `second model run: skipped`, write the final text from the main draft only and go to "Output". The depth does not change this question or its recommended option. In a fix plan the recommendation follows "Fix plan from reports", "Second model".
-
-### Two drafts, in parallel
-
-Run both in the same step, without either seeing the other's output. After **Skip**, only the main agent writes its draft.
-
-**Second model.** Spawn a fresh agent with the Agent tool: `subagent_type: "general-purpose"` (never a fork) and `model` set to the chosen model. Give it, verbatim in the prompt:
-
-- the task description, or the content of `analysis.md`,
-- the confirmed repo summary (omit the line if the scan was skipped),
-- the active Q&A, every `Q<n>` row that is not superseded, as question and answer,
-- the accepted conflicts, every `conflict accepted: <point>` row, as given input that the second model must not reopen,
-- the paths of the files in `.ai-flow/docs/` that exist, and of `design/` if it exists,
-- the depth (`deep` or `light`): the draft is written at that depth,
-- the target format: the exact `plan.md` skeleton from "Output",
-- the instructions: read the docs and explore the repo yourself; write a full independent plan in that format from this material; add a list of critical remarks (what makes no sense, a better approach, edge cases and risks the Q&A missed, docs rules the plan would break); do not talk to the user and do not ask questions; do not write or change any file.
-
-It must not receive superseded rows, the skill's own draft or the other task folders.
-
-**Main agent.** Writes its own draft in the same format from the same material.
-
-Wait for both. A rollback after this point discards both drafts (see "Rollback").
-
-## Comparison
-
-Compare the skill's draft with the second model's draft and its critical remarks. Skipped after **Skip**.
-
-- **Identical points** (same decision, step, edge case, risk or test) are merged without asking.
-- **Accepted conflicts** (`conflict accepted` rows) are settled: a critical remark that only repeats one is dropped without a question.
-- **Checkable facts.** A difference that is a verifiable fact about the repo or the docs (a file that exists or not, what a docs rule says) is checked by the skill in the files first. If that settles it, take the correct side without asking and log nothing extra.
-- **Every other difference** (a decision, step, edge case, risk or test present in one draft and missing or different in the other, and every critical remark not already covered by the Q&A) gets one numbered `Q<n>` question, continuing the numbering. Show both versions side by side in the question text. Options: **the skill's version**, **the second model's version**, and "Other" for the user's own wording. Recommended first, marked `(Recommended)`, only when one version is clearly closer to the user's earlier answers.
-- Ask the difference questions one per call, never bundled. Rollback and clarification work as in the interview.
-- Nothing the user did not choose or answer goes into the final text. A remark the user dismisses ("Other": ignore) is logged and left out.
-- If there are no differences, say so in one line and go to "Output".
-
-The version choices are logged like interview questions (`Q<n>: <difference>` → chosen version).
+When every mandatory area is closed, read [the shared second model](../_shared/second-model.md) and follow it with the `planning` column: the close gate (**Write the plan**), the model of the second draft (**sonnet** recommended, **Skip** possible; a fix plan has its own recommendation), two drafts in parallel and the comparison of their differences with the user, where accepted conflicts and checkable facts are settled without a question.
 
 ## Fix plan from reports
 
-The mode for `review/review.md`, `tests/tests.md` and `security/security.md`. The reports say **what** must be true after a fix; this skill decides **how**. Everything not named here works as for `plan.md`: docs check, repo scan with confirmation, interview with `Q<n>`, rollback, clarification, close gate, comparison, the `plan.md` skeleton. The business-analysis conflict rule applies unchanged.
-
-### Which findings
-
-- **Open findings** = every `[ ]` item in every round of the included reports. Never planned: `(not selected)` items, plain bullets (`Not verifiable`, `Accepted ...`, `Not covered`) and `[x]` items.
-- **Included reports.** Report paths in the parameter are included as given. From a task folder, ask one `multiSelect` control question (not numbered) which reports to include: only the reports that have open findings, each listed with its count of open findings; the user may pick any subset.
-- No open finding in the included reports: say so and stop.
-
-### Inputs and workspace
-
-- Workspace, no question: read the plain row `Decision: workspace` of the task's `implement/log.md`. `worktree <path> (<branch>)`: read the reports and write the fix file, the ticks and the log in the worktree copy of the task folder (`<path>/.ai-flow/tasks/<NN-name>/`); the copy in the main checkout is stale. A worktree row without a path (older version): find the branch with `git worktree list --porcelain`; no single match: say so and stop. Any other Result, no row or no log: the current directory. A recorded worktree path that does not exist: say so and stop, never fall back to the main checkout.
-- Read the included reports in full, `tech-analysis/plan.md`, earlier `tech-analysis/fix-*.md`, `biz-analysis/analysis.md`, `implement/log.md`, `design/` and every file in `.ai-flow/docs/` that exists.
-- Language: the language of the first included report. File names, headings, `Q<n>` and finding ids stay in English.
-- Add the plain row `fix plan started: <fix file name>, sources: <report> <ids>`.
-
-### Repo scan
-
-Same as "Repo scan", narrowed to the files the findings name and their neighbours (callers, siblings, tests).
-
-### Interview
-
-- The findings are the input, not a topic to re-audit. Ask only how to fix, never whether the audit was right, except in the reject question below.
-- Mandatory areas as in "Interview", for the whole set of findings. One fix that solves several findings is one decision. An area with nothing to say is `n/a`.
-- A `TST` item: decide whether making the test pass needs a change in product code. If it does, ask one `Q<n>` before it goes into the plan.
-- **Fix or reject.** When a finding looks wrong or not worth fixing (the code is right, the cost is out of proportion), ask one numbered question: **Fix it** / **Reject** with the reason as option text or in "Other". Never reject on your own. A rejected finding is recorded, not planned.
-
-### Second model
-
-The model question has the same **Skip** option as in "Model choice" (no second draft, no comparison, `second model run: skipped`). Only the recommendation differs: `Skip (Recommended)` when the plan covers 3 findings or fewer, otherwise `sonnet (Recommended)`. Otherwise the drafts and the comparison work as for `plan.md`; the second model also gets the included reports and the target format below.
-
-### Fix file
-
-`tech-analysis/fix-<sources>-<n>.md`:
-
-- `<sources>` = the skill names of the included reports, in the fixed order `review`, `test`, `security`, joined with `-` (`fix-review-1.md`, `fix-review-security-2.md`).
-- `<n>` = the next free number across all `fix-*.md` of the task (one shared counter).
-- The `plan.md` skeleton (Goal, Approach, Steps, Edge cases and risks, Tests, Done when), plus:
-  - a line `Source: <report> <ids>, <report> <ids>` directly under the H1, nothing between them. The H1 is `Fix: <task title>`.
-  - every step cites the findings it fixes: `3. [ ] <step> (R3, SEC1)`. Every planned finding is cited by at least one step.
-  - a `## Rejected` section after `Done when`, only when something was rejected: `- R4 - <reason> (Q<n>)`.
-- Steps fix only what the findings name. Tests that the fix needs are steps next to the code.
-
-### Ticking the reports
-
-After the fix file is saved, edit each included report, nothing else in it:
-
-- a planned finding: `[ ]` -> `[x]` and ` -> <fix file name>` appended to its first line,
-- a rejected finding: `[ ]` -> `[x]` and ` -> rejected in <fix file name>: <reason>` appended to its first line.
-
-Add one plain row per report: `report ticked: <report> <ids>`. The audit skills verify `[x]` items in their next round once the fix steps are ticked.
-
-### Closing
-
-End as in "Closing", with the snippet `/ai-flow:implement .ai-flow/tasks/<NN-name>/tech-analysis/fix-<sources>-<n>.md`, and the audit skills of the sources for a new round after it.
+Fix plan mode (the parameter is a report, or a task folder with open `[ ]` findings and **Fix plan** chosen): read [references/fix-plan.md](references/fix-plan.md) and follow it. It is not read in plan mode.
 
 ## Output
 
@@ -363,4 +245,4 @@ Do not start implementing.
 
 ### Writes
 
-The skill writes only the task folder under `.ai-flow/tasks/` (when created for a description), `tech-analysis/log.md`, `tech-analysis/plan.md`, `tech-analysis/fix-*.md` and the tick and pointer on planned findings in the included reports. No code, no other files, no commits, no pushes, no issue.
+The skill writes only the task folder under `.ai-flow/tasks/` (when it creates it for a description), `tech-analysis/log.md`, `tech-analysis/plan.md`, `tech-analysis/fix-*.md` and, in fix mode, the tick and pointer on planned findings in the included reports. No code, no other files (never `analysis.md`), no commits, no pushes, no GitHub issue (`commit-pr` creates it).

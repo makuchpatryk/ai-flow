@@ -120,6 +120,8 @@ Suggested setup: run `init`, then `docs code-quality` and `docs git-rules` befor
 | Path | Content |
 | --- | --- |
 | `skills/` | Plugin skills (`init`, `docs-init`, `biz-analysis`, `planning`, `implement`, `review`, `test`, `security`, `commit-pr`, `checkers`, `docs`, `help`, `explore`) |
+| `skills/_shared/` | Rules shared by several skills (log, task folder, workspace, audit rounds, interview, second model, rollback), linked from each `SKILL.md`; not a skill |
+| `skills/<name>/references/` | Parts of a skill read only on their path (`planning` fix plan, `test` contract, `implement` rollback and resume, `explore` procedures) |
 | `hooks/` | Plugin hook `block-checks.sh` (`hooks.json`): blocks checks while an `implement` run is not done |
 | `docs/` | Notes (`IDEA.md`) and workflow docs (`workflow/`) |
 | `specs/` | Specs for building the framework itself |

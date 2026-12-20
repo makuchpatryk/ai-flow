@@ -53,11 +53,11 @@ A stage folder is created when the stage starts. A skipped optional stage leaves
 
 Every `log.md` uses the same table layout:
 
-| Id | Date and time | Stage | Event or decision | Result |
-| --- | --- | --- | --- | --- |
-|  |  |  |  |  |
+| Date and time | Stage | Event or decision | Result |
+| --- | --- | --- | --- |
+|  |  |  |  |
 
-`Id` is `E<n>`, one counter for the whole task. Before writing a row, read every `*/log.md` of the task (including `design/log.md` when it exists), take the highest `E<n>` and add 1; the first row of a task is `E1`. An id is never reused or renumbered: rows marked `superseded by rollback` or withdrawn keep theirs. `Q<n>`, `S<n>`, `R<n>`, `TST<n>` and `SEC<n>` stay in the event text: `E<n>` identifies the row, the others the question, step or finding. Logs written before the `Id` column existed keep their layout and are not numbered or migrated.
+A row is written right after its event; the file is created with the header when the first row is written. `Q<n>`, `S<n>`, `R<n>`, `TST<n>` and `SEC<n>` are in the event text and identify the question, step or finding. Logs written with an older layout (an `Id` first column) keep it and are not migrated: new rows are appended in that file's own layout, with the `Id` cell left empty. The shared rule the skills follow is [skills/_shared/log.md](../../skills/_shared/log.md).
 
 The GitHub issue of the task is not repeated in the logs or in `plan.md`. It is stored only in `commit-pr/info.md`, as the line `issue: #<n> <url>`.
 

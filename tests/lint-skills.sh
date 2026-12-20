@@ -5,6 +5,9 @@
 #  3. Relative markdown links in README, docs, skills and libs point to existing files.
 #  4. The six stages with a next-stage snippet advise /clear before it.
 #  5. checkers and commit-pr resolve the workspace from `Decision: workspace`.
+#  6. No `E<n>` row counter and no `| Id |` log header in skills/ and docs/workflow/.
+#  7. Every skills/_shared/*.md is linked from at least one SKILL.md.
+#  8. No SKILL.md over 22000 bytes.
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -128,6 +131,31 @@ done
 for name in checkers commit-pr; do
   if ! grep -qF 'Decision: workspace' "skills/$name/SKILL.md"; then
     err "skills/$name/SKILL.md" 1 "no workspace resolution (Decision: workspace)"
+  fi
+done
+
+# --- 6: no E<n> row counter and no Id log column (history in specs/ is excluded) ---
+while IFS= read -r hit; do
+  [ -n "$hit" ] || continue
+  file=${hit%%:*}
+  rest=${hit#*:}
+  err "$file" "${rest%%:*}" "E<n> counter or | Id | log header (logs have 4 columns)"
+done < <(grep -rnF -e 'E<n>' -e '| Id |' skills docs/workflow || true)
+
+# --- 7: every skills/_shared/*.md is linked from at least one SKILL.md ---
+for shared in skills/_shared/*.md; do
+  [ -e "$shared" ] || continue
+  base=$(basename "$shared")
+  if ! grep -qF "_shared/$base" skills/*/SKILL.md; then
+    err "$shared" 1 "not linked from any SKILL.md"
+  fi
+done
+
+# --- 8: SKILL.md size limit ---
+for skill_file in skills/*/SKILL.md; do
+  size=$(wc -c <"$skill_file")
+  if [ "$size" -gt 22000 ]; then
+    err "$skill_file" 1 "SKILL.md is $size bytes (max 22000)"
   fi
 done
 
