@@ -134,11 +134,11 @@ Etap realizuje skill `commit-pr` (`/ai-flow:commit-pr`).
 
 Każdy etap ma własny `log.md` w swoim folderze, o tym samym układzie:
 
-| Id | Data i godzina | Etap | Zdarzenie lub decyzja | Wynik |
-| --- | --- | --- | --- | --- |
-|  |  |  |  |  |
+| Data i godzina | Etap | Zdarzenie lub decyzja | Wynik |
+| --- | --- | --- | --- |
+|  |  |  |  |
 
-`Id` to `E<n>`, jeden licznik na całe zadanie: przed zapisem wiersza skill czyta wszystkie `*/log.md` zadania, bierze największe `E<n>` i dodaje 1. Id nigdy nie jest używane ponownie ani przenumerowane. Numer issue nie jest powielany w logach: leży tylko w `commit-pr/info.md`.
+Wiersz jest zapisywany zaraz po zdarzeniu. `Q<n>`, `S<n>`, `R<n>`, `TST<n>` i `SEC<n>` są w treści zdarzenia. Stare logi z kolumną `Id` zachowują swój układ: nowe wiersze dopisuje się w tym układzie, z pustą komórką `Id`. Numer issue nie jest powielany w logach: leży tylko w `commit-pr/info.md`.
 
 ## Dokumentacja projektu
 

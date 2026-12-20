@@ -36,32 +36,15 @@ The language of `plan.md` (or of `analysis.md`, or of the task description) is t
 
 ### New task
 
-Chosen with **New task**. Ask one control question (not numbered; it is part of the start group):
-
-- First option, marked `(Recommended)`: `.ai-flow/tasks/<next free NN>-<slug>/`. `<next free NN>` is the highest existing two-digit prefix in `.ai-flow/tasks/` plus one (`01` if empty). `<slug>` is a short lowercase hyphenated name from the paths or the changed files.
-- "Other" for the user's own name.
-
-Create `.ai-flow/tasks/<NN-name>/review/`. Do not touch `INDEX.md`. Write the plain row `task folder created` (Result = the path) to `review/log.md`. Then (in the same start group, see "Start questions") ask one control question what the change was meant to do: **Skip: review against docs only** / "Other" for a one-line description. A description is logged as the plain row `task description` (Result = verbatim) and is the task's assumption for the review.
+Chosen with **New task**. Follow [the shared task folder rule](../_shared/task-folder.md) in the start group: stage folder `review/`, slug from the paths or the changed files, no second slug option. Then (in the same start group, see "Start questions") ask one control question what the change was meant to do: **Skip: review against docs only** / "Other" for a one-line description. A description is logged as the plain row `task description` (Result = verbatim) and is the task's assumption for the review.
 
 ## Where the code is
 
-No question. Read the plain row `Decision: workspace` of the task's `implement/log.md` (the copy in the task folder the user gave). Its Result says where the work is:
-
-- **`worktree <path> (<branch>)`**: the code, git (`git -C <path>`) and the task folder (`<path>/.ai-flow/tasks/<NN-name>/`, with its `implement/log.md` and every report) are all in the worktree. Read and write there; the copy of the task folder in the main checkout is stale. A worktree row without a path (written by an older version): find the branch with `git worktree list --porcelain`; no single match: say so and stop.
-- **Any other Result** (`feature branch <branch>`, `current branch <branch>`, a plain branch name), **no row or no log** (including `New task`): the current checkout.
-- **A recorded worktree path that does not exist**: say so and stop. Never fall back to the main checkout, it holds the wrong code.
-
-If the recorded branch is not the one checked out where the skill reads, say so in one line before reviewing. Files that `implement/log.md` lists as pre-existing uncommitted work are left out of the scope unless a path names them.
-
-The default scope is `git status --short` plus `git diff` of the workspace: staged, modified and untracked files. Not reviewed: `.claude/worktrees/`, lockfiles, build output, generated files and vendored code.
+Follow [the shared workspace rule](../_shared/workspace.md): the `Decision: workspace` row of `implement/log.md` says where the code and the task folder are; the default scope is the uncommitted changes there. Not reviewed: `.claude/worktrees/`, lockfiles, build output, generated files and vendored code.
 
 ## Existing review
 
-If `review/review.md` exists, ask one control question (not numbered; it is part of the start group): **New round (Recommended)** / **Stop**.
-
-A new round is appended to the end of the same file as `## Round <n>`. Earlier rounds are never edited. `R<n>` numbering continues across rounds.
-
-Before new findings, verify the items that `planning` ticked (`[x]` with `→ <fix file>`) in earlier rounds, but only when every step of that fix file that cites the item is ticked: read the code they point to and decide `verified` or `not fixed`. Log each as `verified R<n>` or `not fixed R<n>`. A `not fixed` item comes back as a new finding with a new number, citing the old one in `Source`. An item whose fix steps are not all ticked is `pending`: log `pending R<n>` and list it in the `Verified:` line, nothing else. An item marked `rejected in <fix file>` is not verified. Items still `[ ]` are open and stay as they are.
+Follow [the shared audit rounds](../_shared/audit-rounds.md) for `review/review.md` and `R<n>`: the new round or stop question (part of the start group), `## Round <n>`, and the verification of items that `planning` ticked.
 
 ## Inputs and docs
 
@@ -108,9 +91,7 @@ Report only real findings: no style preferences that no doc or lint rule states,
 
 ## When unsure
 
-If the skill cannot tell whether something is a finding (the intent is unclear, plan and code disagree and either may be right, a docs rule is ambiguous), ask one `AskUserQuestion` per doubt, with concrete options (`It is a bug` / `Intended` / "Other"). Never guess. Log the plain row `clarified: <doubt>: <answer>`.
-
-An intended deviation from a docs rule is logged as `deviation: <rule> - <reason>` and is not a finding.
+Follow [the shared rule](../_shared/audit-rounds.md#when-unsure). A doubt here is also plan and code that disagree when either may be right, or an ambiguous docs rule. An intended deviation from a docs rule is not a finding.
 
 ## Report
 
@@ -144,23 +125,16 @@ Verdict: changes requested (<n> items)
 
 ### Fix list
 
-After all findings are known, ask one control question (not numbered) which go to the fix list: **Important + minor (Recommended)** / **Important only** / **All** / "Other" (own list, e.g. `R1 R4`). Selected findings get `[ ]`. The others are written without a box and end with `(not selected)`, so `planning` skips them. Log `Decision: fix list: <answer>`.
-
-The verdict is `approved` when there are no findings or none selected, otherwise `changes requested (<n> items)`, `n` = selected findings.
+After all findings are known, ask the fix-list question and set the verdict as in [the shared audit rounds](../_shared/audit-rounds.md#fix-list).
 
 ## Log
 
-`review/log.md` in the task folder, the standard table used by every stage:
+`review/log.md` in the task folder, the table and rules of [the shared log](../_shared/log.md). Stage is always `review`.
 
 ```markdown
-| Id | Date and time | Stage | Event or decision | Result |
-| --- | --- | --- | --- | --- |
-| E1 | 2026-12-05 10:15 | review | round 1 started | scope: uncommitted, workspace: feature/01-name |
+| 2026-12-05 10:15 | review | round 1 started | scope: uncommitted, workspace: feature/01-name |
 ```
 
-- `Id` is `E<n>`, one counter for the whole task: before writing a row, read every `*/log.md` of the task (including `design/log.md` when it exists), take the highest `E<n>` and add 1; the first row of a task is `E1`. An id is never reused or renumbered. `Q<n>`, `S<n>`, `R<n>`, `TST<n>` and `SEC<n>` stay in the event text. A log written before the `Id` column existed keeps its layout and is not numbered or migrated.
-- Date and time as `YYYY-MM-DD HH:MM`. Stage is always `review`.
-- Create the file with the header and separator when the first row is written. Write each row right after the event.
 - Only key events, as plain rows: `task folder created`, `task description`, `round <n> started`, `docs missing`, `Decision: checks`, `check skipped`, `checks`, `clarified`, `deviation`, `verified R<n>`, `not fixed R<n>`, `pending R<n>`, `findings: <n> important, <n> minor, <n> cosmetic`, `Decision: fix list`, `verdict`.
 
 ## Finish
@@ -186,4 +160,4 @@ Do not start `planning` or `implement`. In worktree mode say that the review fil
 
 ## Never
 
-Edit code, tests or docs. Commit, merge, push, switch or create branches or worktrees. Run anything that deploys. Install tools. Write any file other than `review/review.md`, `review/log.md` and the task folder. The only edit of a report by another skill is `planning` ticking a finding and appending its pointer.
+Edit code, tests or docs. Commit, merge, push, switch or create branches or worktrees. Run anything that deploys. Install tools. Write any file other than `review/review.md`, `review/log.md` and the task folder. Other skills edit the report only as [the shared audit rounds](../_shared/audit-rounds.md#reports-of-other-skills) say.

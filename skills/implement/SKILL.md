@@ -12,7 +12,7 @@ It asks only with `AskUserQuestion`, **one question per call**, never bundled (t
 
 It writes only: the code and tests the steps name, the ticks in the source file, `implement/log.md`, docs that the change makes stale, and the task folder (when created for a description). It never commits, merges, pushes or removes branches or worktrees, creates or switches to one only as the workspace answer says, and never runs anything that deploys. Commits belong to `commit-pr`.
 
-Invoked as `/ai-flow:implement <path to a file with checkboxes, task folder path or description>`. It takes no `--checks`: checks run only after the run, see "Checks are blocked until implement is done".
+Invoked as `/ai-flow:implement <path to a file with checkboxes, task folder path or description>`.
 
 ## Parameter and task folder
 
@@ -33,13 +33,7 @@ The language of the source file (or of the description) is the language of every
 
 ### New task folder
 
-Only for a description. If the repo has no `.ai-flow/`, say so and point to `/ai-flow:init`, then stop. Otherwise ask one control question (not numbered; it is part of the start group):
-
-- First option, marked `(Recommended)`: `.ai-flow/tasks/<next free NN>-<slug>/`. `<next free NN>` is the highest existing two-digit prefix in `.ai-flow/tasks/` plus one (`01` if empty). `<slug>` is a short lowercase hyphenated name from the description.
-- Other options: a different slug, if the description allows an obvious second name.
-- "Other" is always available for the user's own name.
-
-Create `.ai-flow/tasks/<NN-name>/implement/`. Do not touch `INDEX.md`. The first plain row of `implement/log.md` is `task folder created` (Result = the path), then `task description` (Result = the description, verbatim). The log is the only place the description is kept, so a resume can read it.
+Only for a description. If the repo has no `.ai-flow/`, say so and point to `/ai-flow:init`, then stop. Otherwise follow [the shared task folder rule](../_shared/task-folder.md) in the start group: stage folder `implement/`, slug from the description, a different slug as second option if the description allows an obvious second name. The first plain rows are `task folder created` and `task description`.
 
 ### Description is one step
 
@@ -164,45 +158,25 @@ A step that is a production action (hosted deploy, secrets, migration on a live 
 
 ### Log file
 
-`implement/log.md` in the task folder, the standard table used by every stage:
+`implement/log.md` in the task folder, the table and rules of [the shared log](../_shared/log.md). Stage is always `implement`.
 
 ```markdown
-| Id | Date and time | Stage | Event or decision | Result |
-| --- | --- | --- | --- | --- |
-| E1 | 2026-12-03 10:15 | implement | Decision: workspace: feature branch | feature/01-name |
-| E2 | 2026-12-03 10:20 | implement | S1 started: <step text> | |
-| E3 | 2026-12-03 10:24 | implement | S1 done: <step text> | files: a.py, tests/test_a.py; snapshot: 3f9c1ab |
+| 2026-12-03 10:15 | implement | Decision: workspace: feature branch | feature/01-name |
+| 2026-12-03 10:20 | implement | S1 started: <step text> | |
+| 2026-12-03 10:24 | implement | S1 done: <step text> | files: a.py, tests/test_a.py; snapshot: 3f9c1ab |
 ```
 
-- `Id` is `E<n>`, one counter for the whole task: before writing a row, read every `*/log.md` of the task (including `design/log.md` when it exists), take the highest `E<n>` and add 1; the first row of a task is `E1`. An id is never reused or renumbered. `Q<n>`, `S<n>`, `R<n>`, `TST<n>` and `SEC<n>` stay in the event text. A log written before the `Id` column existed keeps its layout and is not numbered or migrated.
-- Date and time as `YYYY-MM-DD HH:MM`. Stage is always `implement`.
-- Create the file with the header and separator when the first row is written. Write each row right after the event, so an interrupted run can resume.
 - The log is cumulative across sessions and rounds. A later plan (for example a fix plan) continues the numbering after the highest `S<n>` used.
 - **Numbered `S<n>` rows:** `started`, `done`, `blocked`, `stopped`, `skipped`.
 - **Plain rows, outside rollback:** the task folder and parameter choices, the answers of the start group (in the order asked), `task description`, `Decision: ...`, `docs missing`, `git-rules missing, defaults used`, `deviation`, `lock`, `lock released`, `resumed`, `headroom`, `finished`.
 - In worktree mode the log lives in the worktree copy of the task folder; only the rows written before the copy (up to `Decision: workspace`) are also in the main checkout copy.
 
-### Rollback
+### Rollback and resume
 
-The user goes back to a step by writing `cofnij do S<n>` or `zmień S<n>` (also `wróć do`, `back to` plus `S<n>`) in "Other" of any question, or at any time. If the wording is unclear, ask one control question what was meant. Both phrases mean one mode, with no dependency analysis.
+- **Rollback**: the user writes `cofnij do S<n>` or `zmień S<n>` (also `wróć do`, `back to` plus `S<n>`) in "Other" of any question, or at any time.
+- **Resume**: `implement/log.md` already exists.
 
-1. List the steps after `S<n>` with their files and ask one confirmation question: **Roll back (Recommended)** / **Cancel**.
-2. Restore the tracked files of those steps from the snapshot recorded in the row of step `S<n+1>`: `git restore --source=<sha> -- <files>`. Delete the files those steps created. Files outside those steps, pre-existing uncommitted work and the log are never touched.
-3. Untick their items in the source file (or in the log for a description).
-4. Mark each of their rows with `superseded by rollback to S<n>` in the Result column. Keep the rows; do not delete or rewrite them. Add the plain row `rolled back to S<n>`.
-5. Redo the work from there under the next free `S` numbers.
-
-No snapshot (not a git repo, or the object is gone): say so, list the files and leave the revert to the user. Do not guess.
-
-### Resume
-
-A log that already exists means resume; add the plain row `resumed`.
-
-- **Workspace** comes from `Decision: workspace` (see "Workspace", Resume). Stops are asked again (see "Start questions"). The Headroom baseline is taken again, then the lock is written again.
-- **Mid-step stop.** An `S<n> started` row with no `done` for it: read the files the log names (and `git status`), finish the step from what is already there. Never rewrite it from scratch.
-- **Verify.** For the last one or two ticked steps confirm that the named files exist and contain the change. A ticked step that is not in the tree is unticked and redone.
-- Rows marked `superseded` are ignored.
-- Tell the user in 2-3 lines where the run continues, for example "Resuming `plan.md`: steps S1-S4 done, continuing at S5".
+In either case read [references/rollback-resume.md](references/rollback-resume.md) and follow it. It is not read otherwise.
 
 ## Finish
 

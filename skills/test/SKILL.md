@@ -38,32 +38,15 @@ The language of `plan.md` (or of `analysis.md`, or of the task description) is t
 
 ### New task
 
-Chosen with **New task**. Ask one control question (not numbered; it is part of the start group):
-
-- First option, marked `(Recommended)`: `.ai-flow/tasks/<next free NN>-<slug>/`. `<next free NN>` is the highest existing two-digit prefix in `.ai-flow/tasks/` plus one (`01` if empty). `<slug>` is a short lowercase hyphenated name from the paths or the changed files.
-- "Other" for the user's own name.
-
-Create `.ai-flow/tasks/<NN-name>/tests/`. Do not touch `INDEX.md`. Write the plain row `task folder created` (Result = the path) to `tests/log.md`. Then (in the same start group, see "Start questions") ask one control question what the change was meant to do: **Skip: audit the tests only** / "Other" for a one-line description. A description is logged as the plain row `task description` (Result = verbatim) and is the task's assumption for the audit.
+Chosen with **New task**. Follow [the shared task folder rule](../_shared/task-folder.md) in the start group: stage folder `tests/`, slug from the paths or the changed files, no second slug option. Then (in the same start group, see "Start questions") ask one control question what the change was meant to do: **Skip: audit the tests only** / "Other" for a one-line description. A description is logged as the plain row `task description` (Result = verbatim) and is the task's assumption for the audit.
 
 ## Where the code is
 
-No question. Read the plain row `Decision: workspace` of the task's `implement/log.md` (the copy in the task folder the user gave). Its Result says where the work is:
-
-- **`worktree <path> (<branch>)`**: the code, git (`git -C <path>`) and the task folder (`<path>/.ai-flow/tasks/<NN-name>/`, with its `implement/log.md` and every report) are all in the worktree. Read and write there; the copy of the task folder in the main checkout is stale. A worktree row without a path (written by an older version): find the branch with `git worktree list --porcelain`; no single match: say so and stop.
-- **Any other Result** (`feature branch <branch>`, `current branch <branch>`, a plain branch name), **no row or no log** (including `New task`): the current checkout.
-- **A recorded worktree path that does not exist**: say so and stop. Never fall back to the main checkout, it holds the wrong code.
-
-If the recorded branch is not the one checked out where the skill reads, say so in one line before auditing. Files that `implement/log.md` lists as pre-existing uncommitted work are left out of the scope unless a path names them.
-
-The default scope is `git status --short` plus `git diff` of the workspace: staged, modified and untracked files.
+Follow [the shared workspace rule](../_shared/workspace.md): the `Decision: workspace` row of `implement/log.md` says where the code and the task folder are; the default scope is the uncommitted changes there.
 
 ## Existing report
 
-If `tests/tests.md` exists, ask one control question (not numbered; it is part of the start group): **New round (Recommended)** / **Stop**.
-
-A new round is appended to the end of the same file as `## Round <n>`. Earlier rounds are never edited. `TST<n>` numbering continues across rounds.
-
-Before new findings, verify the items that `planning` ticked (`[x]` with `→ <fix file>`) in earlier rounds, but only when every step of that fix file that cites the item is ticked: read the test that was written and decide `verified` (the test exists, follows the contract, and passes when tests were chosen to run) or `not fixed`. Log each as `verified TST<n>` or `not fixed TST<n>`. A `not fixed` item comes back as a new finding with a new number, citing the old one in `Source`. An item whose fix steps are not all ticked is `pending`: log `pending TST<n>` and list it in the `Verified:` line, nothing else. An item marked `rejected in <fix file>` is not verified. Items still `[ ]` are open and stay as they are.
+Follow [the shared audit rounds](../_shared/audit-rounds.md) for `tests/tests.md` and `TST<n>`: the new round or stop question (part of the start group), `## Round <n>`, and the verification of items that `planning` ticked.
 
 ## Ground rules
 
@@ -147,7 +130,7 @@ Report only real gaps and clear faults. One root cause is one finding. No demand
 
 ## When unsure
 
-If the skill cannot tell whether something is a finding (the intent is unclear, a rule is ambiguous), or a contract needs a value that neither the code nor the docs state (an exact message, number or label), ask one `AskUserQuestion` per doubt, with concrete options (`It is a gap` / `Intended` / "Other"). Never guess. Log the plain row `clarified: <doubt>: <answer>`. If the user skips an unknown value, the contract says `Expected: needs answer`.
+Follow [the shared rule](../_shared/audit-rounds.md#when-unsure). A doubt here is also a contract that needs a value neither the code nor the docs state (an exact message, number or label). If the user skips an unknown value, the contract says `Expected: needs answer`.
 
 An intended gap (for example "not worth testing") is logged as `deviation: <rule or gap> - <reason>` and appears under "Accepted gaps" in the report, not as a finding.
 
@@ -177,7 +160,7 @@ Close first: TST<n> <title>
   - Source: <plan step, docs rule, fixed bug, check, or `changed code`>
   - Gap: <what is not proven>
   - Evidence: `<the exact untested code, the weak assertion, or the uncovered line>`
-  - Test: <contract, see below>
+  - Test: <contract, see "The `Test:` contract">
   - Risk: <what breaks unnoticed if ignored>
 
 ### Medium
@@ -212,91 +195,26 @@ Verdict: changes requested (<n> items)
 - Items are numbered `TST<n>` across all rounds. An empty severity group is left out. What is already well tested is credited in one short line in the area table `Result` cell (`OK, <what is right>`).
 - Each item must be enough for `planning` to plan from without the chat: file, line, what is missing and the expected behavior in the contract. How to build the test is `planning`'s decision.
 - **Not verifiable**, **Accepted gaps** and **Not covered** are plain bullets, never `[ ]`, so `planning` never picks them. Empty sections are left out.
-- Verification results of earlier rounds go in a line `Verified: TST1, TST2. Not fixed: TST3 (now TST7). Pending: TST4 (fix-tests-1.md not done).` under the header line.
+- Verification results of earlier rounds go in a line `Verified: TST1, TST2. Not fixed: TST3 (now TST7). Pending: TST4 (fix-test-1.md not done).` under the header line.
 - No findings: write `No findings.` instead of `Close first` and the groups (keep `Test setup`, the tables and the other sections) and `Verdict: approved`.
 - No secret value anywhere in the file.
 
 ### The `Test:` contract
 
-The contract is what `planning` plans the test from. It says what must be proven, not how the test is built. Fields, as indented lines under `Test:`:
-
-- `File:` the target path and test name, in the repo's existing style.
-- `Setup:` fixtures, fakes, state.
-- `Steps:` the calls or the user actions.
-- `Expected:` exact values. A value the code decides (a label, status code, number, message) is quoted with `file:line`.
-- For `Kind: weak`, `Change:` replaces `Steps` and `Expected`: what to change in the existing test.
-- For `Type: e2e`, `Actor:` and `Start state:` come first, and every label and text is taken from the source.
-
-Examples (placeholder values only):
-
-````markdown
-- [ ] TST1 Order total ignores the discount cap — src/orders/total.py:42
-  - Area: 1 Business logic
-  - Kind: missing
-  - Type: unit
-  - Source: changed code
-  - Gap: the 50% discount cap has no test
-  - Evidence: `total = max(subtotal * (1 - rate), subtotal * 0.5)` (total.py:42)
-  - Test:
-    - File: tests/orders/test_total.py::test_discount_is_capped
-    - Setup: subtotal 100, rate 0.8
-    - Steps: call `order_total(subtotal, rate)`
-    - Expected: 50 (cap at total.py:42)
-  - Risk: a wrong cap changes every invoice and nobody notices
-````
-
-````markdown
-- [ ] TST2 Handler and database are never tested together — src/api/orders.py:18
-  - Area: 4 Data and persistence
-  - Kind: missing
-  - Type: integration (the handler's SQL is the risk; a unit test with a mock would not fail for it)
-  - Source: changed code
-  - Gap: `create_order` writes two tables in one transaction; no test shows a rollback
-  - Evidence: `with db.transaction(): insert_order(...); insert_items(...)` (orders.py:18)
-  - Test:
-    - File: tests/api/test_orders_db.py::test_create_order_rolls_back
-    - Setup: the existing test database fixture `db` (tests/conftest.py:9); `insert_items` made to raise
-    - Steps: POST `/orders` with one item
-    - Expected: status 500 (orders.py:31); the `orders` table has 0 rows
-  - Risk: a half-written order after a failure
-````
-
-````markdown
-- [ ] TST3 Checkout flow has no end-to-end test — app/checkout
-  - Area: 6 User flows
-  - Kind: missing
-  - Type: e2e
-  - Source: plan step 3
-  - Gap: nothing proves cart, address and payment work together
-  - Evidence: `CheckoutScreen` (app/checkout/screen.dart:12)
-  - Test:
-    - File: integration_test/checkout_test.dart
-    - Actor: a signed-in customer
-    - Start state: cart with one item, payment API faked
-    - Steps: tap "Checkout" (screen.dart:40), fill the address, tap "Pay"
-    - Expected: text "Order placed" (screen.dart:88)
-  - Risk: the main revenue path breaks unnoticed
-````
+Every finding carries a `Test:` contract: what must be proven, not how the test is built. Before writing the first contract of a round, read [references/contract.md](references/contract.md) (fields and examples). A round without findings does not read it.
 
 ### Fix list
 
-After all findings are known, ask one control question (not numbered) which go to the fix list: **High + Medium (Recommended)** / **High only** / **All** / "Other" (own list, e.g. `TST1 TST4`). Selected findings get `[ ]`. The others are written without a box and end with `(not selected)`, so `planning` skips them. Log `Decision: fix list: <answer>`.
-
-The verdict is `approved` when there are no findings or none selected, otherwise `changes requested (<n> items)`, `n` = selected findings.
+After all findings are known, ask the fix-list question and set the verdict as in [the shared audit rounds](../_shared/audit-rounds.md#fix-list).
 
 ## Log
 
-`tests/log.md` in the task folder, the standard table used by every stage:
+`tests/log.md` in the task folder, the table and rules of [the shared log](../_shared/log.md). Stage is always `test`.
 
 ```markdown
-| Id | Date and time | Stage | Event or decision | Result |
-| --- | --- | --- | --- | --- |
-| E1 | 2026-12-05 10:15 | test | round 1 started | scope: uncommitted, workspace: feature/01-name |
+| 2026-12-05 10:15 | test | round 1 started | scope: uncommitted, workspace: feature/01-name |
 ```
 
-- `Id` is `E<n>`, one counter for the whole task: before writing a row, read every `*/log.md` of the task (including `design/log.md` when it exists), take the highest `E<n>` and add 1; the first row of a task is `E1`. An id is never reused or renumbered. `Q<n>`, `S<n>`, `R<n>`, `TST<n>` and `SEC<n>` stay in the event text. A log written before the `Id` column existed keeps its layout and is not numbered or migrated.
-- Date and time as `YYYY-MM-DD HH:MM`. Stage is always `test`.
-- Create the file with the header and separator when the first row is written. Write each row right after the event.
 - Only key events, as plain rows: `task folder created`, `task description`, `round <n> started`, `docs missing`, `Decision: test framework`, `Decision: checks`, `check skipped`, `checks`, `clarified`, `deviation`, `verified TST<n>`, `not fixed TST<n>`, `pending TST<n>`, `findings: <n> high, <n> medium, <n> nice to have`, `Decision: fix list`, `verdict`.
 
 ## Finish
@@ -321,4 +239,4 @@ Approved:
 
 ## Never
 
-Edit code, tests, configs or docs. Write a test. Commit, merge, push, switch or create branches or worktrees. Install tools. Run device, browser or network tests. Contact hosted or live systems. Print or copy a secret. Write any file other than `tests/tests.md`, `tests/log.md` and the task folder. The only edit of a report by another skill is `planning` ticking a finding and appending its pointer.
+Edit code, tests, configs or docs. Write a test. Commit, merge, push, switch or create branches or worktrees. Install tools. Run device, browser or network tests. Contact hosted or live systems. Print or copy a secret. Write any file other than `tests/tests.md`, `tests/log.md` and the task folder. Other skills edit the report only as [the shared audit rounds](../_shared/audit-rounds.md#reports-of-other-skills) say.

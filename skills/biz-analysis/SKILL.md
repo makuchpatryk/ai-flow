@@ -21,17 +21,17 @@ Invoked as `/ai-flow:biz-analysis <description or task folder path>`.
 
 ### Language
 
-The language of the description (or of the answer to the no-parameter question) is the language of every question, of `log.md` and of `analysis.md`. Do not ask which language to use. Section headings, file names and `Q<n>` stay in English.
+[The shared language rule](../_shared/interview.md#language), with the description (or the answer to the no-parameter question) as the source and `analysis.md` as the file.
 
 ### Start questions
 
-The control questions that are not about the task come first, together in **one `AskUserQuestion` call** with up to 4 questions, before the app scan and before any interview question. This is the only place where the skill bundles questions. The group holds only the questions that apply, in this order:
+[The shared start group](../_shared/interview.md#start-group), before the app scan and before any interview question, in this order:
 
 1. **Existing log** (resume / restart / abort), only for a path parameter whose folder has `biz-analysis/log.md` (see "Existing log").
 2. **Depth** (Deep / Light), see "Depth". Left out when that log already has a `depth` row.
 3. **New task folder**, only for a description (see "New task folder").
 
-The no-parameter question about what the task is about is a task question: it is asked before the group. Each question in the group keeps its own options and its recommended-first rule. If only one question applies, the call has one question. The answers are written as plain rows right after the group is answered, in the same order (for a new task, once the folder exists, see "New task folder"). Abort in the group: write nothing and stop.
+The no-parameter question about what the task is about is a task question: it is asked before the group. For a new task the rows are written once the folder exists (see "New task folder").
 
 ### Depth
 
@@ -45,13 +45,7 @@ Log it as the plain row `depth: deep` or `depth: light` right after `task descri
 
 ### New task folder
 
-For a new task, ask one `AskUserQuestion` question in the start group (a control question, not numbered):
-
-- First option, marked `(Recommended)`: `.ai-flow/tasks/<next free NN>-<slug>/`. `<next free NN>` is the highest existing two-digit prefix in `.ai-flow/tasks/` plus one (`01` if the folder is empty or missing). `<slug>` is a short lowercase hyphenated name taken from the description.
-- Other options: a different slug, if the description allows an obvious second name.
-- "Other" is always available for the user's own name.
-
-Then create `.ai-flow/tasks/<NN-name>/biz-analysis/` (and `.ai-flow/tasks/` if missing). Do not touch `INDEX.md`. Write the first plain rows to `biz-analysis/log.md`: `task folder created` (Result = the path), `task description` (Result = the description, verbatim) and `depth: <deep|light>`. The log is the only place the description is kept, so a resume can read it.
+For a new task, follow [the shared task folder rule](../_shared/task-folder.md) in the start group: stage folder `biz-analysis/`, slug from the description, a different slug as second option if the description allows an obvious second name. The first plain rows are `task folder created`, `task description` and `depth: <deep|light>`.
 
 ## Existing log
 
@@ -102,9 +96,8 @@ Show the summary and ask one control question (not numbered): **Confirm (Recomme
 
 ### Interview rules
 
-- Ask only with `AskUserQuestion`, **one question per call**, never bundled. The one exception is the start group (see "Start questions").
-- 2-4 concrete options per question. The recommended option goes first and its label ends with `(Recommended)`.
-- Never guess. If an answer is missing or vague, ask a follow-up.
+[The shared question rules](../_shared/interview.md#questions), plus:
+
 - Never ask what the user already said, what the parameter already answers, or what the app scan already established.
 - Business only: no questions about stack, architecture, code or implementation.
 
@@ -132,20 +125,14 @@ The user may write a question or `explain` in "Other". Answer in chat, then ask 
 
 ### Log file
 
-`biz-analysis/log.md`, the standard table used by every stage:
+`biz-analysis/log.md`, the table and rules of [the shared log](../_shared/log.md). Stage is always `biz-analysis`.
 
 ```markdown
-| Id | Date and time | Stage | Event or decision | Result |
-| --- | --- | --- | --- | --- |
-| E1 | 2026-12-03 10:15 | biz-analysis | Q1: <question> | <answer> |
-| E2 | 2026-12-03 10:16 | biz-analysis | app scan done, summary confirmed | |
+| 2026-12-03 10:15 | biz-analysis | Q1: <question> | <answer> |
+| 2026-12-03 10:16 | biz-analysis | app scan done, summary confirmed | |
 ```
 
-- `Id` is `E<n>`, one counter for the whole task: before writing a row, read every `*/log.md` of the task (including `design/log.md` when it exists), take the highest `E<n>` and add 1; the first row of a task is `E1`. An id is never reused or renumbered. `Q<n>`, `S<n>`, `R<n>`, `TST<n>` and `SEC<n>` stay in the event text. A log written before the `Id` column existed keeps its layout and is not numbered or migrated.
-- Date and time as `YYYY-MM-DD HH:MM`. Stage is always `biz-analysis`.
 - A numbered row: Event = `Q<n>: <question>`, Result = the user's answer (the option label, or the user's own text). A clarification adds `Clarification: <what was asked>` to Result.
-- Create the file with the header and separator when the first row is written.
-- Write each row **right after the answer is given**, so an interrupted run can resume.
 
 ### Which questions get a number
 
@@ -155,59 +142,11 @@ The user may write a question or `explain` in "Other". Answer in chat, then ask 
 
 ## Rollback
 
-The user can go back at any question by writing in "Other", for example `cofnij do Q5` or `zmień Q5`. Both mean the same single mode: no separate "keep Q5" variant and no dependency analysis.
-
-When the user rolls back to `Q<n>`:
-
-1. Mark `Q<n>` and every later numbered row in the Result column with `superseded by rollback to Q<n>`. Keep the rows in the log; do not delete or rewrite them.
-2. Superseded rows no longer count as answers or assumptions. Use only the active rows from then on.
-3. Ask the question of `Q<n>` again under the **next free number** (if the highest used was `Q9`, the re-asked question is `Q10`). Interview then goes on with new numbers.
-4. If the drafts of the second model or `analysis.md` already exist, they are invalid. Discard the drafts; leave an existing `analysis.md` on disk until the final version replaces it. Redo the drafts after the interview closes again (see "Close gate and second model").
-
-Plain control rows (task folder, depth, app scan, model choice, `analysis saved`) are outside rollback and stay as they are.
-
-Recognise a rollback only when the wording is clearly one (`cofnij`, `zmień`, `wróć do`, `back to` plus a `Q` number). If the wording is unclear, ask one control question about what the user meant (roll back to which Q, or answer the current question with this text).
+Follow [the shared rollback](../_shared/rollback.md); the output file is `analysis.md`.
 
 ## Close gate and second model
 
-### Close gate
-
-When every mandatory area is closed, ask one control question (not numbered): **Write the analysis (Recommended)** / **Keep asking**. Rollback via "Other" still works. Nothing is drafted or written before the user confirms. On "Keep asking", go back to the interview.
-
-### Model choice
-
-After the gate, ask one control question (not numbered) for the model of the second opinion: **haiku (Recommended)**, **sonnet**, **opus**, **Skip**. Log it as a plain row `second model run` with the chosen model. **Skip** means no second draft and no comparison: log the plain row `second model run: skipped`, write the final text from the main draft only and go to "Output". The depth does not change this question or its recommended option.
-
-### Two drafts, in parallel
-
-Run both in the same step, without either seeing the other's output. After **Skip**, only the main agent writes its draft.
-
-**Second model.** Spawn a fresh agent with the Agent tool: `subagent_type: "general-purpose"` (never a fork) and `model` set to the chosen model. Give it, verbatim in the prompt:
-
-- the task description,
-- the confirmed app summary (omit the line if the scan was skipped),
-- the active Q&A, every `Q<n>` row that is not superseded, as question and answer,
-- the depth (`deep` or `light`): the draft is written at that depth,
-- the target format: the exact `analysis.md` skeleton from "Output",
-- the instructions: write a full analysis in that format from this material only; add a list of critical remarks (what makes no sense, a better alternative, edge cases the Q&A missed); business content only, no technical content; do not talk to the user and do not ask questions; use only the material given.
-
-It must not receive superseded rows, the skill's own draft or any other file.
-
-**Main agent.** Writes its own draft in the same format from the same material.
-
-Wait for both. A rollback after this point discards both drafts (see "Rollback").
-
-## Comparison
-
-Compare the skill's draft with the second model's draft and its critical remarks. Skipped after **Skip**.
-
-- **Identical points** (same decision, same edge case behavior, same wording of the problem) are merged without asking.
-- **Every difference** (a decision, an edge case or a risk present in one draft and missing or different in the other, and every critical remark that is not already covered by the Q&A) gets one numbered `Q<n>` question, continuing the numbering. Show both versions side by side in the question text. Options: **the skill's version**, **the second model's version**, and "Other" for the user's own wording. Recommended first, marked `(Recommended)`, only when one version is clearly closer to the user's earlier answers.
-- Ask the difference questions one per call, never bundled. Rollback and clarification work as in the interview.
-- Nothing the user did not choose or answer goes into the final text. A remark the user dismisses ("Other": ignore) is logged and left out.
-- If there are no differences, say so in one line and go to "Output".
-
-The version choices are logged like interview questions (`Q<n>: <difference>` → chosen version).
+When every mandatory area is closed, read [the shared second model](../_shared/second-model.md) and follow it with the `biz-analysis` column: the close gate (**Write the analysis**), the model of the second draft (**haiku** recommended, **Skip** possible), two drafts in parallel and the comparison of their differences with the user.
 
 ## Output
 

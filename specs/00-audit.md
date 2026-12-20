@@ -17,7 +17,7 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 3. W3 + W4 (skill descriptions, `disable-model-invocation`): spec 25, issue #64: done (PR #65).
 4. W9 (`/clear` advice in snippets): spec 26, issue #66: done (PR #67).
 5. K2 (worktree): spec 27, issue #68: done (PR #69).
-6. W5 + W6 (remove `E<n>` counter, shared parts in `skills/_shared/` and references).
+6. W5 + W6 (remove `E<n>` counter, shared parts in `skills/_shared/` and references), with C1, C2, C5: spec 28, issue #70: done (PR pending).
 7. W1, W2, W8, W12 (flow changes).
 8. The rest.
 
@@ -35,8 +35,8 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | W2 | "one question per call" multiplies cost | open |
 | W3 | skill descriptions always in context | done (spec 25, #65) |
 | W4 | trigger word collisions | done (spec 25, #65) |
-| W5 | `E<n>` counter costly and unused | open |
-| W6 | skills too long, same blocks copied | open |
+| W5 | `E<n>` counter costly and unused | done (spec 28, #70) |
+| W6 | skills too long, same blocks copied | done (spec 28, #70) |
 | W7 | Headroom built into `implement` core | open |
 | W8 | checks run in four places, two styles | open |
 | W9 | no advice to run each stage in a fresh session | done (spec 26, #67) |
@@ -51,7 +51,8 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | M6 | eval gaps and missing `shellcheck` in CI | open |
 | M7 | meta skills in `.claude/` not in git | open |
 | M8 | language defaults differ between skills | open |
-| C1-C6 | cosmetic | open |
+| C1, C2, C5 | cosmetic | done (spec 28, #70) |
+| C3, C4, C6 | cosmetic | open |
 
 ## Critical
 
@@ -206,3 +207,4 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | 2026-12-20 | audit | W9 merged: spec 26 | PR #67, `a325167` |
 | 2026-12-20 | audit | K2 taken to spec 27 and implemented | `specs/27-worktree-mode-fixes.md`, issue #68, PR pending |
 | 2026-12-20 | audit | K2 merged: spec 27 | PR #69, `65bbd11` |
+| 2026-12-20 | audit | W5, W6, C1, C2 and C5 taken to spec 28 and implemented | `specs/28-remove-event-id-and-shared-parts.md`, issue #70, PR pending |

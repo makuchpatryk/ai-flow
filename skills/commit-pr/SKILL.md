@@ -26,19 +26,18 @@ The commits also carry the other uncommitted files of the task folder (see "Comm
 
 ## Interview rules
 
-- Ask only with `AskUserQuestion`, **one question per call**, never bundled. The one exception is the start group (see "Start questions").
-- 2-4 concrete options. The recommended option goes first and its label ends with `(Recommended)`.
-- Never guess. Never ask what `git-rules.md`, the task folder or the repo already answer.
+[The shared question rules](../_shared/interview.md#questions); the sources are `git-rules.md`, the task folder and the repo. Also:
+
 - Chat text and `log.md` are in the language the user writes in. Commit messages, the issue and the PR text follow `git-rules.md`; if it names no language, use English.
 
 ## Start questions
 
-The control questions that are not about the task come together in **one `AskUserQuestion` call** with up to 4 questions, before the preconditions and before any commit, with only the ones that apply:
+[The shared start group](../_shared/interview.md#start-group), before the preconditions and before any commit:
 
 1. **Task folder**, when there is no argument (see "Task folder").
 2. **Where to commit**, when `.ai-flow/docs/git-rules.md` requires asking and the workspace is not a worktree (see "Workspace" and "Branch"). With no task folder argument the workspace is not known yet, so this question is asked in a second call, right after the task folder is chosen. To know whether it is needed, read `git-rules.md` first, if it exists, only for that rule. A missing `git-rules.md` is still a precondition failure.
 
-The issue questions (use a found issue or create one, which one of several) and the commit plan depend on earlier steps and stay single questions. Each question in the group keeps its own options and its recommended-first rule. The answers are logged right away as plain rows, in the same order, once `commit-pr/log.md` exists (after the preconditions). If only one question applies, the call has one question. This is the only place where the skill bundles questions.
+The issue questions (use a found issue or create one, which one of several) and the commit plan depend on earlier steps and stay single questions. The answers are logged once `commit-pr/log.md` exists (after the preconditions).
 
 ## Task folder
 
@@ -116,12 +115,7 @@ Follow `git-rules.md`:
 
 ## Log
 
-Create `commit-pr/` in the task folder when the stage starts (after the preconditions pass) and write `commit-pr/log.md` with the standard table. The rows are written before the commits, so the log is inside them:
-
-| Id | Date and time | Stage | Event or decision | Result |
-| --- | --- | --- | --- | --- |
-
-`Id` is `E<n>`, one counter for the whole task: before writing a row, read every `*/log.md` of the task (including `design/log.md` when it exists), take the highest `E<n>` and add 1; the first row of a task is `E1`. An id is never reused or renumbered. `Q<n>`, `S<n>`, `R<n>`, `TST<n>` and `SEC<n>` stay in the event text. A log written before the `Id` column existed keeps its layout and is not numbered or migrated.
+Create `commit-pr/` in the task folder when the stage starts (after the preconditions pass) and write `commit-pr/log.md` with the table and rules of [the shared log](../_shared/log.md). The rows are written before the commits, so the log is inside them.
 
 Stage = `commit-pr`. One row per event, written right after it happens while it can still go into the commits: the start group answers, `task description` (only when it was asked), issue found or created (with number and URL) or `issue skipped`, branch chosen, and then, once the commit plan is confirmed and before the first commit, the rows of the plan: `commit: <subject>` per commit, `push: <branch>`, `PR: <title>, Closes #<n>`. These rows say what is about to happen. No row is written for the commit hashes or the PR URL (a log cannot name the commit that contains it, and nothing is written after the PR): they are only in the closing summary. If the run stops early (a hook fails, the push is rejected), the rows written so far stay and a later run appends to them. An existing `log.md` is appended to, never overwritten.
 
