@@ -31,4 +31,8 @@ Legend: dashed border = optional stage. Plugin skills that exist for now: `init`
 
 At every stage Claude asks with `AskUserQuestion`, one question per call, until nothing is unclear.
 
+## Fresh session per stage
+
+Stages that end with a next-stage snippet (`biz-analysis`, `planning`, `implement`, `review`, `test`, `security`) advise `/clear` before it. All state is in the task folder, so a new stage does not need the history of the previous one, and each skill's instructions stay out of the next session. The advice is optional; the snippet works either way. A stopped `implement` run gets no such advice with its resume snippet.
+
 See also: [setup](setup.md), [files](files.md), [skills](skills.md).

@@ -353,7 +353,7 @@ Rules:
 
 ### Closing
 
-End with a 3-5 line summary (the task folder, how many steps, edge cases and risks, the depth, which differences from the second model were taken or that it was skipped) and a ready-to-paste snippet in a code block:
+End with a 3-5 line summary (the task folder, how many steps, edge cases and risks, the depth, which differences from the second model were taken or that it was skipped) and a ready-to-paste snippet in a code block. Before the snippet, say in one sentence, in the user's language, that the state is in the task folder files, so `/clear` first starts the next stage without this session's history. Do not put `/clear` inside the snippet.
 
 ```text
 /ai-flow:implement .ai-flow/tasks/<NN-name>/tech-analysis/plan.md

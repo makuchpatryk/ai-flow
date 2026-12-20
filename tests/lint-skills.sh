@@ -3,6 +3,7 @@
 #  1. skills/<name>/SKILL.md has frontmatter with name == folder and a description.
 #  2. <name> is listed in the README skills table and in docs/workflow/skills.md.
 #  3. Relative markdown links in README, docs, skills and libs point to existing files.
+#  4. The six stages with a next-stage snippet advise /clear before it.
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -114,6 +115,13 @@ while IFS= read -r file; do
       }' "$file"
   )
 done <<<"$files"
+
+# --- 4: /clear advice before the next-stage snippet ---
+for name in biz-analysis planning implement review test security; do
+  if ! grep -qF '/clear' "skills/$name/SKILL.md"; then
+    err "skills/$name/SKILL.md" 1 "no /clear advice before the next-stage snippet"
+  fi
+done
 
 if [ "$fail" -eq 0 ]; then
   echo "lint-skills: ok"

@@ -14,8 +14,8 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 ## Recommended order
 1. K3 + K4 (hook): spec 23, issue #60: done (PR #61).
 2. K1, K5, K6 (`commit-pr`): spec 24, issue #62: done (PR #63).
-3. W3 + W4 (skill descriptions, `disable-model-invocation`): spec 25, issue #64, implemented, PR #65 open.
-4. W9 (`/clear` advice in snippets).
+3. W3 + W4 (skill descriptions, `disable-model-invocation`): spec 25, issue #64: done (PR #65).
+4. W9 (`/clear` advice in snippets): spec 26, issue #66, implemented, PR #67 open.
 5. K2 (worktree): larger change, own spec.
 6. W5 + W6 (remove `E<n>` counter, shared parts in `skills/_shared/` and references).
 7. W1, W2, W8, W12 (flow changes).
@@ -33,13 +33,13 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | K6 | `commit-pr` contradicts itself on a failed hook | done (spec 24, #63) |
 | W1 | fix loop too expensive for small fixes | open |
 | W2 | "one question per call" multiplies cost | open |
-| W3 | skill descriptions always in context | spec 25 (#64), PR #65 open |
-| W4 | trigger word collisions | spec 25 (#64), PR #65 open |
+| W3 | skill descriptions always in context | done (spec 25, #65) |
+| W4 | trigger word collisions | done (spec 25, #65) |
 | W5 | `E<n>` counter costly and unused | open |
 | W6 | skills too long, same blocks copied | open |
 | W7 | Headroom built into `implement` core | open |
 | W8 | checks run in four places, two styles | open |
-| W9 | no advice to run each stage in a fresh session | open |
+| W9 | no advice to run each stage in a fresh session | spec 26 (#66), PR #67 open |
 | W10 | repo scan repeated on resume; second model re-explores | open |
 | W11 | `docs-init` forbids reading the repo | open |
 | W12 | audits look only at uncommitted changes | open |
@@ -109,14 +109,14 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 ### W3. Skill descriptions are always in context
 - The 13 descriptions are about 7.9k characters, roughly 2k tokens, loaded in every session and project. Longest: `explore` 868, `implement` 813 (it describes the Headroom report), `help` 686.
 - **Fix:** shorten each description to about 200 characters (what it does and when). Add `disable-model-invocation: true` to `init`, `implement`, `commit-pr` and `docs-init`: they have side effects, and auto-triggering on "open a PR" is risky. Their descriptions then stay out of context.
-- Status: **spec 25 (#64)**, implemented, PR #65 open.
+- Status: **done** (spec 25, issue #64, PR #65).
 
 ### W4. Trigger collisions
 - `docs-init` and `docs` both match the word "docs".
 - `test` matches "test" and "tests"; `checkers` matches "run tests". "Run tests" is ambiguous.
 - `review` collides with the built-in `/code-review`.
 - **Fix:** unique phrases in descriptions, no bare common words.
-- Status: **spec 25 (#64)**, implemented, PR #65 open.
+- Status: **done** (spec 25, issue #64, PR #65).
 
 ### W5. The `E<n>` counter is costly and nothing reads it
 - Before every log row each skill reads all `*/log.md` of the task (`docs/workflow/files.md`, "Log"; the same paragraph in seven skills).
@@ -145,7 +145,7 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 ### W9. No advice to start each stage in a fresh session
 - All state is in files, but a full cycle in one session carries the instructions of all skills plus the history, about 35k tokens of instructions alone.
 - **Fix:** add "`/clear`, then: ..." to the closing snippets. Cheap and a large cost saving.
-- Status: open.
+- Status: **spec 26 (#66)**, implemented, PR pending.
 
 ### W10. Repo scan repeats on resume; the second model explores again
 - `planning` (scan on resume) and `biz-analysis` (app scan on resume) read the repo again (`skills/planning/SKILL.md`, "Repo scan", Rules; `skills/biz-analysis/SKILL.md`, "App scan", Rules).
@@ -201,3 +201,5 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | 2026-12-20 | audit | W3 and W4 taken to spec 25 and implemented | `specs/25-skill-descriptions.md`, issue #64, PR pending |
 | 2026-12-20 | audit | K1, K5 and K6 merged: spec 24 | PR #63, `1e174e8` |
 | 2026-12-20 | audit | W3 and W4 implemented, PR open | spec 25, issue #64, PR #65 |
+| 2026-12-20 | audit | W3 and W4 merged: spec 25 | PR #65 |
+| 2026-12-20 | audit | W9 taken to spec 26 and implemented | `specs/26-clear-advice-in-snippets.md`, issue #66, PR #67 |

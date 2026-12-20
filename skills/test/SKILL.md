@@ -301,7 +301,7 @@ The verdict is `approved` when there are no findings or none selected, otherwise
 
 ## Finish
 
-End with a 3-5 line summary: scope, counts per severity, where integration and e2e tests fit, the first gap to close, selected items, check results, verdict. Then a ready-to-paste snippet in one code block, with the task folder as the argument.
+End with a 3-5 line summary: scope, counts per severity, where integration and e2e tests fit, the first gap to close, selected items, check results, verdict. Then a ready-to-paste snippet in one code block, with the task folder as the argument. Before the snippet, say in one sentence, in the user's language, that the state is in the task folder files, so `/clear` first starts the next stage without this session's history. Do not put `/clear` inside the snippet. One sentence covers both snippets below.
 
 Changes requested:
 
