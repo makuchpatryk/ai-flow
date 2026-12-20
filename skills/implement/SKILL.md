@@ -100,22 +100,21 @@ The skill never runs a test, lint, type check, build or any other check command,
 
 A plugin hook (`hooks/block-checks.sh`) enforces it. It blocks check commands and the `checkers` skill, in the main thread and in subagents, for as long as a lock file of this session exists. The lock means "implement is not done yet".
 
-**Lock file.** `.ai-flow/internal-state/locks/implement-${CLAUDE_SESSION_ID}.json` under `${CLAUDE_PROJECT_DIR}` (the directory the session started in, also in worktree mode, never the worktree). Content:
+**Lock file.** `.ai-flow/internal-state/locks/implement-${CLAUDE_SESSION_ID}.lock` under `${CLAUDE_PROJECT_DIR}` (the directory the session started in, also in worktree mode, never the worktree). Plain text, one `key: value` per line, then one `command:` line per check command (single-line commands). Write it with the Write tool. Content:
 
-```json
-{
-  "session_id": "${CLAUDE_SESSION_ID}",
-  "task": "<task folder path, or description>",
-  "workspace": "<branch checkout or worktree path>",
-  "started": "<ISO time>",
-  "commands": ["<check command>", "..."]
-}
+```text
+session_id: ${CLAUDE_SESSION_ID}
+task: <task folder path, or description>
+workspace: <branch checkout or worktree path>
+started: <ISO time>
+command: <check command>
+command: <another check command>
 ```
 
-- **Written** after the start questions and the Headroom baseline, before the first edit, and again on every resume. Create `.ai-flow/internal-state/` and `.ai-flow/internal-state/locks/` when missing. If `.ai-flow/internal-state/.gitignore` is missing, create it with the lines `*` and `!.gitignore`, so the folder never reaches a commit. Log the plain row `lock: locks/implement-<session_id>.json`.
+- **Written** after the start questions and the Headroom baseline, before the first edit, and again on every resume. **Refreshed** (rewritten with the same content, which updates its modification time) after every `S<n> done` row. The hook ignores a lock that was not updated for 2 hours, so an abandoned run unblocks checks by itself. Create `.ai-flow/internal-state/` and `.ai-flow/internal-state/locks/` when missing. If `.ai-flow/internal-state/.gitignore` is missing, create it with the lines `*` and `!.gitignore`, so the folder never reaches a commit. Log the plain row `lock: locks/implement-<session_id>.lock`.
 - **If the lock cannot be written** (a folder cannot be created, or the write fails, for example with `Read-only file system` on a Bash `mkdir`), try once with the Write tool, which creates the missing folders. If that fails too, do not edit anything: log `lock: failed: <reason>` and ask the user (`AskUserQuestion`) whether to stop or to go on with checks unblocked. Never go on silently.
-- **`commands`** = the check commands (tests, lint, types) found only by reading `.ai-flow/docs/code-quality.md`, then the repo (`Makefile`, `package.json`, `composer.json`, `go.mod`, `pyproject.toml`, CI config and similar). Never run one to find out, never invent one; none found = `[]`. The hook also blocks a built-in list of popular runners, so an empty list is not a gap.
-- **Released** (the file is deleted) as the very first thing in "Finish", also when the run stopped, and when the user stops the run mid-step. Log the plain row `lock released`. A crash leaves the file, but another session has another `session_id`, so it blocks nothing there.
+- **`command:` lines** = the check commands (tests, lint, types) found only by reading `.ai-flow/docs/code-quality.md`, then the repo (`Makefile`, `package.json`, `composer.json`, `go.mod`, `pyproject.toml`, CI config and similar). Never run one to find out, never invent one; none found = no `command:` line. The hook also blocks a built-in list of popular runners, so an empty list is not a gap.
+- **Released** (the file is deleted) as the very first thing in "Finish", also when the run stopped, and when the user stops the run mid-step. Log the plain row `lock released`. A crash leaves the file, but another session has another `session_id`, so it blocks nothing there, and in the same session it expires 2 hours after its last update.
 - **A request for checks during the run** (free text, "Other" of any question): do not run it, say in one line that checks run after the run with `/ai-flow:checkers`, and go on. If the hook blocks a command, do not look for another way to run the check.
 
 ## Headroom baseline
@@ -208,7 +207,7 @@ A log that already exists means resume; add the plain row `resumed`.
 
 After the last step, or when the run stopped:
 
-1. **Release the lock.** Delete `.ai-flow/internal-state/locks/implement-${CLAUDE_SESSION_ID}.json` (also when the run stopped) and log the plain row `lock released`. From now on checks are not blocked. This skill runs none.
+1. **Release the lock.** Delete `.ai-flow/internal-state/locks/implement-${CLAUDE_SESSION_ID}.lock` (also when the run stopped) and log the plain row `lock released`. From now on checks are not blocked. This skill runs none.
 2. **Summary**, 3-5 lines:
    - steps done and left, workspace and branch (and the worktree path),
    - files changed, without the pre-existing ones,

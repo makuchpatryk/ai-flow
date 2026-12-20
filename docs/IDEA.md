@@ -81,7 +81,7 @@ Etap realizuje skill `implement` (`/ai-flow:implement`).
 
 1. Parametr: plan z krokami `[ ]` (`tech-analysis/plan.md` albo plan poprawek `tech-analysis/fix-*.md`), folder zadania albo sam opis (wykonywany jako jeden krok, bez listy kroków; gdy opis jest za duży, pytanie: najpierw `planning` czy jeden krok). Raport review/test/security skill odrzuca i wskazuje `/ai-flow:planning <raport>`.
 2. Claude czyta cały folder `.ai-flow/docs/` (architecture, code-quality, deploy, git-rules) i traktuje go jako wiążący. Krok sprzeczny z regułą docs: stop i pytanie.
-3. Pytania na starcie w jednym wywołaniu: gdzie pracować (feature branch, worktree, bieżący branch; nazwy z `git-rules.md`), jak często się zatrzymywać (tylko gdy coś wypłynie albo po każdym kroku). Skill nigdy nie uruchamia testów, lintu ani typów, także na końcu. Po pytaniach startowych zapisuje lock `.ai-flow/internal-state/locks/implement-<session_id>.json` (z komendami checków przeczytanymi z `code-quality.md` i repo, bez ich uruchamiania), a hook pluginu `hooks/block-checks.sh` blokuje komendy checków i skill `checkers` (też w subagentach), dopóki lock istnieje. Lock znika na początku końca runu albo przy zatrzymaniu. Checki odpala się potem osobno przez `/ai-flow:checkers`.
+3. Pytania na starcie w jednym wywołaniu: gdzie pracować (feature branch, worktree, bieżący branch; nazwy z `git-rules.md`), jak często się zatrzymywać (tylko gdy coś wypłynie albo po każdym kroku). Skill nigdy nie uruchamia testów, lintu ani typów, także na końcu. Po pytaniach startowych zapisuje lock `.ai-flow/internal-state/locks/implement-<session_id>.lock` (z komendami checków przeczytanymi z `code-quality.md` i repo, bez ich uruchamiania), a hook pluginu `hooks/block-checks.sh` blokuje komendy checków i skill `checkers` (też w subagentach), dopóki lock istnieje. Lock znika na początku końca runu albo przy zatrzymaniu. Checki odpala się potem osobno przez `/ai-flow:checkers`.
 4. Krok po kroku: każdy krok to `S<n>` w `implement/log.md` z plikami i snapshotem (`git stash create`). Po kroku Claude odznacza go w pliku źródłowym, krótko podsumowuje i w trybie "po każdym kroku" pyta, czy iść dalej.
 5. Cofanie: `cofnij do S<n>` przywraca pliki późniejszych kroków ze snapshotu, odznacza je i oznacza ich wpisy jako `superseded by rollback to S<n>`. Skill nie commituje.
 6. Na końcu: podsumowanie, ostatnie pytanie (po podsumowaniu), czy pokazać raport Headroom, jeśli narzędzie jest dostępne: tabela za ten run: tokeny (szacunek) i koszt bez Headroom, z Headroom (z cache) i różnica, jedna końcowa linia z sumą zaoszczędzonych tokenów i dolarów (kompresja i cache razem), rozbicie na kompresję i cache oraz liczba requestów; plus snippety do `checkers`, `review`, `test`, `security` i `commit-pr`. Po planie poprawek: nowa runda skilli z linii `Source:`, potem `commit-pr`.
@@ -154,7 +154,7 @@ Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs-init` tworzy j
 │   └── git-rules.md
 ├── explore/              # skill explore: wiedza o repo (profil, architektura, przepływy, schemat bazy, metadata.json), można commitować
 ├── internal-state/
-│   ├── locks/            # implement-<session_id>.json, tylko gdy implement trwa
+│   ├── locks/            # implement-<session_id>.lock, tylko gdy implement trwa
 │   └── explore/          # skill explore: progress.yaml, history.md, session-checkpoint.yaml
 └── tasks/
     └── 01-nazwa-zadania/
@@ -204,7 +204,7 @@ ai-flow/
 2. Zainstaluj plugin przez `/plugin install`.
 3. Uruchom `/ai-flow:init`, który utworzy w projekcie szkielet `.ai-flow/` z `INDEX.md` i doda odnośnik w `CLAUDE.md`, a potem `/ai-flow:docs-init`, który przez wywiad utworzy `.ai-flow/docs/`, w tym `git-rules.md`.
 
-Hook `block-checks.sh` wymaga `jq` w PATH; bez `jq` ostrzega i niczego nie blokuje. MCP nie jest potrzebne na start. Przyda się do łączenia z zewnętrznymi systemami, np. Jirą. Dokumentacja: [pluginy Claude Code](https://code.claude.com/docs/en/plugins/overview).
+Hook `block-checks.sh` wymaga tylko basha. MCP nie jest potrzebne na start. Przyda się do łączenia z zewnętrznymi systemami, np. Jirą. Dokumentacja: [pluginy Claude Code](https://code.claude.com/docs/en/plugins/overview).
 
 ## Folder libs
 

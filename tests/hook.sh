@@ -2,15 +2,12 @@
 # Check 3: tests for hooks/block-checks.sh (the implement checks hook).
 # Hook path: AI_FLOW_HOOK (default hooks/block-checks.sh), so a mutated copy can be tested.
 # Exit codes of the hook: 0 allow, 2 block, 1 broken setup (never blocks work).
+# Needs only bash: inputs are built with printf, no jq.
 set -uo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 hook=${AI_FLOW_HOOK:-$root/hooks/block-checks.sh}
 
-if ! command -v jq >/dev/null 2>&1; then
-  echo "hook: jq is required to run these tests" >&2
-  exit 1
-fi
 if [ ! -f "$hook" ]; then
   echo "hook: $hook not found" >&2
   exit 1
@@ -21,28 +18,29 @@ failures=0
 total=0
 
 # --- input builders ---
-bash_in() { jq -nc --arg c "$1" --arg s "${2:-$sid}" '{session_id: $s, tool_name: "Bash", tool_input: {command: $c}}'; }
-skill_in() { jq -nc --arg k "$1" --arg s "${2:-$sid}" '{session_id: $s, tool_name: "Skill", tool_input: {skill: $k}}'; }
+# The first argument is already JSON-escaped text (so a case can pass `ls\nnpm test`).
+bash_in() { printf '{"session_id":"%s","tool_name":"Bash","tool_input":{"command":"%s"}}' "${2:-$sid}" "$1"; }
+skill_in() { printf '{"session_id":"%s","tool_name":"Skill","tool_input":{"skill":"%s"}}' "${2:-$sid}" "$1"; }
 
 # Optional per-case knobs (reset after each case):
 #   CASE_SETUP=<function>  called with the project dir after the lock is written
 #   CASE_PATH=<value>      PATH for the hook process
-#   CASE_LOCK_FILE=<name>  lock file name (default implement-$sid.json)
+#   CASE_LOCK_FILE=<name>  lock file name (default implement-$sid.lock)
 CASE_SETUP=""
 CASE_PATH=""
 CASE_LOCK_FILE=""
 
-# run_case name lock_json input expected_exit expected_stderr_regex
-#   lock_json "" = no lock file. expected_stderr_regex "" = stderr not checked.
+# run_case name lock_text input expected_exit expected_stderr_regex
+#   lock_text "" = no lock file. expected_stderr_regex "" = stderr not checked.
 run_case() {
-  local name=$1 lock_json=$2 input=$3 want=$4 re=$5
+  local name=$1 lock_text=$2 input=$3 want=$4 re=$5
   local dir err got
   total=$((total + 1))
   dir=$(mktemp -d)
   err="$dir/.stderr"
-  if [ -n "$lock_json" ]; then
+  if [ -n "$lock_text" ]; then
     mkdir -p "$dir/.ai-flow/internal-state/locks"
-    printf '%s' "$lock_json" >"$dir/.ai-flow/internal-state/locks/${CASE_LOCK_FILE:-implement-$sid.json}"
+    printf '%s' "$lock_text" >"$dir/.ai-flow/internal-state/locks/${CASE_LOCK_FILE:-implement-$sid.lock}"
   fi
   [ -z "$CASE_SETUP" ] || "$CASE_SETUP" "$dir"
 
@@ -66,10 +64,13 @@ run_case() {
   CASE_SETUP="" CASE_PATH="" CASE_LOCK_FILE=""
 }
 
-lock_cmds='{"commands": ["npm test"]}'
-lock_empty='{"commands": []}'
+# Text locks (what implement writes): key: value lines, one `command:` line per check command.
+lock_head=$'session_id: s1\ntask: demo\nworkspace: current branch\nstarted: 2026-12-20T10:00:00Z\n'
+lock_cmds="${lock_head}command: npm test"$'\n'
+lock_empty=$lock_head
+lock_quoted="${lock_head}"'command: grep -q "x" f'$'\n'
 
-# --- cases, one function per row of the table in the spec ---
+# --- cases ---
 case_no_lock() { run_case "no lock" "" "$(bash_in 'npm test')" 0 ""; }
 case_project_command() { run_case "project command" "$lock_cmds" "$(bash_in 'npm test')" 2 'Blocked'; }
 case_non_check_command() { run_case "non-check command" "$lock_cmds" "$(bash_in 'git status')" 0 ""; }
@@ -89,16 +90,30 @@ case_other_skill() { run_case "other skill" "$lock_cmds" "$(skill_in 'review')" 
 # Bad session id: a lock sits where "../" in the id would reach it. The hook must not read it.
 _traversal_setup() { mkdir -p "$1/.ai-flow/internal-state/locks/implement-s1"; }
 case_bad_session_id() {
-  CASE_SETUP=_traversal_setup CASE_LOCK_FILE=x.json
+  CASE_SETUP=_traversal_setup CASE_LOCK_FILE=x.lock
   run_case "bad session id" "$lock_cmds" "$(bash_in 'npm test' 's1/../x')" 0 ""
 }
 
-case_lock_not_json() { run_case "lock is not JSON" "this is not json" "$(bash_in 'npm test')" 1 'not valid JSON'; }
-case_jq_missing() {
-  CASE_PATH=/nonexistent
-  run_case "jq missing" "$lock_cmds" "$(bash_in 'npm test')" 1 'jq not found'
+case_lock_without_session_id() {
+  run_case "lock without session_id line" "this is not a lock" "$(bash_in 'npm test')" 1 'no session_id'
 }
 case_empty_input() { run_case "empty input" "$lock_cmds" "" 0 ""; }
+
+# --- cases added by spec 23 ---
+case_no_lock_empty_path() {
+  CASE_PATH=/nonexistent
+  run_case "no lock, no external command (PATH unusable)" "" "$(bash_in 'npm test')" 0 ""
+}
+case_escaped_newline() { run_case "escaped newline splits commands" "$lock_empty" "$(bash_in 'ls\nnpm test')" 2 'Blocked'; }
+case_escaped_quote() { run_case "escaped quote in a project command" "$lock_quoted" "$(bash_in 'grep -q \"x\" f')" 2 'Blocked'; }
+case_message_second_line() {
+  run_case "block message names lock and expiry" "$lock_cmds" "$(bash_in 'npm test')" 2 'Lock: .*implement-s1\.lock, expires 2 h'
+}
+_old_lock_setup() { touch -d '3 hours ago' "$1/.ai-flow/internal-state/locks/implement-$sid.lock"; }
+case_expired_lock() {
+  CASE_SETUP=_old_lock_setup
+  run_case "lock older than 2 h passes" "$lock_cmds" "$(bash_in 'npm test')" 0 ""
+}
 
 case_no_lock
 case_project_command
@@ -110,9 +125,13 @@ case_go_cargo
 case_checkers_skill
 case_other_skill
 case_bad_session_id
-case_lock_not_json
-case_jq_missing
+case_lock_without_session_id
 case_empty_input
+case_no_lock_empty_path
+case_escaped_newline
+case_escaped_quote
+case_message_second_line
+case_expired_lock
 
 if [ "$failures" -eq 0 ]; then
   echo "hook: $total cases ok"
