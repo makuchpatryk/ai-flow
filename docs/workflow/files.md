@@ -13,7 +13,7 @@ Which skill writes which file: [skills.md](skills.md).
 ├── explore/                 # written by `explore`: repository knowledge (repository-profile.md, architecture/, flows/, database/schema.md, metadata.json), may be committed
 ├── internal-state/          # machine state of the framework, git-ignored by its own .gitignore, not linked from INDEX.md
 │   ├── locks/
-│   │   └── implement-<session_id>.json  # exists only while an implement run is not done; the hook blocks checks while it exists
+│   │   └── implement-<session_id>.lock  # exists only while an implement run is not done; the hook blocks checks while it exists
 │   └── explore/             # written by `explore`: progress.yaml (learning progress), history.md, session-checkpoint.yaml; personal
 └── tasks/
     ├── 01-<task-name>/
