@@ -125,10 +125,10 @@ Etap realizuje skill `commit-pr` (`/ai-flow:commit-pr`).
 
 1. Czyta `.ai-flow/docs/git-rules.md`. Gdy pliku brak, zatrzymuje się i proponuje `/ai-flow:docs-init git-rules`.
 2. Sprawdza `gh`. Gdy brakuje go lub nie jest zalogowany, mówi o tym i zatrzymuje się przed commitem.
-3. Szuka issue zadania: numer z `commit-pr/info.md` (linia `issue: #<n> <url>`), weryfikacja przez `gh issue view`, a bez numeru `gh issue list --search` po tytule zadania.
-4. Gdy issue nie ma, sam tworzy je przez `gh issue create` na podstawie zadania (tytuł i treść z `tech-analysis/plan.md`) i zapisuje numer tylko w `commit-pr/info.md` (nigdzie indziej), przed commitami, więc plik trafia do commitów. Nie woła `planning`.
+3. Szuka issue zadania: numer z `commit-pr/info.md` (linia `issue: #<n> <url>`), weryfikacja przez `gh issue view`, a bez numeru `gh issue list --search` po tytule zadania. Tytuł to pierwszy nagłówek `tech-analysis/plan.md`; zadanie bez planu (z opisu) bierze go z wiersza `task description` w logach, a gdy go brak, skill pyta o jednolinijkowy opis.
+4. Gdy issue nie ma, pokazuje tytuł i treść (z `tech-analysis/plan.md` albo z opisu zadania) i pyta: utwórz (Recommended) / edytuj / pomiń. Po zgodzie tworzy je przez `gh issue create` i zapisuje numer tylko w `commit-pr/info.md` (nigdzie indziej), przed commitami, więc plik trafia do commitów. Przy pominięciu PR nie ma linii `Closes` (gdy `git-rules.md` wymaga issue, skill pyta o numer istniejącego). Nie woła `planning`.
 5. Commituje zgodnie z `git-rules.md`, robi push i otwiera PR z `Closes #<n>` w opisie. Nigdy nie merguje.
-6. Zapisuje w `commit-pr/log.md` przed commitami, więc log jedzie w commitach: znalezione lub utworzone issue, wybraną gałąź i plan (commity, push, PR). Wszystkie niezacommitowane pliki folderu zadania (logi i raporty innych etapów też) trafiają do commitów, domyślnie do ostatniego. Po PR nic już nie jest zapisywane; hashe i URL PR są tylko w podsumowaniu, które podaje też wynik `git status` (czysto albo lista pozostałych plików z powodem). Bez amend i force-push.
+6. Zapisuje w `commit-pr/log.md` przed commitami, więc log jedzie w commitach: znalezione, utworzone lub pominięte issue, wybraną gałąź i plan (commity, push, PR). Wszystkie niezacommitowane pliki folderu zadania (logi i raporty innych etapów też) trafiają do commitów, domyślnie do ostatniego. Po PR nic już nie jest zapisywane; hashe i URL PR są tylko w podsumowaniu, które podaje też wynik `git status` (czysto albo lista pozostałych plików z powodem). Bez amend i force-push. Gdy hook commita zawiedzie, skill kończy run: pokazuje błąd i odsyła do `/ai-flow:implement`, nie robi kolejnego commita ani pusha i nie edytuje kodu.
 
 ### Log zdarzeń
 
