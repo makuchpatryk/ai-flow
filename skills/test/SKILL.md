@@ -17,7 +17,7 @@ Invoked as `/ai-flow:test [task folder] [paths...] [repo]`.
 
 ### Parameter
 
-- **Default** (no paths, no `repo`): the uncommitted changes in the workspace (see "Where the code is"), plus the code that decides whether they are covered (what a changed function calls, who calls it) and the existing tests of the changed modules.
+- **Default** (no paths, no `repo`): the changes in the workspace since the base of the task, or the uncommitted ones when there is no base (see "Where the code is"), plus the code that decides whether they are covered (what a changed function calls, who calls it) and the existing tests of the changed modules.
 - **Task folder** `.ai-flow/tasks/NN-name/` = the audit belongs to that task.
 - **Paths** (files or folders) = exactly those places, read in full, together with the tests that target them.
 - **The word `repo`** = the whole repository. It is the literal word; a path with that name is written `./repo`.
@@ -42,7 +42,7 @@ Chosen with **New task**. Follow [the shared task folder rule](../_shared/task-f
 
 ## Where the code is
 
-Follow [the shared workspace rule](../_shared/workspace.md): the `Decision: workspace` row of `implement/log.md` says where the code and the task folder are; the default scope is the uncommitted changes there.
+Follow [the shared workspace rule](../_shared/workspace.md): the `Decision: workspace` row of `implement/log.md` says where the code and the task folder are; the default scope is what changed since the `base: <sha>` row of that log, or the uncommitted changes there when there is no base.
 
 ## Existing report
 
@@ -84,7 +84,7 @@ After the inputs, before the first finding, ask one `AskUserQuestion` with `mult
 - **Run tests**: the unit and fast test command, from `.ai-flow/docs/code-quality.md`, then `Makefile`, `package.json`, `composer.json`, `go.mod`, `pyproject.toml`, CI config and similar. Never invented.
 - **Coverage**: only when the coverage tool is already installed and wired in the project (`go test -cover`, `jest --coverage`, `pytest --cov` and similar). Never installed.
 
-Run each chosen check once, in the foreground, from the workspace. Log `Decision: checks: <list or none>`, `check skipped: <name>, <reason>` (no command, tool missing), and `checks: <name> pass/fail`.
+Follow [the shared checks rule](../_shared/checks.md): each chosen check runs once in a background subagent from the workspace, and the answers are collected before the first finding. Log `Decision: checks: <list or none>`, `check skipped: <name>, <reason>` (no command, tool missing), and `checks: <name> pass/fail/error`.
 
 A failing existing test in scope is a finding (High, `Kind: weak`) with the tool's exact error and `file:line`. Coverage output is evidence for a finding (an uncovered line or branch). A percentage alone is never a finding, and no percentage is a target.
 
@@ -212,7 +212,7 @@ After all findings are known, ask the fix-list question and set the verdict as i
 `tests/log.md` in the task folder, the table and rules of [the shared log](../_shared/log.md). Stage is always `test`.
 
 ```markdown
-| 2026-12-05 10:15 | test | round 1 started | scope: uncommitted, workspace: feature/01-name |
+| 2026-12-05 10:15 | test | round 1 started | scope: since base, workspace: feature/01-name |
 ```
 
 - Only key events, as plain rows: `task folder created`, `task description`, `round <n> started`, `docs missing`, `Decision: test framework`, `Decision: checks`, `check skipped`, `checks`, `clarified`, `deviation`, `verified TST<n>`, `not fixed TST<n>`, `pending TST<n>`, `findings: <n> high, <n> medium, <n> nice to have`, `Decision: fix list`, `verdict`.

@@ -10,4 +10,8 @@ No question. Read the plain row `Decision: workspace` of the task's `implement/l
 
 If the recorded branch is not the one checked out where the skill reads, say so in one line before the audit starts. Files that `implement/log.md` lists as pre-existing uncommitted work are left out of the scope unless a path names them.
 
-The default scope is `git status --short` plus `git diff` of the workspace: staged, modified and untracked files.
+The default scope depends on the base:
+
+- **Since base.** The log has a plain row `base: <sha>` and the SHA is an ancestor of `HEAD` in the workspace (`git merge-base --is-ancestor <sha> HEAD`): everything that changed since the base, which is `git diff <sha>` of the workspace (committed since the base, staged and unstaged) plus the untracked files from `git status --short`. The round row says `scope: since base`.
+- **Uncommitted.** No `base:` row, no task folder, or no log: `git status --short` plus `git diff` of the workspace: staged, modified and untracked files. The round row says `scope: uncommitted`.
+- **Base not an ancestor** (rebase, amend, reset): say so in one line, then use the uncommitted scope. Never ask.

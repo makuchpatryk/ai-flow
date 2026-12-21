@@ -17,7 +17,7 @@ Invoked as `/ai-flow:review [task folder] [paths...] [repo]`.
 
 ### Parameter
 
-- **Default** (no paths, no `repo`): the uncommitted changes in the workspace (see "Where the code is").
+- **Default** (no paths, no `repo`): the changes in the workspace since the base of the task, or the uncommitted ones when there is no base (see "Where the code is").
 - **Task folder** `.ai-flow/tasks/NN-name/` = review that task.
 - **Paths** (files or folders, with or without a task folder) = the scope is exactly those paths, read in full, not only their diff.
 - **The word `repo`** = the whole repository. It is the literal word; a path with that name is written `./repo`.
@@ -40,7 +40,7 @@ Chosen with **New task**. Follow [the shared task folder rule](../_shared/task-f
 
 ## Where the code is
 
-Follow [the shared workspace rule](../_shared/workspace.md): the `Decision: workspace` row of `implement/log.md` says where the code and the task folder are; the default scope is the uncommitted changes there. Not reviewed: `.claude/worktrees/`, lockfiles, build output, generated files and vendored code.
+Follow [the shared workspace rule](../_shared/workspace.md): the `Decision: workspace` row of `implement/log.md` says where the code and the task folder are; the default scope is what changed since the `base: <sha>` row of that log, or the uncommitted changes there when there is no base. Not reviewed: `.claude/worktrees/`, lockfiles, build output, generated files and vendored code.
 
 ## Existing review
 
@@ -62,13 +62,7 @@ If `architecture.md`, `code-quality.md` or `deploy.md` is missing, name the miss
 
 After the inputs, before the first finding, ask one `AskUserQuestion` with `multiSelect`: `Tests`, `Lint`, `Types`. Choosing none is valid. Log `Decision: checks: <list or none>`.
 
-**Check commands**, per chosen check, in this order:
-
-1. `.ai-flow/docs/code-quality.md`.
-2. The repo: `Makefile`, `package.json`, `composer.json`, `go.mod`, `pyproject.toml`, CI config and similar.
-3. Neither names one: ask one question for the command ("Other"), or skip that check and log `check skipped: <name>, no command`.
-
-Run each chosen check once, in the foreground, from the workspace. Never invent a command, never install a tool; a missing tool is reported and the check is skipped with a log row. A failing check is a finding (**important**), with the tool's exact error and `file:line`. Log the results as a plain row `checks: <name> pass/fail`.
+Follow [the shared checks rule](../_shared/checks.md): the commands are resolved first, then each chosen check runs in a background subagent while the review goes on, and the answers are collected before the first finding. Never invent a command, never install a tool; a missing tool is reported and the check is skipped with the log row `check skipped: <name>, no command`. A failing check is a finding (**important**), with the tool's exact error and `file:line`. Log the results as a plain row `checks: <name> pass/fail/error`.
 
 ## What is checked
 
@@ -132,7 +126,7 @@ After all findings are known, ask the fix-list question and set the verdict as i
 `review/log.md` in the task folder, the table and rules of [the shared log](../_shared/log.md). Stage is always `review`.
 
 ```markdown
-| 2026-12-05 10:15 | review | round 1 started | scope: uncommitted, workspace: feature/01-name |
+| 2026-12-05 10:15 | review | round 1 started | scope: since base, workspace: feature/01-name |
 ```
 
 - Only key events, as plain rows: `task folder created`, `task description`, `round <n> started`, `docs missing`, `Decision: checks`, `check skipped`, `checks`, `clarified`, `deviation`, `verified R<n>`, `not fixed R<n>`, `pending R<n>`, `findings: <n> important, <n> minor, <n> cosmetic`, `Decision: fix list`, `verdict`.
