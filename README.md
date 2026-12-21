@@ -1,6 +1,6 @@
 # AI Flow
 
-A workflow framework for AI coding agents. It gives a project a repeatable cycle: business analysis, optional mocks, technical analysis, implementation, review and optional test and security audits. The agent asks questions one at a time, and every result is written to the repo next to a log.
+A workflow framework for AI coding agents. It gives a project a repeatable cycle: business analysis, optional mocks, technical analysis, implementation, review and optional test and security audits. The agent asks questions one at a time (in Light, `biz-analysis` and `planning` may bundle up to 4 independent questions of one area), and every result is written to the repo next to a log.
 
 Today it ships as a Claude Code plugin. The workflow and the files it creates do not depend on the agent.
 
@@ -111,7 +111,7 @@ Suggested setup: run `init`, then `docs code-quality` and `docs git-rules` befor
 
 ## Rules of work
 
-- The agent asks one question per call, until nothing is unclear.
+- The agent asks one question per call, until nothing is unclear. In Light, `biz-analysis` and `planning` may bundle up to 4 independent questions of one area in one call; Deep stays one per call.
 - Every stage writes its result and a `log.md` into the task folder.
 - Commits and PRs go through the `commit-pr` skill, which follows the project's `.ai-flow/docs/git-rules.md`.
 
