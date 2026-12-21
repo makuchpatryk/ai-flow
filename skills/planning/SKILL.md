@@ -1,11 +1,11 @@
 ---
 name: planning
-description: Technical analysis by interview: scans the repo, follows `.ai-flow/docs/`, asks questions one at a time and writes `plan.md`; also turns open review, test and security findings into `fix-*.md`. Use for "plan the task", "technical analysis" or `/ai-flow:planning`.
+description: Technical analysis by interview: scans the repo, follows `.ai-flow/docs/`, asks questions (one at a time in Deep, bundled by area in Light) and writes `plan.md`; also turns open review, test and security findings into `fix-*.md`. Use for "plan the task", "technical analysis" or `/ai-flow:planning`.
 ---
 
 # planning - technical analysis by interview
 
-Stage 3 of the work cycle. The skill works on the technical side only: how the repo works today, what has to be added or changed, edge cases and problems, risks, tests. It never reopens the business decisions of `analysis.md`; when one is technically impossible or too costly, the user chooses between going back to `biz-analysis` and continuing with the analysis as is (the conflict is then planned as a risk). It follows the project's `.ai-flow/docs/` (architecture, code quality, deploy). It asks one question at a time (the control questions at the start come as one group), asks first whether the plan should be Deep or Light, logs every question and answer with a number so the user can roll back, optionally has a second model write an independent plan (the user can skip it), compares the two with the user and saves one compact `plan.md` that `implement` and `commit-pr` read later.
+Stage 3 of the work cycle. The skill works on the technical side only: how the repo works today, what has to be added or changed, edge cases and problems, risks, tests. It never reopens the business decisions of `analysis.md`; when one is technically impossible or too costly, the user chooses between going back to `biz-analysis` and continuing with the analysis as is (the conflict is then planned as a risk). It follows the project's `.ai-flow/docs/` (architecture, code quality, deploy). It asks one question at a time in Deep and up to 4 independent questions of one area per call in Light (the control questions at the start come as one group), asks first whether the plan should be Deep or Light, logs every question and answer with a number so the user can roll back, optionally has a second model write an independent plan (the user can skip it), compares the two with the user and saves one compact `plan.md` that `implement` and `commit-pr` read later.
 
 What it writes: see "Writes".
 
@@ -124,6 +124,7 @@ Show the summary and ask one control question (not numbered): **Confirm (Recomme
 
 [The shared question rules](../_shared/interview.md#questions), plus:
 
+- Deep: one question per call. Light: up to 4 independent questions of the area being closed per call, each with its own `Q<n>` ([the Light bundle](../_shared/interview.md#light-bundle)).
 - Never ask what `analysis.md`, the docs, the repo scan or the user's earlier answers already settle.
 - Technical content only: do not reopen the business decisions of `analysis.md`.
 

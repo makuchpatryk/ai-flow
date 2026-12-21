@@ -18,7 +18,7 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 4. W9 (`/clear` advice in snippets): spec 26, issue #66: done (PR #67).
 5. K2 (worktree): spec 27, issue #68: done (PR #69).
 6. W5 + W6 (remove `E<n>` counter, shared parts in `skills/_shared/` and references), with C1, C2, C5: spec 28, issue #70: done (PR #71).
-7. W1 (spec 29, issue #72: implemented, PR #73 open), then W2, W8, W12 (flow changes).
+7. W1 (spec 29, issue #72: implemented, PR #73 open), then W2 (spec 30, issue #74: implemented), W8, W12 (flow changes).
 8. The rest.
 
 ## Status overview
@@ -32,7 +32,7 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | K5 | `commit-pr` creates a public issue without asking | done (spec 24, #63) |
 | K6 | `commit-pr` contradicts itself on a failed hook | done (spec 24, #63) |
 | W1 | fix loop too expensive for small fixes | spec 29 (#72), implemented, PR #73 open |
-| W2 | "one question per call" multiplies cost | open |
+| W2 | "one question per call" multiplies cost | spec 30 (#74), implemented |
 | W3 | skill descriptions always in context | done (spec 25, #65) |
 | W4 | trigger word collisions | done (spec 25, #65) |
 | W5 | `E<n>` counter costly and unused | done (spec 28, #71) |
@@ -105,7 +105,7 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 ### W2. "One question per call" multiplies the cost
 - Each question is a full turn with the whole context: the skill text (about 7k tokens for `planning`), docs, scan and Q&A. Deep mode is 20-40 turns, even with the prompt cache.
 - **Fix:** in Light mode allow a bundle of up to 4 independent questions from one area (`AskUserQuestion` supports it). Deep stays one at a time.
-- Status: open.
+- Status: **spec 30 (#74)**, implemented. Light bundle in `biz-analysis` and `planning`; Deep, second-model questions, audits and `commit-pr` unchanged.
 
 ### W3. Skill descriptions are always in context
 - The 13 descriptions are about 7.9k characters, roughly 2k tokens, loaded in every session and project. Longest: `explore` 868, `implement` 813 (it describes the Headroom report), `help` 686.
@@ -211,3 +211,4 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | 2026-12-20 | audit | W5, W6, C1, C2 and C5 merged: spec 28 | PR #71, `aaf4474` |
 | 2026-12-20 | audit | W1 taken to spec 29 and implemented | `specs/29-fast-fix-step.md`, issue #72, PR pending |
 | 2026-12-20 | audit | W1 implemented, PR open | spec 29, issue #72, PR #73 |
+| 2026-12-21 | audit | W2 taken to spec 30 and implemented | `specs/30-light-question-bundles.md`, issue #74, PR pending |
