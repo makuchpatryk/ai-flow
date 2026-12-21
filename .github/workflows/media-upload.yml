@@ -1,0 +1,50 @@
+# Media upload, one shot: push a branch named `media-upload` that holds the files
+# in media-upload/. The workflow uploads them to the release `media` (same names,
+# --clobber, so the README links stay valid) and then deletes the branch.
+# The files never reach main, so the history of main stays free of media.
+# Only the two files the README links to are accepted.
+name: Upload media
+
+on:
+  push:
+    branches:
+      - media-upload
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Check the files
+        run: |
+          shopt -s nullglob
+          files=(media-upload/*)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "media-upload/ has no files" >&2
+            exit 1
+          fi
+          for f in "${files[@]}"; do
+            if [ ! -f "$f" ]; then
+              echo "not a file: $f" >&2
+              exit 1
+            fi
+            case "$(basename "$f")" in
+              ai-flow-demo.gif | ai-flow-demo.mp4) ;;
+              *)
+                echo "not allowed: $f (only ai-flow-demo.gif and ai-flow-demo.mp4)" >&2
+                exit 1
+                ;;
+            esac
+          done
+
+      - name: Upload to the media release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload media media-upload/* --clobber --repo "$GITHUB_REPOSITORY"
+
+      - name: Delete the branch
+        run: git push origin --delete "$GITHUB_REF_NAME"
