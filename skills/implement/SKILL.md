@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # implement - steps to code, with a rollback log
 
-Stage 4 of the work cycle. The skill turns a list of `[ ]` steps into code, one step at a time. The list comes from a plan written by `planning`: `tech-analysis/plan.md` or a fix plan `tech-analysis/fix-*.md`. A plain description is done as one step. The skill never plans: findings of `review`, `test` and `security` reach it only through a fix plan. The skill follows the project's `.ai-flow/docs/`, asks where to work and how often to stop, never runs a check (a lock file and a plugin hook block them until the run is done; `/ai-flow:checkers` runs them afterwards), ticks each step in its source, writes a numbered row per step to `implement/log.md` so the user can roll back to any step, and ends with a summary, an optional Headroom report (asked last, at the end) with tokens and cost without and with Headroom, cache included, and the total saved and snippets for the next stages.
+Stage 4 of the work cycle. The skill turns a list of `[ ]` steps into code, one step at a time. The list comes from a plan written by `planning`: `tech-analysis/plan.md` or a fix plan `tech-analysis/fix-*.md`. A plain description is done as one step. The skill never plans: findings of `review`, `test` and `security` reach it only through a fix plan. The skill follows the project's `.ai-flow/docs/`, asks where to work and how often to stop, never runs a check (a lock file and a plugin hook block them until the run is done; `/ai-flow:checkers` runs them afterwards), ticks each step in its source, writes a numbered row per step to `implement/log.md` so the user can roll back to any step, and ends with a summary, a Headroom report when that tool exists (asked last, see "Headroom") and snippets for the next stages.
 
 It asks only with `AskUserQuestion`, **one question per call**, never bundled (the one exception is the start group, see "Start questions"), with 2-4 concrete options and the recommended one first, marked `(Recommended)`. It never guesses and never asks what the source file, the docs or the repo already answer.
 
@@ -108,23 +108,15 @@ command: <check command>
 command: <another check command>
 ```
 
-- **Written** after the start questions and the Headroom baseline, before the first edit, and again on every resume. **Refreshed** (rewritten with the same content, which updates its modification time) after every `S<n> done` row. The hook ignores a lock that was not updated for 2 hours, so an abandoned run unblocks checks by itself. Create `.ai-flow/internal-state/` and `.ai-flow/internal-state/locks/` when missing. If `.ai-flow/internal-state/.gitignore` is missing, create it with the lines `*` and `!.gitignore`, so the folder never reaches a commit. Log the plain row `lock: locks/implement-<session_id>.lock`.
+- **Written** after the start questions and the Headroom baseline (when taken), before the first edit, and again on every resume. **Refreshed** (rewritten with the same content, which updates its modification time) after every `S<n> done` row. The hook ignores a lock that was not updated for 2 hours, so an abandoned run unblocks checks by itself. Create `.ai-flow/internal-state/` and `.ai-flow/internal-state/locks/` when missing. If `.ai-flow/internal-state/.gitignore` is missing, create it with the lines `*` and `!.gitignore`, so the folder never reaches a commit. Log the plain row `lock: locks/implement-<session_id>.lock`.
 - **If the lock cannot be written** (a folder cannot be created, or the write fails, for example with `Read-only file system` on a Bash `mkdir`), try once with the Write tool, which creates the missing folders. If that fails too, do not edit anything: log `lock: failed: <reason>` and ask the user (`AskUserQuestion`) whether to stop or to go on with checks unblocked. Never go on silently.
 - **`command:` lines** = the check commands (tests, lint, types) found only by reading `.ai-flow/docs/code-quality.md`, then the repo (`Makefile`, `package.json`, `composer.json`, `go.mod`, `pyproject.toml`, CI config and similar). Never run one to find out, never invent one; none found = no `command:` line. The hook also blocks a built-in list of popular runners, so an empty list is not a gap.
 - **Released** (the file is deleted) as the very first thing in "Finish", also when the run stopped, and when the user stops the run mid-step. Log the plain row `lock released`. A crash leaves the file, but another session has another `session_id`, so it blocks nothing there, and in the same session it expires 2 hours after its last update.
 - **A request for checks during the run** (free text, "Other" of any question): do not run it, say in one line that checks run after the run with `/ai-flow:checkers`, and go on. If the hook blocks a command, do not look for another way to run the check.
 
-## Headroom baseline
+## Headroom
 
-Right after the start questions, before the first edit:
-
-1. Load the tool with `ToolSearch`, query `select:mcp__headroom__headroom_stats`, and call `mcp__headroom__headroom_stats`.
-2. Keep every number the tool prints in your notes: API requests, compressed and uncompressed requests, tokens removed, average compression, cost without Headroom, cost with Headroom, compression savings, cache savings and cache-read tokens. A field the tool does not print is `n/a`.
-3. If the tool is missing or errors, note `headroom: unavailable (<reason>)` and go on. Never block the work on it.
-
-A fresh baseline is taken on every run, resume included: the report covers this run only.
-
-Then write the lock file (see "Checks are blocked until implement is done") and start the step loop.
+Only when `mcp__headroom__headroom_stats` is on your list of tools (loaded or deferred); otherwise skip this section and the Headroom part of "Finish" and say nothing about Headroom. Right after the start questions, before the first edit, read [references/headroom.md](references/headroom.md) and take the baseline there, then write the lock file (see "Checks are blocked until implement is done") and start the step loop.
 
 ## Step loop
 
@@ -192,27 +184,7 @@ After the last step, or when the run stopped:
    - checks: `not run in implement, use /ai-flow:checkers`,
    - user actions (production actions skipped, new secrets and the like),
    - which `Done when` items of the source are met and which are not.
-3. **Headroom.** Only when the baseline was taken (see "Headroom baseline"); without it ask nothing and print `Headroom: unavailable (<reason>)`. Otherwise ask one `AskUserQuestion`: **Show Headroom savings (Recommended)** / **Skip**, and log the plain row `Decision: headroom: <answer>`. On **Skip** call nothing and print no report. On **Show** call `mcp__headroom__headroom_stats` again and print the difference to the baseline, this run only, in this layout:
-
-   ```text
-   Headroom (this run)
-                          Without Headroom   With Headroom   Saved
-     Tokens (estimated)   ~<n>               ~<n>            ~<n>
-     Cost (estimated)     $<n>               $<n>            $<n>
-
-     Saved in total: ~<n> tokens, $<n>
-       compression  <n> tokens removed (avg <p>%), $<c>
-       cache        <n> cache-read tokens, $<k>
-     Requests: <n> (<n> compressed, <n> not compressed)
-   ```
-
-   Every number is the difference between the end call and the baseline: this run only.
-
-   - **Tokens (estimated).** `Without` = `removed / (avg / 100)`, the tokens that would have been sent; `Saved` = tokens removed by compression + cache-read tokens; `With` = `Without − Saved`. Rounded, with the formula named in one line under the block. When `Tokens removed`, `Avg compression` or the cache-read tokens are missing, the whole `Tokens` row is `n/a`.
-   - **Cost (estimated).** `With` = the tool's `With Headroom`; `Saved` = compression savings + cache savings; `Without` = `With + Saved`. Do not print the tool's own `Without Headroom`: it leaves the cache effect out, so it is not what the run would have cost. A missing field makes the whole `Cost` row `n/a`.
-   - **Saved in total** is one line with both kinds of saving together, in tokens and in dollars (`n/a` where the row is `n/a`). The two lines under it split it into compression and cache.
-   - A field that is `n/a` in the baseline or in the end call is printed as `n/a`. A negative difference is printed as it is. These sums and the token formula are the only numbers the skill derives.
-   - If the second call fails: `Headroom: unavailable (<reason>)`. This is a report only: never call `headroom_compress` or `headroom_retrieve` for it. Add the plain row `headroom` to the log with the same numbers on one line.
+3. **Headroom.** Only when `mcp__headroom__headroom_stats` is on your list of tools: read [references/headroom.md](references/headroom.md) and follow its "Report". Otherwise skip this step silently.
 4. **Log.** Add the plain row `finished` with steps done and left.
 5. **Next steps**, as ready-to-paste snippets in one code block, with the task folder as the argument. Before the snippet, say in one sentence, in the user's language, that the state is in the task folder files, so `/clear` first starts the next stage without this session's history. Do not put `/clear` inside the snippet. The resume snippet below gets no such sentence.
 

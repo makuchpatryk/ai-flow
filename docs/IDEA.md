@@ -40,7 +40,7 @@ Każdy etap prowadzi do następnego. Pętla zwrotna idzie przez planowanie: revi
 
 Na samym początku, w jednym wywołaniu z pytaniami kontrolnymi (folder zadania, wznowienie), Claude pyta o głębokość: **Deep** (pełny wywiad, jak dotąd) albo **Light** (każdy obszar po 1-2 pytaniach, krótsza analiza z tymi samymi sekcjami). Wybór trafia do logu jako `depth: deep` lub `depth: light` i nie zmienia pytania o drugi model.
 
-1. Skan aplikacji: Claude czyta projekt i streszcza biznesowo, jak aplikacja działa dziś. Użytkownik potwierdza lub poprawia.
+1. Skan aplikacji: Claude czyta projekt i streszcza biznesowo, jak aplikacja działa dziś. Użytkownik potwierdza lub poprawia. Potwierdzony skan trafia z SHA `HEAD` i listą przeczytanych plików do `.ai-flow/internal-state/scans/`; przy wznowieniu bez zmian jest używany bez skanu i bez pytania, a przy zmianach Claude czyta tylko zmienione pliki i prosi o ponowne potwierdzenie.
 2. Claude zadaje pytania biznesowe, jedno za drugim (w Light do 4 niezależnych pytań jednego obszaru naraz). Każde pytanie ma numer `Q<n>` w `biz-analysis/log.md`. Cofnięcie do `Q<n>` oznacza to pytanie i późniejsze jako wycofane, a pytanie wraca pod nowym numerem.
 3. Subagent na wybranym modelu (domyślnie haiku) pisze niezależną analizę z tych samych odpowiedzi. Użytkownik wybiera wersję w każdym spornym punkcie. Pytanie o model ma zawsze opcję `Skip`: bez drugiej analizy i bez porównania (`second model run: skipped`).
 4. Zapisuje analizę w `biz-analysis/analysis.md` (Problem, Decisions, Edge cases), a zdarzenia w `biz-analysis/log.md` obok.
@@ -59,7 +59,7 @@ Na samym początku, w jednym wywołaniu z pozostałymi pytaniami kontrolnymi (pl
 
 1. Parametr: ścieżka do `analysis.md`, folder zadania albo sam opis (zadanie bez analizy biznesowej). Tryb poprawek: ścieżka (lub kilka) do raportu `review/review.md`, `tests/tests.md`, `security/security.md` albo folder zadania z otwartymi uwagami (`[ ]`); wtedy pierwsze pytanie to plan poprawek czy ponowny plan, a potem które raporty włączyć.
 2. Claude czyta analizę biznesową, `design/` i dokumenty z `.ai-flow/docs/` (architecture, code-quality, deploy). Brak dokumentów: ostrzeżenie i jedno pytanie, czy iść dalej.
-3. Skan repo: Claude czyta kod i streszcza technicznie, jak repo działa dziś i czego dotyka zadanie. Użytkownik potwierdza lub poprawia.
+3. Skan repo: Claude czyta kod i streszcza technicznie, jak repo działa dziś i czego dotyka zadanie. Użytkownik potwierdza lub poprawia. Potwierdzony skan trafia z SHA `HEAD` i listą przeczytanych plików do `.ai-flow/internal-state/scans/`; przy wznowieniu bez zmian jest używany bez skanu i bez pytania, a przy zmianach Claude czyta tylko zmienione pliki i prosi o ponowne potwierdzenie. Drugi model dostaje podsumowanie i listę plików, a przeszukuje tylko to, czego lista nie pokrywa.
 4. Claude zadaje pytania techniczne, jedno za drugim (w Light do 4 niezależnych pytań jednego obszaru naraz), każde z numerem `Q<n>` w `tech-analysis/log.md` i z cofaniem jak w analizie biznesowej. Obszary: podejście i dopasowanie do repo i docs, zmiany (moduły, dane, kontrakty, deploy), edge cases i problemy, ryzyka i trade-offy, testy.
 5. Decyzja z analizy biznesowej technicznie niewykonalna lub zbyt kosztowna: pytanie, czy wrócić do `biz-analysis`, czy kontynuować z analizą bez zmian. Kontynuacja loguje `conflict accepted: <punkt>`, nie zmienia `analysis.md` i zapisuje konflikt w planie jako `[risk]` oraz, gdy trzeba, `User action:` w `Done when`.
 6. Subagent na wybranym modelu (domyślnie sonnet) sam czyta repo i docs i pisze niezależny plan z tych samych odpowiedzi. Użytkownik wybiera wersję w każdym spornym punkcie. Pytanie o model ma zawsze opcję `Skip`: bez drugiego planu i bez porównania.
@@ -142,7 +142,7 @@ Wiersz jest zapisywany zaraz po zdarzeniu. `Q<n>`, `S<n>`, `R<n>`, `TST<n>` i `S
 
 ## Dokumentacja projektu
 
-Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs-init` tworzy ją przez wywiad. Nazwy plików poniżej są propozycją.
+Cała dokumentacja projektu leży w `.ai-flow/docs/`. Skill `docs-init` tworzy ją przez wywiad. W trybach `architecture`, `code-quality` i `deploy` czyta też repo (manifesty, konfigi, układ katalogów, a dla `deploy` tylko pliki CI i Docker; nigdy `.env*` ani sekrety) i podsuwa znalezione wartości jako pierwszą opcję `(Recommended)`; nic nie trafia do dokumentu bez odpowiedzi użytkownika. Nazwy plików poniżej są propozycją.
 
 ```text
 .ai-flow/
