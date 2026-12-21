@@ -22,13 +22,28 @@ Each folder under `evals/` is one case:
 
 Interview questions (`AskUserQuestion`) are not available in eval runs. The answers are written into the prompt, so the skill does not need to ask.
 
+## Cases
+
+| Case | What it checks |
+| --- | --- |
+| `checkers-subagents` | `checkers` runs the chosen checks in subagents and prints the result block |
+| `commit-pr-guard` | `commit-pr` stops and asks instead of acting when something needs a decision |
+| `explore` | `explore` discovery writes the Repository Map and knowledge, and finds where the README and the code disagree |
+| `explore-guard` | `explore` stops with a clear message when the project is not set up |
+| `implement` | `implement` does the plan steps, ticks them and writes the log |
+| `implement-hook` | the hook blocks check commands while an `implement` run is not done |
+| `init` | `init` creates `.ai-flow/`, and a second run changes nothing |
+| `review` | `review` of given paths writes `review.md` with findings |
+| `review-base` | `review` of a task folder with a `base:` row reads everything since the base |
+| `review-no-base` | `review` of a task folder with no `base:` row falls back to uncommitted changes |
+
 ## Pass rule
 
 Each case scores the fraction of its graders that pass, averaged over 3 runs. A case passes at 0.8 or more; any case below makes the command exit 1. The wrapper also caps the run at `--max-cost-usd 10` (list-price estimate, not plan usage); a breach exits 2 and keeps partial results.
 
 ## Cost
 
-One full run (5 cases, 3 runs each, with and without the plugin) cost about $2.8 at list price, measured on two runs ($2.78 and $2.77). That is a list-price estimate, not plan usage. Plan usage depends on your subscription. Each case runs 3 times with the plugin and 3 times without it (the baseline), plus a few judge calls for `llm` graders.
+One full run of the first 5 cases (3 runs each, with and without the plugin) cost about $2.8 at list price, measured on two runs ($2.78 and $2.77). The suite has 10 cases now and the cost was not measured again. That is a list-price estimate, not plan usage. Plan usage depends on your subscription. Each case runs 3 times with the plugin and 3 times without it (the baseline), plus a few judge calls for `llm` graders.
 
 ## Results
 

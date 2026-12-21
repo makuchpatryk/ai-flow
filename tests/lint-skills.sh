@@ -10,6 +10,7 @@
 #  8. No SKILL.md over 22000 bytes.
 #  9. checkers, review, test and security link _shared/checks.md; the audits run no check in the foreground.
 # 10. planning and biz-analysis link _shared/scan-cache.md; implement/SKILL.md holds no Headroom call or layout.
+# 11. review and the shared audit rounds use High / Medium / Nice to have, not Important / Minor / Cosmetic.
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -184,6 +185,14 @@ while IFS= read -r hit; do
   [ -n "$hit" ] || continue
   err "skills/implement/SKILL.md" "${hit%%:*}" "Headroom call or layout belongs in references/headroom.md"
 done < <(grep -nE 'ToolSearch|headroom_compress|headroom_retrieve|Without Headroom|select:mcp__headroom' skills/implement/SKILL.md || true)
+
+# --- 11: one severity scale (High / Medium / Nice to have) in the audits ---
+for file in skills/review/SKILL.md skills/_shared/audit-rounds.md; do
+  while IFS= read -r hit; do
+    [ -n "$hit" ] || continue
+    err "$file" "${hit%%:*}" "old severity label (use High / Medium / Nice to have)"
+  done < <(grep -nE '^### (Important|Minor|Cosmetic)|\*\*(Important|Minor|Cosmetic)' "$file" || true)
+done
 
 if [ "$fail" -eq 0 ]; then
   echo "lint-skills: ok"

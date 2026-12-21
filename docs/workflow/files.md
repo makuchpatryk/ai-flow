@@ -31,7 +31,7 @@ Which skill writes which file: [skills.md](skills.md).
     │   ├── implement/
     │   │   └── log.md       # numbered steps S<n> with files and snapshot (rollback), events; checkboxes live in the plan, tech-analysis/plan.md or fix-*.md
     │   ├── review/
-    │   │   ├── review.md    # rounds with R<n> findings (important, minor, cosmetic), fix list as [ ] items for planning, verdict
+    │   │   ├── review.md    # rounds with R<n> findings (high, medium, nice to have), fix list as [ ] items for planning, verdict
     │   │   └── log.md
     │   ├── tests/           # optional
     │   │   ├── tests.md     # rounds with TST<n> gaps (High, Medium, Nice to have) and test contracts, fix list as [ ] items for planning, verdict
