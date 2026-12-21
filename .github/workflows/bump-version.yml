@@ -1,18 +1,23 @@
 # Release step 1: bump the plugin version by pull request. Never pushes to main.
-# Run it by hand (Actions > Bump plugin version > Run workflow) with version X.Y.Z.
-# Then merge the PR and tag the merge commit vX.Y.Z (see check-version.yml).
+# Run it by hand: Actions > Bump plugin version > Run workflow, input version X.Y.Z
+# (a leading v is accepted). Then merge the PR and tag the merge commit vX.Y.Z
+# (see check-version.yml).
 #
 # Needs the repo setting: Settings > Actions > General > Workflow permissions >
-# "Allow GitHub Actions to create and approve pull requests".
+# "Allow GitHub Actions to create and approve pull requests". Without it the branch
+# is still pushed, the PR step fails, and the run summary links the PR to open by hand.
 # A PR opened with GITHUB_TOKEN does not start the `Tests` workflow. If checks are
 # required, close and reopen the PR, or push an empty commit to the branch.
+#
+# Re-run: branch chore/bump-X.Y.Z is rebuilt from main (force-with-lease on the
+# old head). If its PR is still open, the run stops and links it.
 name: Bump plugin version
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: "New plugin version, X.Y.Z (e.g. 2.2.2)"
+        description: "New plugin version, X.Y.Z (e.g. 2.2.2; a leading v is accepted)"
         required: true
         type: string
 
@@ -25,13 +30,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Validate version
+        id: ver
         env:
-          VERSION: ${{ inputs.version }}
+          INPUT: ${{ inputs.version }}
         run: |
-          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Version '$VERSION' does not match X.Y.Z" >&2
+          version=${INPUT#v}
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Version '$INPUT' does not match X.Y.Z" >&2
             exit 1
           fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -39,7 +47,7 @@ jobs:
 
       - name: Refuse when plugin.json is already at this version
         env:
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ steps.ver.outputs.version }}
         run: |
           current=$(jq -r '.version' .claude-plugin/plugin.json)
           if [ "$current" = "$VERSION" ]; then
@@ -47,25 +55,53 @@ jobs:
             exit 1
           fi
 
-      - name: Bump plugin.json on a new branch
+      - name: Stop when the bump PR is already open
         env:
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ steps.ver.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          url=$(gh pr list --head "chore/bump-$VERSION" --state open --json url -q '.[0].url')
+          if [ -n "$url" ]; then
+            echo "Bump PR already open: $url" >> "$GITHUB_STEP_SUMMARY"
+            echo "Bump PR already open: $url" >&2
+            exit 1
+          fi
+
+      - name: Bump plugin.json on the bump branch
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          branch="chore/bump-$VERSION"
+          old=$(git ls-remote --heads origin "$branch" | awk '{print $1}')
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "chore/bump-$VERSION"
+          git checkout -B "$branch"
           jq -c --arg v "$VERSION" '.version = $v' .claude-plugin/plugin.json > plugin.tmp
           mv plugin.tmp .claude-plugin/plugin.json
           git commit -am "chore: bump plugin version to $VERSION"
-          git push origin "chore/bump-$VERSION"
+          if [ -n "$old" ]; then
+            # Left over from an earlier run with no open PR: replace it, only if nobody pushed since.
+            git push --force-with-lease="refs/heads/$branch:$old" origin "$branch"
+          else
+            git push origin "$branch"
+          fi
 
       - name: Open the pull request
         env:
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ steps.ver.outputs.version }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh pr create \
+          branch="chore/bump-$VERSION"
+          if ! url=$(gh pr create \
             --base main \
-            --head "chore/bump-$VERSION" \
+            --head "$branch" \
             --title "chore: bump plugin version to $VERSION" \
-            --body "Bump \`.claude-plugin/plugin.json\` to $VERSION. After merge, tag the merge commit \`v$VERSION\`; the tag check compares it with \`plugin.json\`."
+            --body "Bump \`.claude-plugin/plugin.json\` to $VERSION. After merge, tag the merge commit \`v$VERSION\`; the tag check compares it with \`plugin.json\`."); then
+            {
+              echo "### Bump PR not opened"
+              echo "Branch \`$branch\` is pushed. Open the PR by hand: https://github.com/$GITHUB_REPOSITORY/compare/$branch?expand=1"
+              echo "If the error says that GitHub Actions may not create pull requests, enable Settings > Actions > General > Workflow permissions > Allow GitHub Actions to create and approve pull requests."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "Bump PR: $url" >> "$GITHUB_STEP_SUMMARY"
