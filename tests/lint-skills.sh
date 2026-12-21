@@ -9,6 +9,7 @@
 #  7. Every skills/_shared/*.md is linked from at least one SKILL.md.
 #  8. No SKILL.md over 22000 bytes.
 #  9. checkers, review, test and security link _shared/checks.md; the audits run no check in the foreground.
+# 11. review and the shared audit rounds use High / Medium / Nice to have, not Important / Minor / Cosmetic.
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -171,6 +172,14 @@ for name in review test security; do
     [ -n "$hit" ] || continue
     err "skills/$name/SKILL.md" "${hit%%:*}" "check run in the foreground (use _shared/checks.md)"
   done < <(grep -nF 'in the foreground' "skills/$name/SKILL.md" || true)
+done
+
+# --- 11: one severity scale (High / Medium / Nice to have) in the audits ---
+for file in skills/review/SKILL.md skills/_shared/audit-rounds.md; do
+  while IFS= read -r hit; do
+    [ -n "$hit" ] || continue
+    err "$file" "${hit%%:*}" "old severity label (use High / Medium / Nice to have)"
+  done < <(grep -nE '^### (Important|Minor|Cosmetic)|\*\*(Important|Minor|Cosmetic)' "$file" || true)
 done
 
 if [ "$fail" -eq 0 ]; then

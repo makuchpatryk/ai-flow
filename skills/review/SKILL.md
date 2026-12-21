@@ -5,7 +5,7 @@ description: Reviews code changes against the task and `.ai-flow/docs/` and writ
 
 # review - code review against the task and the docs
 
-Stage 5 of the work cycle. The skill reviews code changes against what the task was supposed to do (`tech-analysis/plan.md`, `biz-analysis/analysis.md`) and against the project's `.ai-flow/docs/` (architecture, code quality, deploy and the rest). It writes a precise report to `review/review.md`, with findings split into important, minor and cosmetic, and a fix list of `[ ]` items. The report says **what** must be true after the fix (`Expected:`); `planning` decides **how** and writes the fix plan, `implement` executes it.
+Stage 5 of the work cycle. The skill reviews code changes against what the task was supposed to do (`tech-analysis/plan.md`, `biz-analysis/analysis.md`) and against the project's `.ai-flow/docs/` (architecture, code quality, deploy and the rest). It writes a precise report to `review/review.md`, with findings split into high, medium and nice to have, and a fix list of `[ ]` items. The report says **what** must be true after the fix (`Expected:`); `planning` decides **how** and writes the fix plan, `implement` executes it.
 
 It asks only with `AskUserQuestion`, **one question per call**, never bundled (the one exception is the start group, see "Start questions"), with 2-4 concrete options and the recommended one first, marked `(Recommended)`. It never guesses and never asks what the task files, the docs or the code already answer. One pass, no second-model reviewer.
 
@@ -62,7 +62,7 @@ If `architecture.md`, `code-quality.md` or `deploy.md` is missing, name the miss
 
 After the inputs, before the first finding, ask one `AskUserQuestion` with `multiSelect`: `Tests`, `Lint`, `Types`. Choosing none is valid. Log `Decision: checks: <list or none>`.
 
-Follow [the shared checks rule](../_shared/checks.md): the commands are resolved first, then each chosen check runs in a background subagent while the review goes on, and the answers are collected before the first finding. Never invent a command, never install a tool; a missing tool is reported and the check is skipped with the log row `check skipped: <name>, no command`. A failing check is a finding (**important**), with the tool's exact error and `file:line`. Log the results as a plain row `checks: <name> pass/fail/error`.
+Follow [the shared checks rule](../_shared/checks.md): the commands are resolved first, then each chosen check runs in a background subagent while the review goes on, and the answers are collected before the first finding. Never invent a command, never install a tool; a missing tool is reported and the check is skipped with the log row `check skipped: <name>, no command`. A failing check is a finding (**High**), with the tool's exact error and `file:line`. Log the results as a plain row `checks: <name> pass/fail/error`.
 
 ## What is checked
 
@@ -77,9 +77,11 @@ Every finding cites its source.
 
 ### Severity
 
-- **Important**: a bug or crash, data loss, a broken docs rule, a plan step not done or done differently, a `Done when` item not met, a failing check, a security hole.
-- **Minor**: maintainability, a missing test, an unhandled edge case, a stale doc, a small deviation from existing patterns.
-- **Cosmetic**: naming, formatting, comments, ordering.
+- **High**: a bug or crash, data loss, a broken docs rule, a plan step not done or done differently, a `Done when` item not met, a failing check, a security hole.
+- **Medium**: maintainability, a missing test, an unhandled edge case, a stale doc, a small deviation from existing patterns.
+- **Nice to have**: naming, formatting, comments, ordering.
+
+A `review.md` written with old labels is read with old labels: `Important` as High, `Minor` as Medium, `Cosmetic` as Nice to have. Nothing is rewritten; new rounds use the new names.
 
 Report only real findings: no style preferences that no doc or lint rule states, no theoretical cases that are unlikely in practice.
 
@@ -96,7 +98,7 @@ Follow [the shared rule](../_shared/audit-rounds.md#when-unsure). A doubt here i
 
 Reviewed <YYYY-MM-DD HH:MM> — scope: <task / paths / repo> — workspace: <branch or worktree> — checks: <list or none>
 
-### Important
+### High
 - [ ] R1 <title> — <file:line>
   - Source: <plan step, Done when item, docs file and section, or check>
   - Issue: <what is wrong>
@@ -104,10 +106,10 @@ Reviewed <YYYY-MM-DD HH:MM> — scope: <task / paths / repo> — workspace: <bra
   - Expected: <the target state: what must be true after the fix, with no snippet and no chosen solution>
   - Why: <risk if ignored>
 
-### Minor
+### Medium
 - [ ] R2 ...
 
-### Cosmetic
+### Nice to have
 - R3 ... (not selected)
 
 Verdict: changes requested (<n> items)
@@ -129,7 +131,7 @@ After all findings are known, ask the fix-list question and set the verdict as i
 | 2026-12-05 10:15 | review | round 1 started | scope: since base, workspace: feature/01-name |
 ```
 
-- Only key events, as plain rows: `task folder created`, `task description`, `round <n> started`, `docs missing`, `Decision: checks`, `check skipped`, `checks`, `clarified`, `deviation`, `verified R<n>`, `not fixed R<n>`, `pending R<n>`, `findings: <n> important, <n> minor, <n> cosmetic`, `Decision: fix list`, `verdict`.
+- Only key events, as plain rows: `task folder created`, `task description`, `round <n> started`, `docs missing`, `Decision: checks`, `check skipped`, `checks`, `clarified`, `deviation`, `verified R<n>`, `not fixed R<n>`, `pending R<n>`, `findings: <n> high, <n> medium, <n> nice to have`, `Decision: fix list`, `verdict`.
 
 ## Finish
 

@@ -4,7 +4,7 @@ Shared rules of the audit skills. `<ID>` is the skill's finding prefix.
 
 | Skill | Report | `<ID>` | Verify a ticked item by | Fix list options | Unsure options |
 | --- | --- | --- | --- | --- | --- |
-| `review` | `review/review.md` | `R` | reading the code it points to | **Important + minor (Recommended)** / **Important only** / **All** | `It is a bug` / `Intended` |
+| `review` | `review/review.md` | `R` | reading the code it points to | **High + Medium (Recommended)** / **High only** / **All** | `It is a bug` / `Intended` |
 | `test` | `tests/tests.md` | `TST` | reading the test that was written: `verified` = the test exists, follows the contract, and passes when tests were chosen to run | **High + Medium (Recommended)** / **High only** / **All** | `It is a gap` / `Intended` |
 | `security` | `security/security.md` | `SEC` | reading the code it points to | **High + Medium (Recommended)** / **High only** / **All** | `It is a risk` / `Accepted` |
 

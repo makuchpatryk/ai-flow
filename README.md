@@ -77,7 +77,7 @@ The plugin hook that keeps checks (tests, lint, types) from running while `imple
 tests/run.sh
 ```
 
-The static checks (plugin validate, skill lint, hook tests) cost no tokens; model-based evals come in a later spec.
+The static checks (plugin validate, skill lint, hook tests) cost no tokens; the model-based evals are described in `evals/README.md`.
 
 Model-based evals run only on your machine, with your own login, and spend plan usage:
 
@@ -103,11 +103,13 @@ Commands below are the Claude Code plugin form. `init`, `implement`, `commit-pr`
 | `commit-pr` | `/ai-flow:commit-pr` | Last stage: follows `git-rules.md`, checks the task's GitHub issue (creates it if missing, after you confirm its text), commits (task logs included, so the working tree ends clean), pushes and opens a PR with `Closes #<n>`. Never merges | exists |
 | `planning` | `/ai-flow:planning <analysis.md path, report path, task folder or description>` | Technical analysis by interview: scans the repo, follows `.ai-flow/docs/`, asks numbered questions with rollback, compares an independent plan from a second model (optional, `Skip`), writes `plan.md`, Deep or Light (an analysis conflict can be accepted and is planned as a risk). Also plans the open findings of review, test and security reports into `fix-<sources>-<n>.md` (second model optional) | exists |
 | `implement` | `/ai-flow:implement <plan file, task folder or description>` | Implements `[ ]` steps one at a time from `plan.md` or a fix plan `fix-*.md` (a plain description is done as one step, `<task folder> "<description>"` adds one such step to an existing task with no plan; reports are refused and sent to `planning`): asks workspace and stop mode, never runs checks (a lock in `.ai-flow/internal-state/locks/` and a plugin hook block them until the run is done; run `/ai-flow:checkers` afterwards), logs numbered steps with rollback, follows `.ai-flow/docs/`, asks last whether to show a Headroom report (tokens and cost without and with Headroom, cache included, and the total saved), never commits | exists |
-| `review` | `/ai-flow:review [task folder] [paths] [repo]` | Reviews the changes since the task's base (uncommitted when there is none), given paths or the whole repo (`repo`) against the task and `.ai-flow/docs/`, asks when unsure, writes `review.md` with important / minor / cosmetic findings and a fix list for `planning`. Never edits code | exists |
+| `review` | `/ai-flow:review [task folder] [paths] [repo]` | Reviews the changes since the task's base (uncommitted when there is none), given paths or the whole repo (`repo`) against the task and `.ai-flow/docs/`, asks when unsure, writes `review.md` with high / medium / nice to have findings and a fix list for `planning`. Never edits code | exists |
 | `security` | `/ai-flow:security [task folder] [paths] [repo]` | Audits the changes since the task's base (uncommitted when there is none), given paths or the whole repo (`repo`) for secrets and env, data leaks, auth, injection, frontend, backend, infrastructure and supply chain. Asks when unsure, runs only installed scanners, writes `security.md` with High / Medium / Nice to have findings and a fix list for `planning`. Never edits code, never prints a secret | exists |
 | `test` | `/ai-flow:test [task folder] [paths] [repo]` | Audits whether the changes since the task's base (uncommitted when there is none), given paths or the whole repo (`repo`) are tested well: finds missing and weak tests, says where unit, integration and e2e tests fit, runs only listed test commands, writes `tests.md` with High / Medium / Nice to have gaps, each with a test contract, and a fix list for `planning`. Never edits code or tests | exists |
 
-Suggested setup: run `init`, then `docs code-quality` and `docs git-rules` before the MVP, and `docs architecture` and `docs deploy` after it.
+Suggested setup: run `init`, then `docs-init code-quality` and `docs-init git-rules` before the MVP, and `docs-init architecture` and `docs-init deploy` after it.
+
+Which skill writes in which language is in [docs/workflow/skills.md](docs/workflow/skills.md#language-per-skill).
 
 ## Rules of work
 
