@@ -87,7 +87,7 @@ Show the summary and ask one control question (not numbered): **Confirm (Recomme
 ### Rules
 
 - **Greenfield.** If there is nothing to describe (no README, docs, specs or code about an app), skip the scan, add the log row `no app to scan` and go to the interview.
-- **Resume.** The scan runs again on resume, so the picture matches the repo today.
+- **Resume and cache.** After each confirmation the summary is stored with the `HEAD` SHA and the list of files read, and a resume reuses it when nothing changed (see [the shared scan cache](../_shared/scan-cache.md)).
 - **Not a deliverable.** The summary is not saved to a file and `analysis.md` gets no extra section. What matters for the task goes into `## Problem` ("how it works today") and into the questions asked.
 - **Log.** One plain row after confirmation: `app scan done, summary confirmed`. No summary text, no `Q` number, outside rollback.
 - **Second model.** The confirmed summary is passed to the second model (see "Close gate and second model"). Keep it in the conversation until then.

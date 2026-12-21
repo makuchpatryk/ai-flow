@@ -18,7 +18,7 @@ No snapshot (not a git repo, or the object is gone): say so, list the files and 
 
 A log that already exists means resume; add the plain row `resumed`.
 
-- **Workspace** comes from `Decision: workspace` (see "Workspace", Resume, in SKILL.md). Stops are asked again (see "Start questions" in SKILL.md). The Headroom baseline is taken again, then the lock is written again.
+- **Workspace** comes from `Decision: workspace` (see "Workspace", Resume, in SKILL.md). Stops are asked again (see "Start questions" in SKILL.md). The Headroom baseline is taken again (only when the tool is on the list, see "Headroom" in SKILL.md), then the lock is written again.
 - **Mid-step stop.** An `S<n> started` row with no `done` for it: read the files the log names (and `git status`), finish the step from what is already there. Never rewrite it from scratch.
 - **Verify.** For the last one or two ticked steps confirm that the named files exist and contain the change. A ticked step that is not in the tree is unticked and redone.
 - Rows marked `superseded` are ignored.
