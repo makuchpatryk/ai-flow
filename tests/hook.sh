@@ -88,7 +88,7 @@ case_checkers_skill() {
 case_other_skill() { run_case "other skill" "$lock_cmds" "$(skill_in 'review')" 0 ""; }
 
 # Bad session id: a lock sits where "../" in the id would reach it. The hook must not read it.
-# shellcheck disable=SC2317 # called indirectly through CASE_SETUP
+# shellcheck disable=SC2317,SC2329 # called indirectly through CASE_SETUP
 _traversal_setup() { mkdir -p "$1/.ai-flow/internal-state/locks/implement-s1"; }
 case_bad_session_id() {
   CASE_SETUP=_traversal_setup CASE_LOCK_FILE=x.lock
@@ -110,7 +110,7 @@ case_escaped_quote() { run_case "escaped quote in a project command" "$lock_quot
 case_message_second_line() {
   run_case "block message names lock and expiry" "$lock_cmds" "$(bash_in 'npm test')" 2 'Lock: .*implement-s1\.lock, expires 2 h'
 }
-# shellcheck disable=SC2317 # called indirectly through CASE_SETUP
+# shellcheck disable=SC2317,SC2329 # called indirectly through CASE_SETUP
 _old_lock_setup() { touch -d '3 hours ago' "$1/.ai-flow/internal-state/locks/implement-$sid.lock"; }
 case_expired_lock() {
   CASE_SETUP=_old_lock_setup
