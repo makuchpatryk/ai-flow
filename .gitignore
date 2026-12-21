@@ -1,3 +1,6 @@
 .idea/
 .screencaster/
-.claude/
+.claude/*
+!.claude/skills/
+docs/assets/ai-flow-demo.gif
+docs/assets/ai-flow-demo.mp4

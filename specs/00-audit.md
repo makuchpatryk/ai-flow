@@ -21,7 +21,8 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 7. W1 (spec 29, issue #72: done, PR #73), W2 (spec 30, issue #74: done, PR #75), W8 and W12 (spec 31, issue #77: done, PR #78).
 8. W7, W10, W11: spec 32, issue #79: done (PR #80).
 9. M1, M8, C3 and C4: spec 33, issue #81: done (PR #82).
-10. The rest.
+10. M2, M3, M4, M5, M6 (partly), M7 and C6 (won't fix): spec 34, issue #83: done (PR pending).
+11. The rest.
 
 ## Status overview
 
@@ -46,16 +47,16 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | W11 | `docs-init` forbids reading the repo | done (spec 32, #80) |
 | W12 | audits look only at uncommitted changes | done (spec 31, #77, PR #78) |
 | M1 | severity names differ between audits | done (spec 33, #81, PR #82) |
-| M2 | `commit-pr` works only with GitHub | open |
-| M3 | hook regex misses runners and gives false positives | open |
-| M4 | `bump-version` workflow order and branch protection | open |
-| M5 | 22 MB of media in the repo | open |
-| M6 | eval gaps and missing `shellcheck` in CI | open |
-| M7 | meta skills in `.claude/` not in git | open |
+| M2 | `commit-pr` works only with GitHub | done (spec 34, #83, PR pending) |
+| M3 | hook regex misses runners and gives false positives | done (spec 34, #83, PR pending) |
+| M4 | `bump-version` workflow order and branch protection | done (spec 34, #83, PR pending) |
+| M5 | 22 MB of media in the repo | done (spec 34, #83, PR pending) |
+| M6 | eval gaps and missing `shellcheck` in CI | partly done (spec 34, #83, PR pending); open: evals for `test`, `security` and full `commit-pr` |
+| M7 | meta skills in `.claude/` not in git | done (spec 34, #83, PR pending) |
 | M8 | language defaults differ between skills | done (spec 33, #81, PR #82) |
 | C1, C2, C5 | cosmetic | done (spec 28, #71) |
 | C3, C4 | cosmetic | done (spec 33, #81, PR #82) |
-| C6 | cosmetic | open |
+| C6 | cosmetic | won't fix (decision) |
 
 ## Critical
 
@@ -170,15 +171,16 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 ## Medium
 
 - **M1. Severity names differ.** `review` uses `important / minor / cosmetic`; `test` and `security` use `High / Medium / Nice to have`. Default fix-list choices differ too. Unify.  Status: **done** (spec 33, issue #81, PR #82): `review` uses High / Medium / Nice to have; old reports are read with the old labels.
-- **M2. `commit-pr` works only with GitHub** (`gh` is required and blocks everything else). Consider a mode "commit and push without a PR".
-- **M3. Hook regex gaps and false positives.** Missed: `npm run type-check`, `vue-tsc`, `node --test`, `deno test`, `mvn test`, `./gradlew test`, `dotnet test`, `rspec`, `pyright`, `golangci-lint`, `biome`. False positive: a substring match on the lock commands, e.g. `git commit -m "... npm test ..."`. *Partly addressed by spec 23 (the match stays a substring; the regex moves to bash).*
-- **M4. `bump-version` workflow.** The tag is created before the bump, so `plugin.json` under the tag has the old version. A direct push to `main` fails under branch protection. Actions are not pinned to a SHA, which the `security` skill itself would flag (Medium).
-- **M5. Media in the repo.** GIF and MP4, 22 MB together, copied into the plugin cache with every version. In this environment `~/.claude/plugins/cache/ai-flow` is 109 MB (five versions). Move them to a GitHub Release or user attachments.
+- **M2. `commit-pr` works only with GitHub** (`gh` is required and blocks everything else). Consider a mode "commit and push without a PR". Status: **done** (spec 34, issue #83, PR pending): `--no-pr` and an automatic fallback.
+- **M3. Hook regex gaps and false positives.** Missed: `npm run type-check`, `vue-tsc`, `node --test`, `deno test`, `mvn test`, `./gradlew test`, `dotnet test`, `rspec`, `pyright`, `golangci-lint`, `biome`. False positive: a substring match on the lock commands, e.g. `git commit -m "... npm test ..."`. *Spec 23 moved the regex to bash; spec 34 anchors the match to the start of the sub-command (also for lock commands) and adds the missing runners.* Status: **done** (spec 34, issue #83, PR pending).
+- **M4. `bump-version` workflow.** The tag is created before the bump, so `plugin.json` under the tag has the old version. A direct push to `main` fails under branch protection. Actions are not pinned to a SHA, which the `security` skill itself would flag (Medium). Status: **done** (spec 34, issue #83, PR pending): bump by PR, then tag; tag check workflow; actions pinned.
+- **M5. Media in the repo.** GIF and MP4, 22 MB together, copied into the plugin cache with every version. In this environment `~/.claude/plugins/cache/ai-flow` is 109 MB (five versions). Move them to a GitHub Release or user attachments. Status: **done** (spec 34, issue #83, PR pending): untracked, on the `media` release; history keeps them.
 - **M6. Eval and CI gaps.**
   - The interview skills (`biz-analysis`, `planning`), `test`, `security` and a full `commit-pr` have no evals, because the eval runs have no `AskUserQuestion`. They can be run with the answers in the prompt, as `implement-hook` does.
-  - No `shellcheck` for the hook in CI.
-  - Lint does not check the description length limit or the identity of shared paragraphs, although spec 12 required it.
-- **M7. Meta skills in `.claude/skills/ai-flow-*` are not in git** (`.gitignore` has `.claude/`). They are lost with the disk.
+  - No `shellcheck` for the hook in CI. Done (spec 34): `tests/shellcheck.sh`, required in CI.
+  - Lint does not check the description length limit or the identity of shared paragraphs, although spec 12 required it. Closed (spec 34): the length limit is already checked; the shared parts moved to `skills/_shared/`.
+  - Status: **partly done** (spec 34, issue #83, PR pending): evals `planning` and `biz-analysis` added. Open: evals for `test`, `security` and a full `commit-pr`.
+- **M7. Meta skills in `.claude/skills/ai-flow-*` are not in git** (`.gitignore` has `.claude/`). They are lost with the disk. Status: **done** (spec 34, issue #83, PR pending): `.claude/*` plus `!.claude/skills/`.
 - **M8. Language defaults differ.** `init` and `docs-init` default to English for a Polish user; `biz-analysis` and `planning` use the language of the description; `commit-pr` uses the user's language. Docs in English, analyses in Polish.  Status: **done** (spec 33, issue #81, PR #82): English stays for `init` and `docs-init`; the rule per skill is written once in `docs/workflow/skills.md`.
 
 ## Cosmetic
@@ -188,7 +190,7 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 - **C3.** `README.md:108`: "`docs code-quality`, `docs git-rules`" uses the old name from before the rename. Today those words would run the `docs` checker instead of `docs-init`.  Status: **done** (spec 33, issue #81, PR #82).
 - **C4.** `README.md` (section Tests) says "model-based evals come in a later spec", but the evals exist. `evals/README.md` lists 7 cases; the folder has 7 case folders.  Status: **done** (spec 33, issue #81, PR #82).
 - **C5.** `implement` repeats the `--checks` rule (lines 14 and 25). The "Writes" section of `planning` appears twice.
-- **C6.** The skill name `docs` is easy to confuse with the `.ai-flow/docs/` folder and with `docs-init`. A name like `docs-check` would be clearer. The rename was recent, so this is only a note.
+- **C6.** The skill name `docs` is easy to confuse with the `.ai-flow/docs/` folder and with `docs-init`. A name like `docs-check` would be clearer. The rename was recent, so this is only a note. Status: **won't fix** (decision, spec 34): the skill stays `docs`.
 
 ## Open questions for the author
 - K4: does `claude --resume` keep the `session_id`? Spec 23 does not depend on the answer, but the documentation should say which case it is.
@@ -221,3 +223,4 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | 2026-12-21 | audit | W8 and W12 merged: spec 31 | PR #78, `a578749` |
 | 2026-12-21 | audit | W7, W10 and W11 taken to spec 32 and implemented | `specs/32-headroom-reference-scan-cache-docs-init-scan.md`, issue #79, PR #80 |
 | 2026-12-21 | audit | M1, M8, C3 and C4 taken to spec 33 and implemented | `specs/33-consistency-severity-docs-language.md`, issue #81, PR #82 |
+| 2026-12-21 | audit | M2, M3, M4, M5, M6 (partly), M7 taken to spec 34 and implemented; C6 won't fix | `specs/34-hook-ci-release-hygiene-no-pr.md`, issue #83, PR pending |

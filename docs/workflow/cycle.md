@@ -27,6 +27,8 @@ flowchart TD
 
 Legend: dashed border = optional stage. Plugin skills that exist for now: `init`, `docs-init`, `biz-analysis`, `planning`, `implement`, `review`, `test`, `security`, `commit-pr`, and the helpers `checkers`, `docs`, `help` and `explore` (outside the stages). While `implement` runs, a hook blocks checks; `checkers` runs after it.
 
+Stage 8 (`commit-pr`) opens the PR with `gh` and needs a GitHub remote. With `--no-pr`, or when `gh` or the remote is missing (one question), it commits and pushes only: no issue, no PR; the user opens the PR by hand where needed.
+
 ## Question rule
 
 At every stage Claude asks with `AskUserQuestion`, one question per call, until nothing is unclear. In Light, `biz-analysis` and `planning` may bundle up to 4 independent questions of one area in one call (each its own `Q<n>`); Deep stays one per call.

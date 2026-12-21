@@ -1,60 +1,71 @@
+# Release step 1: bump the plugin version by pull request. Never pushes to main.
+# Run it by hand (Actions > Bump plugin version > Run workflow) with version X.Y.Z.
+# Then merge the PR and tag the merge commit vX.Y.Z (see check-version.yml).
+#
+# Needs the repo setting: Settings > Actions > General > Workflow permissions >
+# "Allow GitHub Actions to create and approve pull requests".
+# A PR opened with GITHUB_TOKEN does not start the `Tests` workflow. If checks are
+# required, close and reopen the PR, or push an empty commit to the branch.
 name: Bump plugin version
 
 on:
   workflow_dispatch:
     inputs:
-      tag:
-        description: "Tag to take the version from (e.g. v2.0.1)"
+      version:
+        description: "New plugin version, X.Y.Z (e.g. 2.2.2)"
         required: true
         type: string
-  push:
-    tags:
-      - "v[0-9]+.[0-9]+.[0-9]+"
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   bump:
     runs-on: ubuntu-latest
     steps:
-      - name: Resolve version from tag
-        id: ver
+      - name: Validate version
         env:
-          TAG: ${{ inputs.tag || github.ref_name }}
+          VERSION: ${{ inputs.version }}
         run: |
-          if [[ ! "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
-            echo "Tag '$TAG' does not match vX.Y.Z" >&2
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Version '$VERSION' does not match X.Y.Z" >&2
             exit 1
           fi
-          echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
 
-      - name: Check tag exists
-        env:
-          TAG: ${{ inputs.tag || github.ref_name }}
-          GH_TOKEN: ${{ github.token }}
-        run: gh api "repos/${{ github.repository }}/git/ref/tags/$TAG" --silent
-
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: main
 
-      - name: Bump plugin.json
+      - name: Refuse when plugin.json is already at this version
         env:
-          VERSION: ${{ steps.ver.outputs.version }}
+          VERSION: ${{ inputs.version }}
         run: |
-          jq -c --arg v "$VERSION" '.version = $v' .claude-plugin/plugin.json > plugin.tmp
-          mv plugin.tmp .claude-plugin/plugin.json
-
-      - name: Commit and push
-        env:
-          VERSION: ${{ steps.ver.outputs.version }}
-        run: |
-          if git diff --quiet; then
-            echo "plugin.json already at $VERSION"
-            exit 0
+          current=$(jq -r '.version' .claude-plugin/plugin.json)
+          if [ "$current" = "$VERSION" ]; then
+            echo "plugin.json is already at $VERSION" >&2
+            exit 1
           fi
+
+      - name: Bump plugin.json on a new branch
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "chore/bump-$VERSION"
+          jq -c --arg v "$VERSION" '.version = $v' .claude-plugin/plugin.json > plugin.tmp
+          mv plugin.tmp .claude-plugin/plugin.json
           git commit -am "chore: bump plugin version to $VERSION"
-          git push origin main
+          git push origin "chore/bump-$VERSION"
+
+      - name: Open the pull request
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr create \
+            --base main \
+            --head "chore/bump-$VERSION" \
+            --title "chore: bump plugin version to $VERSION" \
+            --body "Bump \`.claude-plugin/plugin.json\` to $VERSION. After merge, tag the merge commit \`v$VERSION\`; the tag check compares it with \`plugin.json\`."

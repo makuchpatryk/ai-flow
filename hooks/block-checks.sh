@@ -51,6 +51,7 @@ json_string() {
     rest=${rest#*\\}
     c=${rest:0:1}
     rest=${rest:1}
+    # shellcheck disable=SC1003 # '\' is a literal backslash, not an escaped quote
     case "$c" in
       n) out+=$'\n' ;;
       t) out+=$'\t' ;;
@@ -103,15 +104,12 @@ case "$tool_name" in
     command=$REPLY
     [ -n "$command" ] || exit 0
 
-    # Commands the project names (written into the lock by implement).
-    for cmd in "${known[@]}"; do
-      case "$command" in
-        *"$cmd"*) block ;;
-      esac
-    done
-
-    # Popular runners, checked per sub-command of && || ; | and newlines.
-    builtin='(^|[[:space:]/])((npm|pnpm|yarn|bun)[[:space:]]+(run[[:space:]]+)?(test|lint|typecheck)([:[:space:]]|$)|(pytest|jest|vitest|phpunit|eslint|tsc|ruff|mypy)([[:space:]]|$)|go[[:space:]]+test([[:space:]]|$)|cargo[[:space:]]+test([[:space:]]|$)|make[[:space:]]+(test|lint|check)([[:space:]]|$))'
+    # A check blocks only when the runner is the first word of a sub-command of
+    # && || ; | and newlines. Allowed before it: VAR=value, time, npx, bunx,
+    # pnpm exec, pnpm dlx, yarn exec; a path prefix (./node_modules/.bin/) sits on the runner.
+    prefix='^[[:space:]]*(([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*|time|npx|bunx|pnpm[[:space:]]+(exec|dlx)|yarn[[:space:]]+exec)[[:space:]]+)*'
+    runner='([^[:space:]]*/)?((npm|pnpm|yarn|bun)[[:space:]]+(run[[:space:]]+)?(test|lint|typecheck|type-check)([:[:space:]]|$)|(pytest|jest|vitest|phpunit|eslint|tsc|vue-tsc|ruff|mypy|rspec|pyright|golangci-lint)([[:space:]]|$)|python3?[[:space:]]+-m[[:space:]]+pytest([[:space:]]|$)|node[[:space:]]+--test([[:space:]]|$)|deno[[:space:]]+(test|lint)([[:space:]]|$)|mvn[[:space:]]+test([[:space:]]|$)|gradlew[[:space:]]+test([[:space:]]|$)|gradle[[:space:]]+test([[:space:]]|$)|dotnet[[:space:]]+test([[:space:]]|$)|biome[[:space:]]+(check|lint)([[:space:]]|$)|go[[:space:]]+test([[:space:]]|$)|cargo[[:space:]]+test([[:space:]]|$)|make[[:space:]]+(test|lint|check)([[:space:]]|$))'
+    builtin="$prefix$runner"
     split=${command//&&/$'\n'}
     split=${split//\|\|/$'\n'}
     split=${split//;/$'\n'}
@@ -119,6 +117,15 @@ case "$tool_name" in
     while IFS= read -r part || [ -n "$part" ]; do
       if [[ $part =~ $builtin ]]; then
         block
+      fi
+      # Commands the project names (written into the lock by implement): the sub-command starts with one.
+      if [ "${#known[@]}" -gt 0 ] && [[ $part =~ $prefix ]]; then
+        rest=${part:${#BASH_REMATCH[0]}}
+        for cmd in "${known[@]}"; do
+          case "$rest" in
+            "$cmd"*) block ;;
+          esac
+        done
       fi
     done <<<"$split"
     ;;
