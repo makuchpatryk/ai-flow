@@ -54,8 +54,17 @@ Use another language only when the user asks for it: a language word in the invo
 - 2-4 concrete options per question. The recommended option goes first and its label ends with `(Recommended)`.
 - Never guess. If an answer is missing or vague, ask a follow-up.
 - Never ask what the user already said, in this run or in the invocation. Reuse earlier answers across sections and across documents.
-- Content comes from the interview only. Do not scan the project's code or read its files to fill a document. The only file the skill reads is an existing target file (see "Existing target file"). The other allowed looks at the disk are existence checks, content not read: `.ai-flow/INDEX.md` in the init check, and the other `.ai-flow/docs/` files in `git-rules`.
+- Content comes from the user's answers. The repo only supplies options (see "Repo read"); nothing is written from it without an answer. The files the skill reads are an existing target file (see "Existing target file") and the files of "Repo read". The other allowed looks at the disk are existence checks, content not read: `.ai-flow/INDEX.md` in the init check, and the other `.ai-flow/docs/` files in `git-rules`.
 - The interview goes section by section, in the order of the mode's skeleton. After the last section, write the file.
+
+### Repo read
+
+In `architecture`, `code-quality` and `deploy`, read the repo once per run, before the first section question. `git-rules` reads nothing and stays without suggestions. In mode `all` the read is done once and later documents reuse it.
+
+- **Reads.** Manifests and tool config (`package.json`, `pyproject.toml`, `go.mod`, `composer.json`, `Cargo.toml`, `Makefile`, linter and formatter configs, `tsconfig`) and the top-level directory tree. `deploy` reads only CI workflow files and `Dockerfile` or compose files.
+- **Never** `.env*`, secret or key files, or any credential store. Secret values are never read or written; `deploy` still records names only and never runs or plans a deploy.
+- **Form.** The interview stays section by section, one question per call. When the repo shows a value for a question (a stack item, the directory layout, the linter, the test command, an environment in CI, a release step in a workflow), that value is the first option, marked `(Recommended)`, with a short note where it was found. The user can pick another option or type their own. A fact the repo does not show is asked as before. A question the repo settles is still asked once, so no value is written without an answer.
+- **Nothing found.** No manifests and no code: no options from the repo, the same questions as before.
 
 ### Existing target file
 
@@ -92,6 +101,8 @@ Output: `.ai-flow/docs/architecture.md`. Follows the common rules above. Section
    - **System context** (`flowchart LR`): the system as one node, the users or roles that use it, and the external services and data stores from Stack, with an arrow per interaction labelled by what flows.
    Each diagram is a fenced ```` ```mermaid ```` block under its own `###` heading inside the Diagrams section, with one sentence of explanation. Use only names that appear in the earlier answers.
 
+The Repo read feeds Stack and Directory layout (manifests, the tree) and Dependency rules (lint configs that enforce imports).
+
 Write the document as `# Architecture` followed by the six `##` sections in the order above.
 
 ## Mode: code-quality
@@ -102,6 +113,8 @@ Output: `.ai-flow/docs/code-quality.md`. Follows the common rules above. Section
 2. **Naming and style** - the naming conventions per kind of symbol (files, types, functions, variables, constants, tests), the formatter and linter in use and their config location, the comment policy (when a comment is wanted, when it is not), and the error handling style. Ask one question per item not yet answered.
 3. **Tests** - the test levels used (unit, integration, end to end), what each level covers, where tests live and how they are named, the tools and the command that runs them, and the rule for when a change needs a test. Ask for a coverage target only if the user mentions one; do not propose a number.
 4. **Review checklist** - the checks a reviewer applies to every change, as a checkbox list. Ask which checks apply (for example tests added, lint clean, docs updated, no secrets, follows architecture and dependency rules, no dead code), then whether the user has project-specific checks to add, one at a time until none is left. Items reuse the earlier answers (a principle, a naming rule, a test rule) instead of restating them in new words.
+
+The Repo read feeds Naming and style (formatter and linter configs) and Tests (the test tool, its command, where tests live).
 
 Write the document as `# Code quality` followed by the four `##` sections in the order above.
 
@@ -114,11 +127,13 @@ Output: `.ai-flow/docs/deploy.md`. Follows the common rules above. The skill onl
 3. **Secrets** - names only, never values. Ask for the name of each secret or environment variable the project needs, which environments use it, and where it is stored (secret manager, CI settings, local env file). If the user types a secret value in an answer, do not write it into the document: record the name and say the value was left out. Do not ask for values, and do not read any env or secret file.
 4. **Rollback** - how a bad release is undone: the trigger (who decides, what signal), the steps in order, what cannot be rolled back (for example a data migration) and the mitigation for it, and how a rollback is verified. Ask each of these once.
 
+The Repo read (CI workflow files, `Dockerfile`, compose files only) feeds Environments and Release steps; Secrets and Rollback come from the interview alone.
+
 Write the document as `# Deploy` followed by the four `##` sections in the order above.
 
 ## Mode: git-rules
 
-Output: `.ai-flow/docs/git-rules.md`. Follows the common rules above. The questions cover the git rules of the project (commits, pull requests, worktrees and branches), but every answer comes from the user: never prefill a rule, a default or an example from another project's rules file. Sections, in this order, each with what the interview must establish before the section is written:
+Output: `.ai-flow/docs/git-rules.md`. Follows the common rules above. The questions cover the git rules of the project (commits, pull requests, worktrees and branches), but every answer comes from the user and this mode reads nothing from the repo: never prefill a rule, a default or an example from another project's rules file. Sections, in this order, each with what the interview must establish before the section is written:
 
 1. **Commits** - the commit message convention (Conventional Commits or another), the subject line limit (characters), whether a body is allowed, the mood of the subject (for example imperative), whether a co-author line (`Co-Authored-By`) is allowed or forbidden, and whether Claude must ask where to commit (`main` or a dedicated branch) before every commit. Ask for two or three example messages only if the user wants examples in the document.
 2. **Pull requests** - whether Claude attribution (a "Generated with Claude Code" footer or any credit line) is allowed in a PR description, whether every PR must link its issue with a closing keyword on its own line (`Closes #<n>`), and what Claude does when there is no issue or the right one is unclear (ask the user, never guess the number). Add the PR title convention and any required body parts only if the user names them.

@@ -12,6 +12,7 @@ Which skill writes which file: [skills.md](skills.md).
 ├── docs/                    # project documents: architecture, code-quality, deploy, git-rules
 ├── explore/                 # written by `explore`: repository knowledge (repository-profile.md, architecture/, flows/, database/schema.md, metadata.json), may be committed
 ├── internal-state/          # machine state of the framework, git-ignored by its own .gitignore, not linked from INDEX.md
+│   ├── scans/               # scan cache of `planning` and `biz-analysis`: <task>-<skill>.md with head: <sha>, files: and the confirmed summary
 │   ├── locks/
 │   │   └── implement-<session_id>.lock  # exists only while an implement run is not done; the hook blocks checks while it exists
 │   └── explore/             # written by `explore`: progress.yaml (learning progress), history.md, session-checkpoint.yaml; personal

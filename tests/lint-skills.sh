@@ -9,6 +9,7 @@
 #  7. Every skills/_shared/*.md is linked from at least one SKILL.md.
 #  8. No SKILL.md over 22000 bytes.
 #  9. checkers, review, test and security link _shared/checks.md; the audits run no check in the foreground.
+# 10. planning and biz-analysis link _shared/scan-cache.md; implement/SKILL.md holds no Headroom call or layout.
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -172,6 +173,17 @@ for name in review test security; do
     err "skills/$name/SKILL.md" "${hit%%:*}" "check run in the foreground (use _shared/checks.md)"
   done < <(grep -nF 'in the foreground' "skills/$name/SKILL.md" || true)
 done
+
+# --- 10: scan cache and Headroom out of the implement core ---
+for name in planning biz-analysis; do
+  if ! grep -qF '_shared/scan-cache.md' "skills/$name/SKILL.md"; then
+    err "skills/$name/SKILL.md" 1 "does not link _shared/scan-cache.md"
+  fi
+done
+while IFS= read -r hit; do
+  [ -n "$hit" ] || continue
+  err "skills/implement/SKILL.md" "${hit%%:*}" "Headroom call or layout belongs in references/headroom.md"
+done < <(grep -nE 'ToolSearch|headroom_compress|headroom_retrieve|Without Headroom|select:mcp__headroom' skills/implement/SKILL.md || true)
 
 if [ "$fail" -eq 0 ]; then
   echo "lint-skills: ok"

@@ -19,7 +19,8 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 5. K2 (worktree): spec 27, issue #68: done (PR #69).
 6. W5 + W6 (remove `E<n>` counter, shared parts in `skills/_shared/` and references), with C1, C2, C5: spec 28, issue #70: done (PR #71).
 7. W1 (spec 29, issue #72: done, PR #73), W2 (spec 30, issue #74: done, PR #75), W8 and W12 (spec 31, issue #77: done, PR #78).
-8. The rest.
+8. W7, W10, W11: spec 32, issue #79: done (PR #80).
+9. The rest.
 
 ## Status overview
 
@@ -37,11 +38,11 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | W4 | trigger word collisions | done (spec 25, #65) |
 | W5 | `E<n>` counter costly and unused | done (spec 28, #71) |
 | W6 | skills too long, same blocks copied | done (spec 28, #71) |
-| W7 | Headroom built into `implement` core | open |
+| W7 | Headroom built into `implement` core | done (spec 32, #80) |
 | W8 | checks run in four places, two styles | done (spec 31, #77, PR #78) |
 | W9 | no advice to run each stage in a fresh session | done (spec 26, #67) |
-| W10 | repo scan repeated on resume; second model re-explores | open |
-| W11 | `docs-init` forbids reading the repo | open |
+| W10 | repo scan repeated on resume; second model re-explores | done (spec 32, #80) |
+| W11 | `docs-init` forbids reading the repo | done (spec 32, #80) |
 | W12 | audits look only at uncommitted changes | done (spec 31, #77, PR #78) |
 | M1 | severity names differ between audits | open |
 | M2 | `commit-pr` works only with GitHub | open |
@@ -136,7 +137,7 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 ### W7. Headroom is built into the core of `implement`
 - About 40 lines of instructions loaded on every run, a ToolSearch at start and an extra question at the end. This applies to users without Headroom too (`implement`, "Headroom baseline" and "Finish").
 - **Fix:** a separate reference loaded only when the tool exists, or a helper skill.
-- Status: open.
+- Status: **done** (spec 32, issue #79, PR #80). Chosen: `implement/references/headroom.md`, read only when `mcp__headroom__headroom_stats` is on the tool list; otherwise no call, question or row.
 
 ### W8. Checks live in four places, in two styles
 - `checkers` runs them in background subagents. `review` (`skills/review/SKILL.md`, "Checks"), `test` and `security` run them in the foreground, so the test output lands in the main context.
@@ -152,12 +153,12 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 - `planning` (scan on resume) and `biz-analysis` (app scan on resume) read the repo again (`skills/planning/SKILL.md`, "Repo scan", Rules; `skills/biz-analysis/SKILL.md`, "App scan", Rules).
 - The second model in `planning` explores the repo on its own (`skills/planning/SKILL.md`, "Second model").
 - **Fix:** store the confirmed summary with the HEAD SHA in `internal-state`; rescan only when HEAD or files in scope change. Give the second model the scan's file list instead of letting it search from zero.
-- Status: open.
+- Status: **done** (spec 32, issue #79, PR #80). Chosen: `.ai-flow/internal-state/scans/<task>-<skill>.md` (`_shared/scan-cache.md`); same `HEAD` and unchanged files = reuse without a question; second model gets summary and file list.
 
 ### W11. `docs-init` forbids reading the repo
 - `skills/docs-init/SKILL.md`, "Interview rules": "Content comes from the interview only." In an existing project the user has to type the stack, layout and linter that are visible in `package.json` or the config. That breaks the rule "never ask what the repo already shows", which other skills follow.
 - **Fix:** scan, propose, confirm (as `planning` does). Keep `git-rules` without suggestions on purpose.
-- Status: open.
+- Status: **done** (spec 32, issue #79, PR #80). Chosen: question by question, the repo value as the first `(Recommended)` option; reads manifests, config and tree, for `deploy` only CI and Docker files, never secrets.
 
 ### W12. Audits look only at uncommitted changes by default
 - `review`, `test`, `security` and `docs` default to `git status` plus `git diff` (`skills/review/SKILL.md`, "Where the code is"). If something is committed in between, the audit sees nothing.
@@ -216,3 +217,4 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | 2026-12-21 | audit | W2 merged: spec 30 | PR #75, `82dd672` |
 | 2026-12-21 | audit | W8 and W12 taken to spec 31 and implemented | `specs/31-audit-base-and-checks-subagents.md`, issue #77, PR #78 |
 | 2026-12-21 | audit | W8 and W12 merged: spec 31 | PR #78, `a578749` |
+| 2026-12-21 | audit | W7, W10 and W11 taken to spec 32 and implemented | `specs/32-headroom-reference-scan-cache-docs-init-scan.md`, issue #79, PR #80 |
