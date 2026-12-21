@@ -8,6 +8,7 @@
 #  6. No `E<n>` row counter and no `| Id |` log header in skills/ and docs/workflow/.
 #  7. Every skills/_shared/*.md is linked from at least one SKILL.md.
 #  8. No SKILL.md over 22000 bytes.
+#  9. checkers, review, test and security link _shared/checks.md; the audits run no check in the foreground.
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -157,6 +158,19 @@ for skill_file in skills/*/SKILL.md; do
   if [ "$size" -gt 22000 ]; then
     err "$skill_file" 1 "SKILL.md is $size bytes (max 22000)"
   fi
+done
+
+# --- 9: checks run in subagents through the shared rule ---
+for name in checkers review test security; do
+  if ! grep -qF '_shared/checks.md' "skills/$name/SKILL.md"; then
+    err "skills/$name/SKILL.md" 1 "does not link _shared/checks.md"
+  fi
+done
+for name in review test security; do
+  while IFS= read -r hit; do
+    [ -n "$hit" ] || continue
+    err "skills/$name/SKILL.md" "${hit%%:*}" "check run in the foreground (use _shared/checks.md)"
+  done < <(grep -nF 'in the foreground' "skills/$name/SKILL.md" || true)
 done
 
 if [ "$fail" -eq 0 ]; then

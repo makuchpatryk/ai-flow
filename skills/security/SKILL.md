@@ -17,7 +17,7 @@ Invoked as `/ai-flow:security [task folder] [paths...] [repo]`.
 
 ### Parameter
 
-- **Default** (no paths, no `repo`): the uncommitted changes in the workspace (see "Where the code is"), plus the code across a trust boundary that they touch (the handler a changed route calls, the config a changed file reads).
+- **Default** (no paths, no `repo`): the changes in the workspace since the base of the task, or the uncommitted ones when there is no base (see "Where the code is"), plus the code across a trust boundary that they touch (the handler a changed route calls, the config a changed file reads).
 - **Task folder** `.ai-flow/tasks/NN-name/` = the audit belongs to that task.
 - **Paths** (files or folders) = exactly those places, read in full, not only their diff.
 - **The word `repo`** = the whole repository. It is the literal word; a path with that name is written `./repo`.
@@ -42,7 +42,7 @@ Chosen with **New task**. Follow [the shared task folder rule](../_shared/task-f
 
 ## Where the code is
 
-Follow [the shared workspace rule](../_shared/workspace.md): the `Decision: workspace` row of `implement/log.md` says where the code and the task folder are; the default scope is the uncommitted changes there.
+Follow [the shared workspace rule](../_shared/workspace.md): the `Decision: workspace` row of `implement/log.md` says where the code and the task folder are; the default scope is what changed since the `base: <sha>` row of that log, or the uncommitted changes there when there is no base.
 
 ## Existing report
 
@@ -99,7 +99,7 @@ Read the code at each trust boundary; never report from memory of what such apps
 
 ## Automated checks
 
-After the inputs, before the first finding. Each tool is offered only when it fits the stack **and is already installed**. Never install a tool, never invent a command. Run each chosen check once, in the foreground, from the workspace. Do not copy secret values from the output.
+After the inputs, before the first finding. Each tool is offered only when it fits the stack **and is already installed**. Never install a tool, never invent a command. Follow [the shared checks rule](../_shared/checks.md): each chosen check runs once in a background subagent from the workspace, and the answers are collected before the first finding. Never copy secret values from the output into the report or the log.
 
 ### Question 1: scanners
 
@@ -118,7 +118,7 @@ Only when a test command exists (`code-quality.md` first, then `Makefile`, `pack
 
 ### Results
 
-- Log `Decision: checks: <list or none>`, `check skipped: <name>, <reason>`, and `checks: <name> pass/fail`.
+- Log `Decision: checks: <list or none>`, `check skipped: <name>, <reason>`, and `checks: <name> pass/fail/error`.
 - A failing security guard test (auth, isolation, validation, config) is a finding, with the exact error and `file:line`.
 - A scanner hit is a finding only after the skill read the code and confirmed it is reachable. Unconfirmed hits are not reported.
 
@@ -205,7 +205,7 @@ After all findings are known, ask the fix-list question and set the verdict as i
 `security/log.md` in the task folder, the table and rules of [the shared log](../_shared/log.md). Stage is always `security`.
 
 ```markdown
-| 2026-12-05 10:15 | security | round 1 started | scope: uncommitted, workspace: feature/01-name |
+| 2026-12-05 10:15 | security | round 1 started | scope: since base, workspace: feature/01-name |
 ```
 
 - Only key events, as plain rows: `task folder created`, `task description`, `round <n> started`, `docs missing`, `Decision: checks`, `check skipped`, `checks`, `clarified`, `deviation`, `verified SEC<n>`, `not fixed SEC<n>`, `pending SEC<n>`, `findings: <n> high, <n> medium, <n> nice to have`, `Decision: fix list`, `verdict`.

@@ -18,7 +18,7 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 4. W9 (`/clear` advice in snippets): spec 26, issue #66: done (PR #67).
 5. K2 (worktree): spec 27, issue #68: done (PR #69).
 6. W5 + W6 (remove `E<n>` counter, shared parts in `skills/_shared/` and references), with C1, C2, C5: spec 28, issue #70: done (PR #71).
-7. W1 (spec 29, issue #72: done, PR #73), W2 (spec 30, issue #74: done, PR #75), then W8, W12 (flow changes).
+7. W1 (spec 29, issue #72: done, PR #73), W2 (spec 30, issue #74: done, PR #75), W8 and W12 (spec 31, issue #77: implemented, PR pending).
 8. The rest.
 
 ## Status overview
@@ -38,11 +38,11 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | W5 | `E<n>` counter costly and unused | done (spec 28, #71) |
 | W6 | skills too long, same blocks copied | done (spec 28, #71) |
 | W7 | Headroom built into `implement` core | open |
-| W8 | checks run in four places, two styles | open |
+| W8 | checks run in four places, two styles | spec 31 (#77), implemented |
 | W9 | no advice to run each stage in a fresh session | done (spec 26, #67) |
 | W10 | repo scan repeated on resume; second model re-explores | open |
 | W11 | `docs-init` forbids reading the repo | open |
-| W12 | audits look only at uncommitted changes | open |
+| W12 | audits look only at uncommitted changes | spec 31 (#77), implemented |
 | M1 | severity names differ between audits | open |
 | M2 | `commit-pr` works only with GitHub | open |
 | M3 | hook regex misses runners and gives false positives | open |
@@ -141,7 +141,7 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 ### W8. Checks live in four places, in two styles
 - `checkers` runs them in background subagents. `review` (`skills/review/SKILL.md`, "Checks"), `test` and `security` run them in the foreground, so the test output lands in the main context.
 - **Fix:** the audits delegate to `checkers`; a subagent returns only `pass` or `file:line`. The checker subagents can use a smaller model, since running a command and parsing the output does not need a large one.
-- Status: open.
+- Status: **spec 31** (issue #77), implemented, PR pending. Chosen: `skills/_shared/checks.md` used by `checkers`, `review`, `test` and `security`; every check, coverage run and scanner is a background `haiku` subagent that answers `pass`, `file:line: <message>` or `error: <reason>`.
 
 ### W9. No advice to start each stage in a fresh session
 - All state is in files, but a full cycle in one session carries the instructions of all skills plus the history, about 35k tokens of instructions alone.
@@ -162,7 +162,7 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 ### W12. Audits look only at uncommitted changes by default
 - `review`, `test`, `security` and `docs` default to `git status` plus `git diff` (`skills/review/SKILL.md`, "Where the code is"). If something is committed in between, the audit sees nothing.
 - **Fix:** `implement` records `base: <sha>` with `Decision: workspace`; audits take `base..HEAD` plus uncommitted changes.
-- Status: open.
+- Status: **spec 31** (issue #77), implemented, PR pending. Chosen: a separate plain row `base: <sha>` (not an addition to the `Decision: workspace` Result); audits and the `docs` task-folder form read `git diff <sha>` plus untracked files, with the uncommitted scope as fallback.
 
 ## Medium
 
@@ -189,8 +189,8 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 
 ## Open questions for the author
 - K4: does `claude --resume` keep the `session_id`? Spec 23 does not depend on the answer, but the documentation should say which case it is.
-- W1: is a one-step fix into an existing task (`implement <task folder> "<description>"`) wanted, or should the fix always go through `planning`?
-- W12: is `base: <sha>` in `Decision: workspace` acceptable as the audit base?
+- W1: answered, yes: a one-step fix is wanted (spec 29).
+- W12: answered, yes: `base: <sha>` is the audit base, as a separate row (spec 31).
 
 ## Event log
 | Date | Stage | Event | Result |
@@ -214,3 +214,4 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | 2026-12-21 | audit | W2 taken to spec 30 and implemented | `specs/30-light-question-bundles.md`, issue #74, PR #75 |
 | 2026-12-21 | audit | W1 merged: spec 29 | PR #73, `ce99919` |
 | 2026-12-21 | audit | W2 merged: spec 30 | PR #75, `82dd672` |
+| 2026-12-21 | audit | W8 and W12 taken to spec 31 and implemented | `specs/31-audit-base-and-checks-subagents.md`, issue #77, PR pending |

@@ -26,31 +26,9 @@ Before the question print one line `workspace: <path>` (the current directory wh
 
 Unless the list is already known, ask one `AskUserQuestion` with `multiSelect`: `Tests`, `Lint`, `Types`. Choosing none is valid: run nothing and print `checks not run (none chosen)`. A check is never run without this answer or the parameter.
 
-## Commands
+## Running the checks
 
-For each chosen check, in this order:
-
-1. `.ai-flow/docs/code-quality.md`.
-2. The repo: `Makefile`, `package.json`, `composer.json`, `go.mod`, `pyproject.toml`, CI config and similar.
-3. Neither names one: ask one question for the command ("Other"), or skip that check and report `check skipped: <name>, no command`.
-
-Never invent a command and never install a tool. A missing tool is reported and the check is skipped.
-
-All commands are resolved **by the main thread, before any subagent starts**. Subagents never ask the user anything.
-
-## Splitting tests
-
-`Tests` is one subagent, unless the project's own config shows separate suites: monorepo packages or workspaces, separate test scripts or directories such as `test:unit` and `test:integration`. Then each suite gets its own subagent. A single test command is never split by guessing.
-
-## Subagents
-
-Start every subagent in **one call** (several `Agent` calls in the same response), each with `run_in_background`, no `model` override (they use the session model). One subagent per chosen check (and per test suite). Each prompt contains:
-
-- the exact command and the working directory (the workspace, as an absolute path; the command runs as `cd <workspace> && <command>`),
-- the rules: run only that command; change nothing; install nothing; do not retry, "fix" or re-run with other flags,
-- the answer format: `pass`, or `fail` with every problem as `file:line: <message>` (the tool's own message, trimmed). When the tool prints no `file:line`, write `file:line: n/a` and the message. A command that cannot start (missing tool, crash, timeout) is `error: <reason>`, never `pass`.
-
-Do not poll. The harness notifies the main thread when each subagent ends; collect the answers as they come.
+Follow [the shared checks rule](../_shared/checks.md): the commands are resolved by the main thread first, tests are split only by the project's own suites, and every chosen check runs in its own background subagent (`haiku`), all started in one call.
 
 ## Result
 

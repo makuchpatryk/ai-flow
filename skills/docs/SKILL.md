@@ -15,7 +15,7 @@ It **changes no code and no docs and writes no file**: no report, no log, no tas
 
 Resolve the scope once, in this order:
 
-1. **Task folder** `.ai-flow/tasks/NN-name/` = the uncommitted changes in that task's workspace. Read the plain row `Decision: workspace` of the task's `implement/log.md`: `worktree <path> (<branch>)` = read code, run git there (`git -C <path>`) and read the task folder from `<path>/.ai-flow/tasks/<NN-name>/` (the main checkout copy is stale); a worktree row without a path (older version) = find the branch with `git worktree list --porcelain`, no single match = say so and stop; any other Result, no row or no log = the current checkout; a recorded worktree path that does not exist = say so and stop, never fall back to the main checkout.
+1. **Task folder** `.ai-flow/tasks/NN-name/` = what changed in that task's workspace since the `base: <sha>` row of its `implement/log.md` (`git diff <sha>` plus untracked files, and the commits `<sha>..HEAD` count as a commit scope), or the uncommitted changes when there is no row or the SHA is not an ancestor of `HEAD` (say so in one line, never ask). Read the plain row `Decision: workspace` of the task's `implement/log.md`: `worktree <path> (<branch>)` = read code, run git there (`git -C <path>`) and read the task folder from `<path>/.ai-flow/tasks/<NN-name>/` (the main checkout copy is stale); a worktree row without a path (older version) = find the branch with `git worktree list --porcelain`, no single match = say so and stop; any other Result, no row or no log = the current checkout; a recorded worktree path that does not exist = say so and stop, never fall back to the main checkout.
 2. **Existing path or glob** = exactly those files, read in full (not only their diff). A path that exists wins over a ref of the same name; a path named like a ref is written `./name`.
 3. **Git range** (`main..HEAD`), **single commit** (`HEAD~3` means that commit, not the range) or **branch** (the commits `<default branch>..<branch>`) = the files and hunks of that range, plus its commits for the git-rules check.
 4. **No argument** = the uncommitted changes of the current checkout: `git status --short` plus `git diff` (staged, modified and untracked files).
@@ -32,14 +32,14 @@ If the directory is not a git repository, only the path, glob and task-folder fo
 
 ## Scope line
 
-Before the check starts, print one line: the scope type, the workspace (when it is not the current checkout) and the number of files, for example `scope: uncommitted, 7 files` or `scope: main..HEAD, 12 files, 5 commits`. No confirmation question.
+Before the check starts, print one line: the scope type, the workspace (when it is not the current checkout) and the number of files, for example `scope: uncommitted, 7 files`, `scope: since base, 9 files, 2 commits` or `scope: main..HEAD, 12 files, 5 commits`. No confirmation question.
 
 ## Docs
 
 Read every file in `.ai-flow/docs/` that exists: `architecture.md`, `code-quality.md`, `deploy.md`, `git-rules.md` and any other.
 
 - A missing `architecture.md`, `code-quality.md`, `deploy.md` or `git-rules.md` is named once, in one line, with `/ai-flow:docs-init <mode>` as the way to create it. The skill checks against the docs that exist.
-- `git-rules.md` applies only to commit scopes (range, commit, branch): commit message format and branch name. For other scopes it is read but not applied to files.
+- `git-rules.md` applies only to commit scopes (range, commit, branch, and a task folder with a base): commit message format and branch name. For other scopes it is read but not applied to files.
 - No doc exists at all: say so, point to `/ai-flow:docs-init`, stop.
 
 What the docs say is never asked of the user.
