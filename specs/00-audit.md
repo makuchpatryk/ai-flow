@@ -43,16 +43,16 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | W10 | repo scan repeated on resume; second model re-explores | open |
 | W11 | `docs-init` forbids reading the repo | open |
 | W12 | audits look only at uncommitted changes | done (spec 31, #77, PR #78) |
-| M1 | severity names differ between audits | done (spec 33, #81) |
+| M1 | severity names differ between audits | done (spec 33, #81, PR #82) |
 | M2 | `commit-pr` works only with GitHub | open |
 | M3 | hook regex misses runners and gives false positives | open |
 | M4 | `bump-version` workflow order and branch protection | open |
 | M5 | 22 MB of media in the repo | open |
 | M6 | eval gaps and missing `shellcheck` in CI | open |
 | M7 | meta skills in `.claude/` not in git | open |
-| M8 | language defaults differ between skills | done (spec 33, #81) |
+| M8 | language defaults differ between skills | done (spec 33, #81, PR #82) |
 | C1, C2, C5 | cosmetic | done (spec 28, #71) |
-| C3, C4 | cosmetic | done (spec 33, #81) |
+| C3, C4 | cosmetic | done (spec 33, #81, PR #82) |
 | C6 | cosmetic | open |
 
 ## Critical
@@ -167,7 +167,7 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 
 ## Medium
 
-- **M1. Severity names differ.** `review` uses `important / minor / cosmetic`; `test` and `security` use `High / Medium / Nice to have`. Default fix-list choices differ too. Unify.  Status: **done** (spec 33, issue #81): `review` uses High / Medium / Nice to have; old reports are read with the old labels.
+- **M1. Severity names differ.** `review` uses `important / minor / cosmetic`; `test` and `security` use `High / Medium / Nice to have`. Default fix-list choices differ too. Unify.  Status: **done** (spec 33, issue #81, PR #82): `review` uses High / Medium / Nice to have; old reports are read with the old labels.
 - **M2. `commit-pr` works only with GitHub** (`gh` is required and blocks everything else). Consider a mode "commit and push without a PR".
 - **M3. Hook regex gaps and false positives.** Missed: `npm run type-check`, `vue-tsc`, `node --test`, `deno test`, `mvn test`, `./gradlew test`, `dotnet test`, `rspec`, `pyright`, `golangci-lint`, `biome`. False positive: a substring match on the lock commands, e.g. `git commit -m "... npm test ..."`. *Partly addressed by spec 23 (the match stays a substring; the regex moves to bash).*
 - **M4. `bump-version` workflow.** The tag is created before the bump, so `plugin.json` under the tag has the old version. A direct push to `main` fails under branch protection. Actions are not pinned to a SHA, which the `security` skill itself would flag (Medium).
@@ -177,14 +177,14 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
   - No `shellcheck` for the hook in CI.
   - Lint does not check the description length limit or the identity of shared paragraphs, although spec 12 required it.
 - **M7. Meta skills in `.claude/skills/ai-flow-*` are not in git** (`.gitignore` has `.claude/`). They are lost with the disk.
-- **M8. Language defaults differ.** `init` and `docs-init` default to English for a Polish user; `biz-analysis` and `planning` use the language of the description; `commit-pr` uses the user's language. Docs in English, analyses in Polish.  Status: **done** (spec 33, issue #81): English stays for `init` and `docs-init`; the rule per skill is written once in `docs/workflow/skills.md`.
+- **M8. Language defaults differ.** `init` and `docs-init` default to English for a Polish user; `biz-analysis` and `planning` use the language of the description; `commit-pr` uses the user's language. Docs in English, analyses in Polish.  Status: **done** (spec 33, issue #81, PR #82): English stays for `init` and `docs-init`; the rule per skill is written once in `docs/workflow/skills.md`.
 
 ## Cosmetic
 
 - **C1.** `skills/test/SKILL.md` (line 215) uses `fix-tests-1.md` as the example; `planning` names the files `fix-test-…` (`skills/planning/SKILL.md`, "Fix file").
 - **C2.** The audits look for `→ <fix file>` (`skills/review/SKILL.md` line 64, same in test and security); `planning` writes ` -> ` in ASCII (`skills/planning/SKILL.md`, "Ticking the reports"). It works today because the model smooths it over, but it is an easy way to a wrong match.
-- **C3.** `README.md:108`: "`docs code-quality`, `docs git-rules`" uses the old name from before the rename. Today those words would run the `docs` checker instead of `docs-init`.  Status: **done** (spec 33, issue #81).
-- **C4.** `README.md` (section Tests) says "model-based evals come in a later spec", but the evals exist. `evals/README.md` lists 7 cases; the folder has 7 case folders.  Status: **done** (spec 33, issue #81).
+- **C3.** `README.md:108`: "`docs code-quality`, `docs git-rules`" uses the old name from before the rename. Today those words would run the `docs` checker instead of `docs-init`.  Status: **done** (spec 33, issue #81, PR #82).
+- **C4.** `README.md` (section Tests) says "model-based evals come in a later spec", but the evals exist. `evals/README.md` lists 7 cases; the folder has 7 case folders.  Status: **done** (spec 33, issue #81, PR #82).
 - **C5.** `implement` repeats the `--checks` rule (lines 14 and 25). The "Writes" section of `planning` appears twice.
 - **C6.** The skill name `docs` is easy to confuse with the `.ai-flow/docs/` folder and with `docs-init`. A name like `docs-check` would be clearer. The rename was recent, so this is only a note.
 
@@ -217,4 +217,4 @@ One place for the audit of the framework: what is wrong, what is costly, what ca
 | 2026-12-21 | audit | W2 merged: spec 30 | PR #75, `82dd672` |
 | 2026-12-21 | audit | W8 and W12 taken to spec 31 and implemented | `specs/31-audit-base-and-checks-subagents.md`, issue #77, PR #78 |
 | 2026-12-21 | audit | W8 and W12 merged: spec 31 | PR #78, `a578749` |
-| 2026-12-21 | audit | M1, M8, C3 and C4 taken to spec 33 and implemented | `specs/33-consistency-severity-docs-language.md`, issue #81, PR pending |
+| 2026-12-21 | audit | M1, M8, C3 and C4 taken to spec 33 and implemented | `specs/33-consistency-severity-docs-language.md`, issue #81, PR #82 |
