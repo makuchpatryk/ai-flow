@@ -1,7 +1,6 @@
 # Release step 1: bump the plugin version by pull request. Never pushes to main.
 # Run it by hand: Actions > Bump plugin version > Run workflow, input version X.Y.Z
-# (a leading v is accepted). Then merge the PR and tag the merge commit vX.Y.Z
-# (see check-version.yml).
+# (a leading v is accepted). Then merge the PR and tag the merge commit vX.Y.Z.
 #
 # Needs the repo setting: Settings > Actions > General > Workflow permissions >
 # "Allow GitHub Actions to create and approve pull requests". Without it the branch
@@ -96,7 +95,7 @@ jobs:
             --base main \
             --head "$branch" \
             --title "chore: bump plugin version to $VERSION" \
-            --body "Bump \`.claude-plugin/plugin.json\` to $VERSION. After merge, tag the merge commit \`v$VERSION\`; the tag check compares it with \`plugin.json\`."); then
+            --body "Bump \`.claude-plugin/plugin.json\` to $VERSION. After merge, tag the merge commit \`v$VERSION\`."); then
             {
               echo "### Bump PR not opened"
               echo "Branch \`$branch\` is pushed. Open the PR by hand: https://github.com/$GITHUB_REPOSITORY/compare/$branch?expand=1"

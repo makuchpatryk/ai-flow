@@ -110,3 +110,4 @@ Close the open medium items of the audit in one change: the hook matches check c
 | 2026-12-21 | implementation | Step 14 done (PR number not known yet: statuses say `PR pending`) | specs/00-audit.md |
 | 2026-12-21 | implementation | Note: spec said the two `.gitignore` lines for the media stay, but they did not exist; added them so the untracked local files stay out of git | .gitignore |
 | 2026-12-21 | implementation | Eval `biz-analysis` run: 1.00 with plugin (0.70 without, $0.58); step 13 complete | evals/biz-analysis |
+| 2026-12-21 | implementation | Decision (user): remove the release tag check workflow; spec Done-when item "pushing a tag whose version differs ... fails the tag check" no longer applies | check-version.yml removed, README and bump-version.yml updated |
