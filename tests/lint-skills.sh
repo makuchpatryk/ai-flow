@@ -11,6 +11,8 @@
 #  9. checkers, review, test and security link _shared/checks.md; the audits run no check in the foreground.
 # 10. planning and biz-analysis link _shared/scan-cache.md; implement/SKILL.md holds no Headroom call or layout.
 # 11. review and the shared audit rounds use High / Medium / Nice to have, not Important / Minor / Cosmetic.
+# 12. commit-pr mentions --no-pr.
+# 13. .gitignore tracks .claude/skills/ (no .claude/ line that hides it).
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -193,6 +195,20 @@ for file in skills/review/SKILL.md skills/_shared/audit-rounds.md; do
     err "$file" "${hit%%:*}" "old severity label (use High / Medium / Nice to have)"
   done < <(grep -nE '^### (Important|Minor|Cosmetic)|\*\*(Important|Minor|Cosmetic)' "$file" || true)
 done
+
+# --- 12: commit-pr works without a PR ---
+if ! grep -qF -e '--no-pr' skills/commit-pr/SKILL.md; then
+  err "skills/commit-pr/SKILL.md" 1 "does not mention --no-pr"
+fi
+
+# --- 13: the meta skills in .claude/skills/ stay trackable ---
+while IFS= read -r hit; do
+  [ -n "$hit" ] || continue
+  err ".gitignore" "${hit%%:*}" ".claude/ line hides .claude/skills/ (use .claude/* plus !.claude/skills/)"
+done < <(grep -nE '^/?\.claude/?[[:space:]]*$' .gitignore || true)
+if ! grep -qxF '!.claude/skills/' .gitignore; then
+  err ".gitignore" 1 "does not un-ignore .claude/skills/ (add !.claude/skills/)"
+fi
 
 if [ "$fail" -eq 0 ]; then
   echo "lint-skills: ok"

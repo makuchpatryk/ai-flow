@@ -9,10 +9,10 @@ Today it ships as a Claude Code plugin. The workflow and the files it creates do
 ## Demo
 
 <p align="center">
-  <img src="docs/assets/ai-flow-demo.gif" alt="AI Flow demo: init, business analysis, planning, implementation, review, test, security, docs and commit-pr" width="800">
+  <img src="https://github.com/makuchpatryk/ai-flow/releases/download/media/ai-flow-demo.gif" alt="AI Flow demo: init, business analysis, planning, implementation, review, test, security, docs and commit-pr" width="800">
 </p>
 
-Walkthrough of the full flow on a sample project (about 2 minutes, scripted). [Download the full-quality MP4](docs/assets/ai-flow-demo.mp4).
+Walkthrough of the full flow on a sample project (about 2 minutes, scripted). [Download the full-quality MP4](https://github.com/makuchpatryk/ai-flow/releases/download/media/ai-flow-demo.mp4).
 
 ## Work cycle
 
@@ -77,7 +77,7 @@ The plugin hook that keeps checks (tests, lint, types) from running while `imple
 tests/run.sh
 ```
 
-The static checks (plugin validate, skill lint, hook tests) cost no tokens; the model-based evals are described in `evals/README.md`.
+The static checks (plugin validate, skill lint, hook tests, shellcheck) cost no tokens; `shellcheck` is skipped when not installed locally (CI requires it); the model-based evals are described in `evals/README.md`.
 
 Model-based evals run only on your machine, with your own login, and spend plan usage:
 
@@ -86,6 +86,16 @@ tests/evals.sh
 ```
 
 Cost and cases are in `evals/README.md`. They are not run in CI.
+
+## Release
+
+Bump by PR, then tag:
+
+1. Run the `Bump plugin version` workflow (Actions tab, `workflow_dispatch`) with `version` `X.Y.Z`. It opens a PR on branch `chore/bump-X.Y.Z` that sets `version` in `.claude-plugin/plugin.json`. It never pushes to `main`.
+2. Merge the PR.
+3. Tag the merge commit `vX.Y.Z` and push the tag. The `Check release tag` workflow fails when the tag differs from `plugin.json`; it writes nothing.
+
+The bump workflow needs the repo setting Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests". A PR opened with `GITHUB_TOKEN` does not start the `Tests` workflow: close and reopen it, or push an empty commit, when checks are required.
 
 ## Skills
 
@@ -100,7 +110,7 @@ Commands below are the Claude Code plugin form. `init`, `implement`, `commit-pr`
 | `docs` | `/ai-flow:docs [task folder \| path \| range \| commit \| branch]` | Helper, not a stage: checks changes against `.ai-flow/docs/` (a task folder: changes since its base, else uncommitted; or the given scope). Prints mismatches with `file:line`, the broken rule and why, plus an `Unsure` list. Names missing docs, never fixes anything, writes no file | exists |
 | `help` | `/ai-flow:help [skill \| flow \| files]` | Helper, not a stage: prints the flow, the skills and where files go; with an argument only that skill's card, the flow or the file tree. Reads its content from the skills and `docs/workflow/` at run time. Asks nothing, writes no file | exists |
 | `explore` | `/ai-flow:explore [intent \| topic \| path \| link]` | Helper, not a stage: helps understand, analyze and learn a repository. Discovery and Repository Map, analyses with Mermaid diagrams (architecture, modules, dependencies, trace flow, database, API and more), guided learning in three depths, quiz, open test, navigation. Needs `.ai-flow/`; writes only `.ai-flow/explore/` (knowledge) and `.ai-flow/internal-state/explore/` (progress), the rest of the repo is read-only | exists |
-| `commit-pr` | `/ai-flow:commit-pr` | Last stage: follows `git-rules.md`, checks the task's GitHub issue (creates it if missing, after you confirm its text), commits (task logs included, so the working tree ends clean), pushes and opens a PR with `Closes #<n>`. Never merges | exists |
+| `commit-pr` | `/ai-flow:commit-pr [<task folder>] [--no-pr]` | Last stage: follows `git-rules.md`, checks the task's GitHub issue (creates it if missing, after you confirm its text), commits (task logs included, so the working tree ends clean), pushes and opens a PR with `Closes #<n>`. Needs `gh` and a GitHub remote; with `--no-pr`, or when they are missing (one question), it only commits and pushes, with no issue and no PR. Never merges | exists |
 | `planning` | `/ai-flow:planning <analysis.md path, report path, task folder or description>` | Technical analysis by interview: scans the repo, follows `.ai-flow/docs/`, asks numbered questions with rollback, compares an independent plan from a second model (optional, `Skip`), writes `plan.md`, Deep or Light (an analysis conflict can be accepted and is planned as a risk). Also plans the open findings of review, test and security reports into `fix-<sources>-<n>.md` (second model optional) | exists |
 | `implement` | `/ai-flow:implement <plan file, task folder or description>` | Implements `[ ]` steps one at a time from `plan.md` or a fix plan `fix-*.md` (a plain description is done as one step, `<task folder> "<description>"` adds one such step to an existing task with no plan; reports are refused and sent to `planning`): asks workspace and stop mode, never runs checks (a lock in `.ai-flow/internal-state/locks/` and a plugin hook block them until the run is done; run `/ai-flow:checkers` afterwards), logs numbered steps with rollback, follows `.ai-flow/docs/`, asks last whether to show a Headroom report, only when the Headroom tool exists (tokens and cost without and with Headroom, cache included, and the total saved), never commits | exists |
 | `review` | `/ai-flow:review [task folder] [paths] [repo]` | Reviews the changes since the task's base (uncommitted when there is none), given paths or the whole repo (`repo`) against the task and `.ai-flow/docs/`, asks when unsure, writes `review.md` with high / medium / nice to have findings and a fix list for `planning`. Never edits code | exists |

@@ -88,6 +88,7 @@ case_checkers_skill() {
 case_other_skill() { run_case "other skill" "$lock_cmds" "$(skill_in 'review')" 0 ""; }
 
 # Bad session id: a lock sits where "../" in the id would reach it. The hook must not read it.
+# shellcheck disable=SC2317,SC2329 # called indirectly through CASE_SETUP
 _traversal_setup() { mkdir -p "$1/.ai-flow/internal-state/locks/implement-s1"; }
 case_bad_session_id() {
   CASE_SETUP=_traversal_setup CASE_LOCK_FILE=x.lock
@@ -109,10 +110,43 @@ case_escaped_quote() { run_case "escaped quote in a project command" "$lock_quot
 case_message_second_line() {
   run_case "block message names lock and expiry" "$lock_cmds" "$(bash_in 'npm test')" 2 'Lock: .*implement-s1\.lock, expires 2 h'
 }
+# shellcheck disable=SC2317,SC2329 # called indirectly through CASE_SETUP
 _old_lock_setup() { touch -d '3 hours ago' "$1/.ai-flow/internal-state/locks/implement-$sid.lock"; }
 case_expired_lock() {
   CASE_SETUP=_old_lock_setup
   run_case "lock older than 2 h passes" "$lock_cmds" "$(bash_in 'npm test')" 0 ""
+}
+
+# --- cases added by spec 34 ---
+case_new_runners() {
+  local c
+  for c in 'npm run type-check' 'pnpm type-check' 'bun test' 'bun run typecheck' 'vue-tsc --noEmit' \
+    'node --test' 'deno test' 'deno lint' 'mvn test' './gradlew test' 'gradle test' 'dotnet test' \
+    'rspec spec/' 'pyright' 'golangci-lint run' 'biome check .' 'biome lint .' \
+    'python -m pytest' 'python3 -m pytest -q' 'ruff check .'; do
+    run_case "new runner: $c" "$lock_empty" "$(bash_in "$c")" 2 'Blocked'
+  done
+}
+case_no_false_positives() {
+  run_case "commit message with runner" "$lock_cmds" "$(bash_in 'git commit -m \"fix npm test\"')" 0 ""
+  run_case "echo runner" "$lock_cmds" "$(bash_in 'echo pytest')" 0 ""
+  run_case "grep for runner" "$lock_cmds" "$(bash_in 'grep -r jest .')" 0 ""
+  run_case "echo runner, no project command" "$lock_empty" "$(bash_in 'echo pytest')" 0 ""
+}
+case_prefixed_forms() {
+  run_case "VAR=value prefix" "$lock_empty" "$(bash_in 'CI=1 npm test')" 2 'Blocked'
+  run_case "npx prefix" "$lock_empty" "$(bash_in 'npx vitest')" 2 'Blocked'
+  run_case "bunx prefix" "$lock_empty" "$(bash_in 'bunx jest')" 2 'Blocked'
+  run_case "time prefix" "$lock_empty" "$(bash_in 'time pytest')" 2 'Blocked'
+  run_case "path prefix" "$lock_empty" "$(bash_in './node_modules/.bin/jest')" 2 'Blocked'
+  run_case "pnpm exec prefix" "$lock_empty" "$(bash_in 'pnpm exec eslint .')" 2 'Blocked'
+  run_case "pnpm dlx prefix" "$lock_empty" "$(bash_in 'pnpm dlx vitest')" 2 'Blocked'
+  run_case "yarn exec prefix" "$lock_empty" "$(bash_in 'yarn exec jest')" 2 'Blocked'
+  run_case "project command with prefix" "$lock_cmds" "$(bash_in 'CI=1 npm test')" 2 'Blocked'
+}
+case_lock_command_anchor() {
+  run_case "lock command inside a quoted argument" "$lock_cmds" "$(bash_in 'echo \"npm test\"')" 0 ""
+  run_case "lock command after a separator" "$lock_cmds" "$(bash_in 'cd app; npm test -- --watch')" 2 'Blocked'
 }
 
 case_no_lock
@@ -132,6 +166,10 @@ case_escaped_newline
 case_escaped_quote
 case_message_second_line
 case_expired_lock
+case_new_runners
+case_no_false_positives
+case_prefixed_forms
+case_lock_command_anchor
 
 if [ "$failures" -eq 0 ]; then
   echo "hook: $total cases ok"

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Entry point: runs validate, lint-skills, hook in order. Runs all, exits 1 if any failed.
+# Entry point: runs validate, lint-skills, hook, shellcheck in order. Runs all, exits 1 if any failed.
 set -uo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 failed=()
 
-for check in validate lint-skills hook; do
+for check in validate lint-skills hook shellcheck; do
   echo "=== $check ==="
   if "$here/$check.sh"; then
     echo "--- $check: passed"

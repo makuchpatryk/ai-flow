@@ -1,6 +1,6 @@
 ---
 name: commit-pr
-description: Last stage: follows `git-rules.md`, finds or creates the task's GitHub issue, commits, pushes and opens a pull request with `Closes #<n>`. Never merges. Manual only: `/ai-flow:commit-pr`.
+description: Last stage: follows `git-rules.md`, finds or creates the task's GitHub issue, commits, pushes and opens a PR with `Closes #<n>`. `--no-pr` (or no GitHub): commit and push only. Never merges. Manual only: `/ai-flow:commit-pr`.
 disable-model-invocation: true
 ---
 
@@ -8,7 +8,9 @@ disable-model-invocation: true
 
 Stage 8 of the work cycle. Takes the changes of one task and turns them into commits and an open pull request that closes the task's GitHub issue. Every rule about commits, branches and PRs comes from the project's `.ai-flow/docs/git-rules.md`; the skill has no rules of its own beyond the ones below.
 
-Invoked as `/ai-flow:commit-pr <task folder path>`, the argument is optional.
+Invoked as `/ai-flow:commit-pr [<task folder path>] [--no-pr]`, both arguments are optional.
+
+**No-PR mode** = no issue step, no `gh pr create`, no `Closes` line; everything else is unchanged (task folder, workspace, `git-rules.md`, branch question, commit plan, `commit-pr/log.md` inside the commits, never `--no-verify`). It is entered when `--no-pr` is given, or when a PR precondition fails (see "Preconditions"). Anything below about the issue or the PR applies only to the PR mode.
 
 The skill never merges, never force-pushes, never amends or rewrites existing commits and never deletes branches.
 
@@ -17,8 +19,8 @@ The skill never merges, never force-pushes, never amends or rewrites existing co
 Only these, and only as described below:
 
 - commits and a push of the current work branch,
-- a GitHub issue, only if the task has none and only after the user confirmed its title and body,
-- `commit-pr/info.md` in the task folder: the line `issue: #<n> <url>`, the only place the issue number is stored (never in `tech-analysis/plan.md` or in other logs),
+- a GitHub issue (PR mode only), only if the task has none and only after the user confirmed its title and body,
+- `commit-pr/info.md` in the task folder (PR mode only): the line `issue: #<n> <url>`, the only place the issue number is stored (never in `tech-analysis/plan.md` or in other logs),
 - `commit-pr/log.md` in the task folder, written before the commits so that it travels in them (see "Log"),
 - nothing else after the PR is opened: the skill writes no file once the PR exists.
 
@@ -57,14 +59,16 @@ No question. Read the plain row `Decision: workspace` of the task's `implement/l
 
 Check in this order, in the workspace. Any failure: say what is wrong, write nothing, stop. Nothing is committed before all of them pass.
 
-1. The directory is a git repository with a GitHub remote. If not, say so and stop.
-2. `gh` is installed and authenticated (`gh auth status`). If not, say so and stop before any commit.
+1. The directory is a git repository. If not, say so and stop.
+2. PR mode only (skipped with `--no-pr`): the repo has a GitHub remote, and `gh` is installed and authenticated (`gh auth status`). If either fails, say what is missing and ask one `AskUserQuestion`: **Commit without a PR (Recommended)** / **Stop**. The first enters no-PR mode (reason: what is missing), the second stops with nothing written. Nothing is committed before the answer. With `--no-pr` there is no question.
 3. `.ai-flow/docs/git-rules.md` exists. If it does not, propose `/ai-flow:docs-init git-rules` and stop. Do not fall back to default rules.
 4. There is something to ship: uncommitted changes, or local commits not on the remote. If neither, say so and stop.
 
 Then read `.ai-flow/docs/git-rules.md` in full. From here on it is the source of truth for commit format, branch naming, whether to ask where to commit, PR title and body, and whether attribution lines are allowed or forbidden. When it conflicts with this skill's wording on any of those points, `git-rules.md` wins, except for the "never merge" rule above.
 
 ## Issue
+
+Skipped in no-PR mode: no issue lookup, no question, no `issue` rows. A saved `issue:` line in `commit-pr/info.md` is ignored (not verified, not removed, not shown).
 
 The task's issue is resolved before any commit, so the PR can close it and `commit-pr/info.md` is committed with the rest.
 
@@ -94,7 +98,7 @@ Follow `git-rules.md`:
 - If it requires asking where to commit, ask one `AskUserQuestion` (part of the start group) before the first commit: the current branch, `main` (name the real default branch) and a new branch named by the pattern from `git-rules.md`, recommended option first.
 - If it names a branch pattern and the user chose a new branch, create it from the current `HEAD`.
 - If it does not require asking, use the current branch (of the workspace).
-- A PR needs a work branch. If the chosen branch is the default branch, say that no PR can be opened from it, commit and push only if `git-rules.md` allows it, and stop before the PR.
+- A PR needs a work branch. If the chosen branch is the default branch, say that no PR can be opened from it, commit and push only if `git-rules.md` allows it, and stop before the PR. In no-PR mode a commit on the default branch follows `git-rules.md` the same way.
 
 ## Commits
 
@@ -104,6 +108,8 @@ Follow `git-rules.md`:
 4. Commit. Never use `--no-verify`. If a hook fails, the run ends: show the hook output, make no further commit and no push, and tell the user to fix the code with `/ai-flow:implement` and then run `/ai-flow:commit-pr` again. The log rows written so far and the commits made before the failing one stay.
 
 ## Push and PR
+
+In no-PR mode only step 1 runs, and only when the repo has a remote of any host (`git remote`; `origin` when there is one, else the first). It pushes with no question and no force. With no remote the skill only commits and says so.
 
 1. Push the work branch with upstream (`git push -u origin <branch>`). No force.
 2. Open the PR with `gh pr create --base <default branch>`.
@@ -117,11 +123,11 @@ Follow `git-rules.md`:
 
 Create `commit-pr/` in the task folder when the stage starts (after the preconditions pass) and write `commit-pr/log.md` with the table and rules of [the shared log](../_shared/log.md). The rows are written before the commits, so the log is inside them.
 
-Stage = `commit-pr`. One row per event, written right after it happens while it can still go into the commits: the start group answers, `task description` (only when it was asked), issue found or created (with number and URL) or `issue skipped`, branch chosen, and then, once the commit plan is confirmed and before the first commit, the rows of the plan: `commit: <subject>` per commit, `push: <branch>`, `PR: <title>, Closes #<n>`. These rows say what is about to happen. No row is written for the commit hashes or the PR URL (a log cannot name the commit that contains it, and nothing is written after the PR): they are only in the closing summary. If the run stops early (a hook fails, the push is rejected), the rows written so far stay and a later run appends to them. An existing `log.md` is appended to, never overwritten.
+Stage = `commit-pr`. One row per event, written right after it happens while it can still go into the commits: the start group answers, `task description` (only when it was asked), issue found or created (with number and URL) or `issue skipped`, branch chosen, and then, once the commit plan is confirmed and before the first commit, the rows of the plan: `commit: <subject>` per commit, `push: <branch>`, `PR: <title>, Closes #<n>`. In no-PR mode the first row is `mode: no PR (<reason>)` (reason: `--no-pr`, or what is missing), and there are no `issue` rows and no `PR:` row; `push: <branch>` only when a remote exists. These rows say what is about to happen. No row is written for the commit hashes or the PR URL (a log cannot name the commit that contains it, and nothing is written after the PR): they are only in the closing summary. If the run stops early (a hook fails, the push is rejected), the rows written so far stay and a later run appends to them. An existing `log.md` is appended to, never overwritten.
 
 ## Closing summary
 
-First run `git status --porcelain` (in the workspace). Then print a 3-5 line summary: the issue (number, found or created, or skipped), the branch, the commits (count, hashes and subjects), the PR URL, the tree state and a reminder that the skill does not merge: the user does that.
+First run `git status --porcelain` (in the workspace). Then print a 3-5 line summary: the issue (number, found or created, or skipped), the branch, the commits (count, hashes and subjects), the PR URL, the tree state and a reminder that the skill does not merge: the user does that. In no-PR mode the issue and PR parts become one line: no PR was opened, the user opens it by hand where needed (plus whether the branch was pushed).
 
 - Empty `git status --porcelain`: the summary says `working tree clean`.
 - Not empty: the summary lists the leftover files, one line each with the reason (a secret-looking file left out on purpose, a file the user excluded in the commit plan, a file created after the commits). The skill does not commit them, does not stash them and writes nothing more. Stashes are not checked.
