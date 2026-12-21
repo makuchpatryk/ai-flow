@@ -93,7 +93,7 @@ Bump by PR, then tag:
 
 1. Run the `Bump plugin version` workflow (Actions tab, `workflow_dispatch`) with `version` `X.Y.Z`. It opens a PR on branch `chore/bump-X.Y.Z` that sets `version` in `.claude-plugin/plugin.json`. It never pushes to `main`.
 2. Merge the PR.
-3. Tag the merge commit `vX.Y.Z` and push the tag. The `Check release tag` workflow fails when the tag differs from `plugin.json`; it writes nothing.
+3. Tag the merge commit `vX.Y.Z` and push the tag. Check first that `version` in `.claude-plugin/plugin.json` at that commit is `X.Y.Z`.
 
 The bump workflow needs the repo setting Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests". A PR opened with `GITHUB_TOKEN` does not start the `Tests` workflow: close and reopen it, or push an empty commit, when checks are required.
 
